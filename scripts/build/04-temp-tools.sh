@@ -80,13 +80,13 @@ ln -sfv libncursesw.so "$LFS/usr/lib/libncurses.so"
 sed -e "s/^#if.*XOPEN.*$/#if 1/" -i "$LFS/usr/include/curses.h"
 '
 
-echo "=== 6.4 Bash-${BASH_VERSION} ==="
-build_pkg "${BASH_TARBALL}" "bash-${BASH_VERSION}" bash -euo pipefail -c '
+echo "=== 6.4 Bash-${GNU_BASH_VERSION} ==="
+build_pkg "${GNU_BASH_TARBALL}" "bash-${GNU_BASH_VERSION}" bash -euo pipefail -c '
 ./configure --prefix=/usr \
             --build="$(sh support/config.guess)" \
             --host="$LFS_TGT" \
             --without-bash-malloc \
-            --docdir="/usr/share/doc/bash-${BASH_VERSION}"
+            --docdir="/usr/share/doc/bash-${GNU_BASH_VERSION}"
 make
 make DESTDIR="$LFS" install
 ln -sfv bash "$LFS/bin/sh"

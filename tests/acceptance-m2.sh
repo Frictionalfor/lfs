@@ -27,7 +27,7 @@ chroot /mnt/lfs /usr/bin/env -i \
     EXP_GCC="${GCC_VERSION}" \
     EXP_BINUTILS="${BINUTILS_VERSION}" \
     EXP_GLIBC="${GLIBC_VERSION}" \
-    EXP_BASH="${BASH_VERSION}" \
+    EXP_BASH="${GNU_BASH_VERSION}" \
     EXP_PYTHON="${PYTHON_VERSION}" \
     EXP_BISON="${BISON_VERSION}" \
     EXP_MAKE="${MAKE_VERSION}" \
