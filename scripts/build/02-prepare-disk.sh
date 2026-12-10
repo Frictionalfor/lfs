@@ -114,12 +114,12 @@ mount "${TARGET_DEV}1" "${LFS}/boot/efi"
 
 echo "=== Copying and verifying LFS sources ==="
 mkdir -pv "${LFS}/sources"
-chmod -v a+wt "${LFS}/sources"
 
 if [[ -b "${SOURCES_DEV}" ]]; then
     mkdir -pv /mnt/sources
     mountpoint -q /mnt/sources || mount -o ro "${SOURCES_DEV}" /mnt/sources
     cp -a /mnt/sources/. "${LFS}/sources/"
+    chmod -v a+wt "${LFS}/sources"
     (cd "${LFS}/sources" && md5sum -c md5sums >/dev/null)
     echo "[OK] Verified all sources in ${LFS}/sources against md5sums"
 else

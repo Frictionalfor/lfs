@@ -84,21 +84,28 @@ def read_until(pattern, timeout=180, echo=True):
     return None, None
 
 def wait_for_prompt(timeout=30):
-    return read_until(r"root@[^:\s]+:[^#]*#\s*$", timeout=timeout)
+    return read_until(r"(?:root@[^:\s]+:[^#]*#|-bash-[0-9.]+#|builder#)\s*$", timeout=timeout)
 
 try:
-    text, m = read_until(r"(login:|root@[^:\s]+:[^#]*#\s*$)", timeout=120)
+    text, m = read_until(r"(login:|(?:root@[^:\s]+:[^#]*#|-bash-[0-9.]+#)\s*$)", timeout=120)
     if text is None:
         raise RuntimeError("Builder VM did not reach login prompt")
 
     if "login:" in m.group(1):
         buf.clear()
         os.write(master, b"root\n")
-        if wait_for_prompt(timeout=30)[0] is None:
+        t2, m2 = read_until(r"(Password:|(?:root@[^:\s]+:[^#]*#|-bash-[0-9.]+#)\s*$)", timeout=30)
+        if t2 is None:
             raise RuntimeError("Failed to log into builder VM as root")
+        if "Password:" in m2.group(1):
+            buf.clear()
+            os.write(master, b"lfsbuild\n")
+            if wait_for_prompt(timeout=30)[0] is None:
+                raise RuntimeError("Failed root password authentication in builder VM")
 
     # Disable kernel console spam on ttyS0 and mount repo read-only
     prep_cmd = (
+        "export PS1='builder# '; "
         "dmesg -n 1; "
         "mkdir -p /mnt/repo; "
         "mountpoint -q /mnt/repo || mount -t 9p -o trans=virtio,version=9p2000.L,ro lfs-repo /mnt/repo"
