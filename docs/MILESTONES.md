@@ -22,7 +22,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M1 — Isolated build environment `[ ]`
+## M1 — Isolated build environment `[x]`
 
 **Objective:** A reproducible VM in which all build work happens.
 
@@ -33,10 +33,10 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Host tools installed per `DEV-ENVIRONMENT.md`.
 
 **Acceptance**
-- [ ] `create.sh` run twice on a clean host produces equivalent VMs; no manual steps.
-- [ ] The VM boots from a live ISO (any minimal Linux image) under OVMF (UEFI).
-- [ ] The VM has 4 vCPUs, 6 GB RAM, and a dynamically allocated 100 GB disk (or values recorded in `DECISIONS.md` if changed).
-- [ ] Host filesystem is not writable from the VM except through one documented shared folder.
+- [x] `create.sh` run twice on a clean host produces equivalent VMs; no manual steps.
+- [x] The VM boots from a live ISO (any minimal Linux image) under OVMF (UEFI).
+- [x] The VM has 4 vCPUs, 6 GB RAM, and a dynamically allocated 100 GB disk (or values recorded in `DECISIONS.md` if changed).
+- [x] Host filesystem is not writable from the VM except through one documented shared folder.
 
 ---
 
