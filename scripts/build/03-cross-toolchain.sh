@@ -26,6 +26,7 @@ if [[ "$(id -un)" != "lfs" ]]; then
 fi
 
 cd "${LFS}/sources"
+FROM_STEP="${FROM_STEP:-all}"
 
 build_pkg() {
     local tarball="$1"
@@ -39,6 +40,7 @@ build_pkg() {
     rm -rf "${LFS}/sources/${src_dir}"
 }
 
+if [[ "${FROM_STEP}" == "all" ]]; then
 echo "=== 5.2 Binutils-${BINUTILS_VERSION} - Pass 1 ==="
 build_pkg "${BINUTILS_TARBALL}" "binutils-${BINUTILS_VERSION}" bash -euo pipefail -c '
 mkdir -v build
@@ -129,14 +131,33 @@ sed "/RTLDLIST=/s@/usr@@g" -i "$LFS/usr/bin/ldd"
 
 echo "=== 5.5 Glibc toolchain sanity check ==="
 echo "int main(){}" | "$LFS_TGT-gcc" -x c - -v -Wl,--verbose &> dummy.log
-"$LFS_TGT-readelf" -l a.out | grep ": /lib" | tee /dev/stderr | grep -q "/lib64/ld-linux-x86-64.so.2"
+"$LFS_TGT-readelf" -l a.out | grep ": /lib" | tee interp.log
+grep -q "/lib64/ld-linux-x86-64.so.2" interp.log
 grep -E -o "$LFS/lib.*/S?crt[1in].*succeeded" dummy.log
 grep -B3 "^ $LFS/usr/include" dummy.log
 grep "SEARCH.*/usr/lib" dummy.log | sed "s|; |\n|g"
 grep "/lib.*/libc.so.6 " dummy.log
 grep -q "found ld-linux-x86-64.so.2" dummy.log
-rm -v a.out dummy.log
+rm -v a.out dummy.log interp.log
 '
+fi
+
+if [[ "${FROM_STEP}" == "glibc-check" ]]; then
+    echo "=== 5.5 Glibc toolchain sanity check (standalone) ==="
+    rm -rf "${LFS}/sources/glibc-${GLIBC_VERSION}"
+    workdir="$(mktemp -d)"
+    pushd "${workdir}" >/dev/null
+    echo "int main(){}" | "${LFS_TGT}-gcc" -x c - -v -Wl,--verbose &> dummy.log
+    "${LFS_TGT}-readelf" -l a.out | grep ": /lib" | tee interp.log
+    grep -q "/lib64/ld-linux-x86-64.so.2" interp.log
+    grep -E -o "${LFS}/lib.*/S?crt[1in].*succeeded" dummy.log
+    grep -B3 "^ ${LFS}/usr/include" dummy.log
+    grep "SEARCH.*/usr/lib" dummy.log | sed "s|; |\n|g"
+    grep "/lib.*/libc.so.6 " dummy.log
+    grep -q "found ld-linux-x86-64.so.2" dummy.log
+    popd >/dev/null
+    rm -rf "${workdir}"
+fi
 
 echo "=== 5.6 Libstdc++ from GCC-${GCC_VERSION} ==="
 build_pkg "${GCC_TARBALL}" "gcc-${GCC_VERSION}" bash -euo pipefail -c '
