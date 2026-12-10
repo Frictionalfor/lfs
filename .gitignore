@@ -1,0 +1,16 @@
+# Large, disposable build data lives outside the repo (~/lfs-work), but guard against accidents
+lfs-work/
+*.qcow2
+*.img
+*.iso
+*.fd
+*.raw
+*.tar
+*.tar.*
+*.tgz
+*.tar.xz
+*.tar.gz
+*.tar.bz2
+*.log
+.cache/
+__pycache__/
