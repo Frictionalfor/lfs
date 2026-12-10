@@ -26,6 +26,7 @@ if [[ "$(id -un)" != "lfs" ]]; then
 fi
 
 cd "${LFS}/sources"
+FROM_STEP="${FROM_STEP:-all}"
 
 build_pkg() {
     local tarball="$1"
@@ -39,6 +40,7 @@ build_pkg() {
     rm -rf "${LFS}/sources/${src_dir}"
 }
 
+if [[ "${FROM_STEP}" == "all" ]]; then
 echo "=== 6.2 M4-${M4_VERSION} ==="
 mkdir -pv "${LFS}/usr/share"
 cat > "${LFS}/usr/share/config.site" << 'EOF'
@@ -236,6 +238,7 @@ make
 make DESTDIR="$LFS" install
 rm -v "$LFS"/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes,sframe}.{a,la}
 '
+fi
 
 echo "=== 6.18 GCC-${GCC_VERSION} - Pass 2 ==="
 build_pkg "${GCC_TARBALL}" "gcc-${GCC_VERSION}" bash -euo pipefail -c '
