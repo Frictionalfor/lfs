@@ -1,0 +1,20 @@
+# Host packages required for building and running the VM (Arch Linux).
+# See docs/DEV-ENVIRONMENT.md. Lines starting with '#' are comments.
+# Suffix 'optional' marks packages that warn rather than fail if missing.
+
+qemu-full
+edk2-ovmf
+libvirt optional
+git
+wget
+rsync
+bison
+gawk
+texinfo
+m4
+make
+python
+parted
+xorriso
+dosfstools
+e2fsprogs
