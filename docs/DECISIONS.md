@@ -37,6 +37,20 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 ### D-07 — Physical hardware targets for M9
 - **Status:** open. Needed by M9. At least one real machine should be named, with its hardware listed.
 
+### D-11 — LFS book version and isolated VM build-host strategy
+- **Status:** open (awaiting owner sign-off; implemented in M2 commits `fc61fce`, `e95c373`, `39d03fb`).
+- **Context:** Building LFS Chapters 5–7 requires a GNU/glibc host (`gcc`, `binutils`, `gawk`, `bison`, `coreutils`, `bash`, `texinfo`), which `alpine-virt` (musl/BusyBox) does not satisfy cleanly. To keep the target `lfs-disk.qcow2` purely LFS and avoid modifying the Arch host, M2 pinned `LFS 13.1` (`stable-systemd`) in `config/versions.env`, uses a separate Debian 13 (`debian-13-nocloud-amd64.qcow2`, SHA-512 verified) builder disk (`~/lfs-work/vm/builder.qcow2`), and passes verified host-cached tarballs into the VM via a read-only ext4 image (`~/lfs-work/vm/sources.img`).
+- **Options:**
+  - *Keep Debian 13 `builder.qcow2` + `sources.img` + LFS 13.1 systemd* (recommended; already built and verified in M2).
+  - *Alternative:* use an Arch Linux cloud/ISO build host or a different LFS version.
+
+### D-12 — Target disk GPT partition layout
+- **Status:** open (awaiting owner sign-off; implemented in M2 commit `39d03fb`).
+- **Context:** `scripts/build/02-prepare-disk.sh` partitions `lfs-disk.qcow2` (`/dev/vdb`) as GPT with: `p1` 512 MiB FAT32 ESP (`LFS-EFI`, `/boot/efi`), `p2` 4 GiB Linux swap (`LFS-SWAP`), and `p3` remaining ~95.5 GiB ext4 (`LFS-ROOT`, `/`).
+- **Options:**
+  - *Keep 512 MiB ESP + 4 GiB swap + ~95.5 GiB ext4 root* (matches 6 GB VM RAM and UEFI/GRUB requirements for M4).
+  - *Alternative:* adjust partition sizes or omit swap.
+
 ---
 
 ## Closed
