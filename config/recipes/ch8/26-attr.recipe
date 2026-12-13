@@ -1,0 +1,21 @@
+PKG_NAME="attr"
+PKG_VERSION="${ATTR_VERSION}"
+PKG_TARBALL="${ATTR_TARBALL}"
+PKG_SRCDIR="attr-${ATTR_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --sysconfdir=/etc \
+                --docdir="/usr/share/doc/attr-${ATTR_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

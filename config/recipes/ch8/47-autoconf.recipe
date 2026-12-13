@@ -1,0 +1,18 @@
+PKG_NAME="autoconf"
+PKG_VERSION="${AUTOCONF_VERSION}"
+PKG_TARBALL="${AUTOCONF_TARBALL}"
+PKG_SRCDIR="autoconf-${AUTOCONF_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

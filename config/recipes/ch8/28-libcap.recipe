@@ -1,0 +1,18 @@
+PKG_NAME="libcap"
+PKG_VERSION="${LIBCAP_VERSION}"
+PKG_TARBALL="${LIBCAP_TARBALL}"
+PKG_SRCDIR="libcap-${LIBCAP_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed -i '/install -m.*STA/d' libcap/Makefile
+    make prefix=/usr lib=lib
+}
+
+pkg_check() {
+    make test
+}
+
+pkg_install() {
+    make prefix=/usr lib=lib install
+}

@@ -1,0 +1,18 @@
+PKG_NAME="m4"
+PKG_VERSION="${M4_VERSION}"
+PKG_TARBALL="${M4_TARBALL}"
+PKG_SRCDIR="m4-${M4_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

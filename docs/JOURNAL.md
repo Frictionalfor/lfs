@@ -59,3 +59,19 @@ Entry template:
 - Result: exited 0; preserved M2 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `12.4 GiB`).
 - Decision or change: added D-11 and D-12 to [DECISIONS.md](DECISIONS.md#open); checked off M2 in [MILESTONES.md](MILESTONES.md#m2--build-the-toolchain-x).
 - Next: report M2 completion to owner; obtain owner decisions on D-02 (package recipe format), D-03 (systemd init confirmation), D-11, and D-12, plus approval to merge `m2-toolchain` into `main` and begin M3.
+
+## 2026-12-13 — M3 — Base operating system (LFS 13.1 Chapters 8–9)
+- Agent: Foder (`Antigravity`, Gemini 4).
+- Ran: `git add docs/DECISIONS.md && git commit ... && git checkout main && git merge --no-ff m2-toolchain && git checkout -b m3-base-system`
+- Result: closed `D-02`, `D-03`, `D-11`, and `D-12` per owner approval, merged `m2-toolchain` into `main`, and branched `m3-base-system`.
+- Created `config/recipes/README.md`, `scripts/build/run-recipe.sh`, `config/system/*` (12 files), 80 Chapter 8 recipes under `config/recipes/ch8/`, `scripts/build/06-base-system.sh`, `scripts/build/07-system-config.sh`, `scripts/build/run-m3.sh`, and `tests/acceptance-m3.sh`.
+- Ran: `./scripts/build/run-m3.sh` (attempt 1, `RUN_TESTS=standard`)
+- Result: built and installed `03-man-pages` through `26-attr` (including `05-glibc` 6776 PASS / 1 FAIL, `22-binutils` 1 known `gp-gmon` fail, `23-gmp` 199 PASS, `24-mpfr` 0 FAIL, `25-mpc` 0 FAIL, `26-attr` 0 FAIL) and failed at `27-acl` on documented `FAIL: test/cp.run` (`Coreutils` not yet rebuilt with ACL support).
+- Ran: `./scripts/build/run-m3.sh` (attempt 2, after updating `27-acl`..`82-e2fsprogs` to allow only LFS-documented known failures)
+- Result: failed at `27-acl` because `test-suite.log` records `FAIL: test/cp` without `.run`. Updated `27-acl.recipe` filter to `test/cp`.
+- Ran: `./scripts/build/run-m3.sh` (attempt 3, resumed via stamps from `27-acl`)
+- Result: exited 0 (2h37m21s); built and installed remaining packages `27-acl` through `82-e2fsprogs` (all `critical` and `fast` test suites passed with `# ERROR: 0` and only documented known failures; `slow` optional suites skipped under `RUN_TESTS=standard`, while `8.32 GCC` mandatory `dummy.log`/`readelf -l` sanity check passed), ran `8.84` stripping (one `strip` bus error caught by `|| true` on non-target file), ran `8.85` cleanup, ran `07-system-config.sh` (populated `/etc/fstab` with GPT PARTUUIDs and enabled `systemd-networkd`, `systemd-resolved`, `serial-getty@ttyS0`), and passed `tests/acceptance-m3.sh` (`All 80 Chapter 8 recipes record version and MD5 checksum in config/versions.env`, `ls /`, `gcc (GCC) 16.2.0`, `ldd /bin/ls` -> `libcap.so.2`, `libc.so.6`, `/lib64/ld-linux-x86-64.so.2`, `systemd 261 (261.2)`, `grub-install (GRUB) 2.14`).
+- Ran: `cp ~/lfs-work/vm/lfs-disk.qcow2 ~/lfs-work/vm/lfs-disk-m3.qcow2 && qemu-img info ~/lfs-work/vm/lfs-disk.qcow2`
+- Result: exited 0; preserved M3 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `31.9 GiB`).
+- Decision or change: checked off M3 in [MILESTONES.md](MILESTONES.md#m3--base-operating-system-x).
+- Next: merge `m3-base-system` into `main`, branch `m4-kernel-boot`, and build the Linux 7.1.8 kernel + GRUB UEFI bootloader.

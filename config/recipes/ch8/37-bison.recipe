@@ -1,0 +1,18 @@
+PKG_NAME="bison"
+PKG_VERSION="${BISON_VERSION}"
+PKG_TARBALL="${BISON_TARBALL}"
+PKG_SRCDIR="bison-${BISON_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --docdir="/usr/share/doc/bison-${BISON_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

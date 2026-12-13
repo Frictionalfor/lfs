@@ -1,0 +1,27 @@
+PKG_NAME="gmp"
+PKG_VERSION="${GMP_VERSION}"
+PKG_TARBALL="${GMP_TARBALL}"
+PKG_SRCDIR="gmp-${GMP_VERSION}"
+PKG_TEST_LEVEL="critical"
+
+pkg_build() {
+    sed -i '/long long t1;/,+1s/()/(...)/' configure
+    ./configure --prefix=/usr \
+                --enable-cxx \
+                --disable-static \
+                --docdir="/usr/share/doc/gmp-${GMP_VERSION}"
+    make
+    make html
+}
+
+pkg_check() {
+    make check 2>&1 | tee gmp-check-log
+    pass_cnt="$(awk '/# PASS:/{total+=$3} ; END{print total}' gmp-check-log)"
+    echo "GMP total PASS: ${pass_cnt}"
+    [[ "${pass_cnt}" -ge 199 ]]
+}
+
+pkg_install() {
+    make install
+    make install-html
+}

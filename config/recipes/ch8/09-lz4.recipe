@@ -1,0 +1,17 @@
+PKG_NAME="lz4"
+PKG_VERSION="${LZ4_VERSION}"
+PKG_TARBALL="${LZ4_TARBALL}"
+PKG_SRCDIR="lz4-${LZ4_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    make BUILD_STATIC=no PREFIX=/usr
+}
+
+pkg_check() {
+    make -j1 check
+}
+
+pkg_install() {
+    make BUILD_STATIC=no PREFIX=/usr install
+}

@@ -1,0 +1,21 @@
+PKG_NAME="expat"
+PKG_VERSION="${EXPAT_VERSION}"
+PKG_TARBALL="${EXPAT_TARBALL}"
+PKG_SRCDIR="expat-${EXPAT_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/expat-${EXPAT_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    install -v -m644 doc/*.{html,css} "/usr/share/doc/expat-${EXPAT_VERSION}"
+}

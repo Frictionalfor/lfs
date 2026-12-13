@@ -1,0 +1,28 @@
+PKG_NAME="bzip2"
+PKG_VERSION="${BZIP2_VERSION}"
+PKG_TARBALL="${BZIP2_TARBALL}"
+PKG_SRCDIR="bzip2-${BZIP2_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "../${BZIP2_1_0_8_INSTALL_DOCS_1_PATCH_FILE}"
+    sed -i 's@\(ln -s -f \)$(PREFIX)/bin/@\1@' Makefile
+    sed -i "s@(PREFIX)/man@(PREFIX)/share/man@g" Makefile
+    make -f Makefile-libbz2_so
+    make clean
+    make
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make PREFIX=/usr install
+    cp -av libbz2.so.* /usr/lib
+    ln -sfv "libbz2.so.${BZIP2_VERSION}" /usr/lib/libbz2.so
+    ln -sfv "libbz2.so.${BZIP2_VERSION}" /usr/lib/libbz2.so.1
+    cp -v bzip2-shared /usr/bin/bzip2
+    for i in /usr/bin/{bzcat,bunzip2}; do
+        ln -sfv bzip2 "$i"
+    done
+    rm -fv /usr/lib/libbz2.a
+}

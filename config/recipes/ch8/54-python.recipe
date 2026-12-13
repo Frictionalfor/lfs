@@ -1,0 +1,34 @@
+PKG_NAME="python"
+PKG_VERSION="${PYTHON_VERSION}"
+PKG_TARBALL="${PYTHON_TARBALL}"
+PKG_SRCDIR="Python-${PYTHON_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    patch -Np1 -i "../${PYTHON_3_14_7_OPENSSL_4_1_PATCH_FILE}"
+    ./configure --prefix=/usr \
+                --enable-shared \
+                --with-system-expat \
+                --enable-optimizations \
+                --without-static-libpython
+    make
+}
+
+pkg_check() {
+    make test TESTOPTS="--timeout 120"
+}
+
+pkg_install() {
+    make install
+    cat > /etc/pip.conf << "EOF"
+[global]
+root-user-action = ignore
+disable-pip-version-check = true
+EOF
+    install -v -dm755 "/usr/share/doc/python-${PYTHON_VERSION}/html"
+    tar --strip-components=1 \
+        --no-same-owner \
+        --no-same-permissions \
+        -C "/usr/share/doc/python-${PYTHON_VERSION}/html" \
+        -xvf "../${PYTHON_3_14_7_DOCS_HTML_TARBALL}"
+}

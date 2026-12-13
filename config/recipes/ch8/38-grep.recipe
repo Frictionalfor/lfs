@@ -1,0 +1,19 @@
+PKG_NAME="grep"
+PKG_VERSION="${GREP_VERSION}"
+PKG_TARBALL="${GREP_TARBALL}"
+PKG_SRCDIR="grep-${GREP_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed -i "s/echo/#echo/" src/egrep.sh
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

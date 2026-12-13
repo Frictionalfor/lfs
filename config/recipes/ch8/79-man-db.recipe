@@ -1,0 +1,25 @@
+PKG_NAME="man-db"
+PKG_VERSION="${MAN_DB_VERSION}"
+PKG_TARBALL="${MAN_DB_TARBALL}"
+PKG_SRCDIR="man-db-${MAN_DB_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --docdir="/usr/share/doc/man-db-${MAN_DB_VERSION}" \
+                --sysconfdir=/etc \
+                --disable-setuid \
+                --enable-cache-owner=bin \
+                --with-browser=/usr/bin/lynx \
+                --with-vgrind=/usr/bin/vgrind \
+                --with-grap=/usr/bin/grap
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

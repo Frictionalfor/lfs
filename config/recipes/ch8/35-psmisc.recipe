@@ -1,0 +1,18 @@
+PKG_NAME="psmisc"
+PKG_VERSION="${PSMISC_VERSION}"
+PKG_TARBALL="${PSMISC_TARBALL}"
+PKG_SRCDIR="psmisc-${PSMISC_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,20 @@
+PKG_NAME="mpdecimal"
+PKG_VERSION="${MPDECIMAL_VERSION}"
+PKG_TARBALL="${MPDECIMAL_TARBALL}"
+PKG_SRCDIR="mpdecimal-${MPDECIMAL_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/mpdecimal-${MPDECIMAL_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check_local
+}
+
+pkg_install() {
+    make install
+}

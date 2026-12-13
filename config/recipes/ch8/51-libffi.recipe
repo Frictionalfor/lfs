@@ -1,0 +1,20 @@
+PKG_NAME="libffi"
+PKG_VERSION="${LIBFFI_VERSION}"
+PKG_TARBALL="${LIBFFI_TARBALL}"
+PKG_SRCDIR="libffi-${LIBFFI_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --with-gcc-arch=x86-64
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

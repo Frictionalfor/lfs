@@ -1,0 +1,21 @@
+PKG_NAME="kmod"
+PKG_VERSION="${KMOD_VERSION}"
+PKG_TARBALL="${KMOD_TARBALL}"
+PKG_SRCDIR="kmod-${KMOD_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr .. \
+                --buildtype=release \
+                -D manpages=false
+    ninja
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    cd "/sources/kmod-${KMOD_VERSION}/build"
+    ninja install
+}

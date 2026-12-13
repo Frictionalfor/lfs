@@ -1,0 +1,15 @@
+PKG_NAME="man-pages"
+PKG_VERSION="${MAN_PAGES_VERSION}"
+PKG_TARBALL="${MAN_PAGES_TARBALL}"
+PKG_SRCDIR="man-pages-${MAN_PAGES_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    rm -v man3/crypt*
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make -R GIT=false prefix=/usr install
+}

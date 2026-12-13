@@ -1,0 +1,8 @@
+# Begin /etc/fstab
+
+# file system             mount-point  type      options                                           dump  fsck
+PARTUUID=__ROOT_PARTUUID__  /            ext4      defaults                                          1     1
+PARTUUID=__SWAP_PARTUUID__  none         swap      pri=1                                             0     0
+PARTUUID=__EFI_PARTUUID__   /boot/efi    vfat      rw,relatime,codepage=437,iocharset=iso8859-1      0     2
+
+# End /etc/fstab

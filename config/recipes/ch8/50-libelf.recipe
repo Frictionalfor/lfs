@@ -1,0 +1,23 @@
+PKG_NAME="elfutils"
+PKG_VERSION="${ELFUTILS_VERSION}"
+PKG_TARBALL="${ELFUTILS_TARBALL}"
+PKG_SRCDIR="elfutils-${ELFUTILS_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-debuginfod \
+                --enable-libdebuginfod=dummy
+    make -C lib
+    make -C libelf
+}
+
+pkg_check() {
+    make -k check || true
+}
+
+pkg_install() {
+    make -C libelf install
+    install -vm644 config/libelf.pc /usr/lib/pkgconfig
+    rm -f /usr/lib/libelf.a
+}

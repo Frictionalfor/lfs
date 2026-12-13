@@ -1,0 +1,25 @@
+PKG_NAME="texinfo"
+PKG_VERSION="${TEXINFO_VERSION}"
+PKG_TARBALL="${TEXINFO_TARBALL}"
+PKG_SRCDIR="texinfo-${TEXINFO_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    make TEXMF=/usr/share/texmf install-tex
+    pushd /usr/share/info >/dev/null
+    rm -fv dir
+    for f in *; do
+        install-info "$f" dir 2>/dev/null || true
+    done
+    popd >/dev/null
+}

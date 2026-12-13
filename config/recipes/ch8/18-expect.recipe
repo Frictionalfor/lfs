@@ -1,0 +1,26 @@
+PKG_NAME="expect"
+PKG_VERSION="${EXPECT_VERSION}"
+PKG_TARBALL="${EXPECT_TARBALL}"
+PKG_SRCDIR="expect${EXPECT_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    python3 -c 'from pty import spawn; spawn(["echo", "ok"])'
+    patch -Np1 -i "../${EXPECT_5_45_4_GCC15_1_PATCH_FILE}"
+    ./configure --prefix=/usr \
+                --with-tcl=/usr/lib \
+                --enable-shared \
+                --disable-rpath \
+                --mandir=/usr/share/man \
+                --with-tclinclude=/usr/include
+    make
+}
+
+pkg_check() {
+    make test
+}
+
+pkg_install() {
+    make install
+    ln -sfv "expect${EXPECT_VERSION}/libexpect${EXPECT_VERSION}.so" /usr/lib
+}

@@ -1,0 +1,23 @@
+PKG_NAME="dbus"
+PKG_VERSION="${DBUS_VERSION}"
+PKG_TARBALL="${DBUS_TARBALL}"
+PKG_SRCDIR="dbus-${DBUS_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release --wrap-mode=nofallback ..
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/dbus-${DBUS_VERSION}/build"
+    ninja test
+}
+
+pkg_install() {
+    cd "/sources/dbus-${DBUS_VERSION}/build"
+    ninja install
+    ln -sfv /etc/machine-id /var/lib/dbus
+}

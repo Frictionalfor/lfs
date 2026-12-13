@@ -1,0 +1,12 @@
+PKG_NAME="iana-etc"
+PKG_VERSION="${IANA_ETC_VERSION}"
+PKG_TARBALL="${IANA_ETC_TARBALL}"
+PKG_SRCDIR="iana-etc-${IANA_ETC_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() { :; }
+pkg_check() { :; }
+
+pkg_install() {
+    cp -v services protocols /etc
+}

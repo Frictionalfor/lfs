@@ -1,0 +1,30 @@
+PKG_NAME="grub"
+PKG_VERSION="${GRUB_VERSION}"
+PKG_TARBALL="${GRUB_TARBALL}"
+PKG_SRCDIR="grub-${GRUB_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    unset {C,CPP,CXX,LD}FLAGS
+    sed 's/--image-base/--nonexist-linker-option/' -i configure
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc \
+                --disable-efiemu \
+                --disable-werror
+    make
+    make install
+    make clean
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc \
+                --target=x86_64 \
+                --with-platform=efi \
+                --disable-efiemu \
+                --disable-werror
+    make
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make install
+}

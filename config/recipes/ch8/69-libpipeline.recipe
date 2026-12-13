@@ -1,0 +1,16 @@
+PKG_NAME="libpipeline"
+PKG_VERSION="${LIBPIPELINE_VERSION}"
+PKG_TARBALL="${LIBPIPELINE_TARBALL}"
+PKG_SRCDIR="libpipeline-${LIBPIPELINE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make install
+}

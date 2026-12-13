@@ -1,0 +1,15 @@
+PKG_NAME="packaging"
+PKG_VERSION="${PACKAGING_VERSION}"
+PKG_TARBALL="${PACKAGING_TARBALL}"
+PKG_SRCDIR="packaging-${PACKAGING_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps "$PWD"
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    pip3 install --no-index --find-links dist packaging
+}
