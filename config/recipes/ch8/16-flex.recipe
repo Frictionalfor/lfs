@@ -1,0 +1,22 @@
+PKG_NAME="flex"
+PKG_VERSION="${FLEX_VERSION}"
+PKG_TARBALL="${FLEX_TARBALL}"
+PKG_SRCDIR="flex-${FLEX_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/flex-${FLEX_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    ln -sfv flex /usr/bin/lex
+    ln -sfv flex.1 /usr/share/man/man1/lex.1
+}

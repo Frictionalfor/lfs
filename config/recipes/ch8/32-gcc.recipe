@@ -1,0 +1,54 @@
+PKG_NAME="gcc"
+PKG_VERSION="${GCC_VERSION}"
+PKG_TARBALL="${GCC_TARBALL}"
+PKG_SRCDIR="gcc-${GCC_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    sed -e '/m64=/s/lib64/lib/' -i.orig gcc/config/i386/t-linux64
+    mkdir -v build
+    cd build
+    ../configure --prefix=/usr \
+                 LD=ld \
+                 --enable-languages=c,c++ \
+                 --enable-default-pie \
+                 --enable-default-ssp \
+                 --enable-host-pie \
+                 --enable-targets=all \
+                 --disable-multilib \
+                 --disable-bootstrap \
+                 --disable-fixincludes \
+                 --with-system-zlib
+    make
+}
+
+pkg_check() {
+    cd "/sources/gcc-${GCC_VERSION}/build"
+    ulimit -s -H unlimited
+    chown -R tester .
+    su tester -c "PATH=$PATH make -k check" || true
+    ../contrib/test_summary -t
+}
+
+pkg_install() {
+    cd "/sources/gcc-${GCC_VERSION}/build"
+    make install
+    chown -v -R root:root "$(gcc -print-file-name=include)"{,-fixed}
+    ln -sfvr /usr/bin/cpp /usr/lib
+    ln -sfv gcc.1 /usr/share/man/man1/cc.1
+    mkdir -pv /usr/lib/bfd-plugins
+    ln -sfvr "$(gcc -print-prog-name=liblto_plugin.so)" /usr/lib/bfd-plugins/
+
+    echo "=== 8.32 GCC toolchain sanity check ==="
+    echo 'int main(){}' | cc -x c - -v -Wl,--verbose &> dummy.log
+    readelf -l a.out | grep ': /lib' | grep -q '/lib64/ld-linux-x86-64.so.2'
+    grep -E -o '/usr/lib.*/S?crt[1in].*succeeded' dummy.log
+    grep -B4 '^ /usr/include' dummy.log
+    grep 'SEARCH.*/usr/lib' dummy.log | sed 's|; |\n|g'
+    grep "/lib.*/libc.so.6 " dummy.log
+    grep -q 'found ld-linux-x86-64.so.2' dummy.log
+    rm -v a.out dummy.log
+
+    mkdir -pv /usr/share/gdb/auto-load/usr/lib
+    mv -v /usr/lib/*gdb.py /usr/share/gdb/auto-load/usr/lib
+}

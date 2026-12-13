@@ -1,0 +1,25 @@
+PKG_NAME="openssl"
+PKG_VERSION="${OPENSSL_VERSION}"
+PKG_TARBALL="${OPENSSL_TARBALL}"
+PKG_SRCDIR="openssl-${OPENSSL_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    ./config --prefix=/usr \
+             --openssldir=/etc/ssl \
+             --libdir=lib \
+             shared \
+             zlib-dynamic
+    make
+}
+
+pkg_check() {
+    make test
+}
+
+pkg_install() {
+    make INSTALL_LIBS= MANSUFFIX=ssl install
+    rm -rf "/usr/share/doc/openssl-${OPENSSL_VERSION}"
+    mv -v /usr/share/doc/openssl "/usr/share/doc/openssl-${OPENSSL_VERSION}"
+    cp -vfr doc/* "/usr/share/doc/openssl-${OPENSSL_VERSION}"
+}

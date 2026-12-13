@@ -1,0 +1,20 @@
+PKG_NAME="xz"
+PKG_VERSION="${XZ_VERSION}"
+PKG_TARBALL="${XZ_TARBALL}"
+PKG_SRCDIR="xz-${XZ_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/xz-${XZ_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

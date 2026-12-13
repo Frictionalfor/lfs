@@ -1,0 +1,27 @@
+PKG_NAME="pkgconf"
+PKG_VERSION="${PKGCONF_VERSION}"
+PKG_TARBALL="${PKGCONF_TARBALL}"
+PKG_SRCDIR="pkgconf-${PKGCONF_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    tar -xf "../${MESON_TARBALL}"
+    mkdir build
+    cd build
+    python3 "../meson-${MESON_VERSION}/meson.py" setup --prefix=/usr --buildtype=release ..
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/pkgconf-${PKGCONF_VERSION}/build"
+    ninja test
+}
+
+pkg_install() {
+    cd "/sources/pkgconf-${PKGCONF_VERSION}/build"
+    ninja install
+    rm -rf "/usr/share/doc/pkgconf-${PKGCONF_VERSION}"
+    mv /usr/share/doc/pkgconf "/usr/share/doc/pkgconf-${PKGCONF_VERSION}"
+    ln -sfv pkgconf /usr/bin/pkg-config
+    ln -sfv pkgconf.1 /usr/share/man/man1/pkg-config.1
+}

@@ -1,0 +1,18 @@
+PKG_NAME="groff"
+PKG_VERSION="${GROFF_VERSION}"
+PKG_TARBALL="${GROFF_TARBALL}"
+PKG_SRCDIR="groff-${GROFF_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    PAGE=letter ./configure --prefix=/usr
+    make -j1
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

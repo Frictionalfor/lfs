@@ -1,0 +1,18 @@
+PKG_NAME="less"
+PKG_VERSION="${LESS_VERSION}"
+PKG_TARBALL="${LESS_TARBALL}"
+PKG_SRCDIR="less-${LESS_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

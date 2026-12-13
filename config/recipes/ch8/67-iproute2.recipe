@@ -1,0 +1,18 @@
+PKG_NAME="iproute2"
+PKG_VERSION="${IPROUTE2_VERSION}"
+PKG_TARBALL="${IPROUTE2_TARBALL}"
+PKG_SRCDIR="iproute2-${IPROUTE2_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i /ARPD/d Makefile
+    rm -fv man/man8/arpd.8
+    make NETNS_RUN_DIR=/run/netns
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make SBINDIR=/usr/sbin install
+    install -vDm644 COPYING README* -t "/usr/share/doc/iproute2-${IPROUTE2_VERSION}"
+}

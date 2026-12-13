@@ -1,0 +1,23 @@
+PKG_NAME="gawk"
+PKG_VERSION="${GAWK_VERSION}"
+PKG_TARBALL="${GAWK_TARBALL}"
+PKG_SRCDIR="gawk-${GAWK_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed -i 's/extras//' Makefile.in
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    chown -R tester .
+    su tester -c "PATH=$PATH make check"
+}
+
+pkg_install() {
+    rm -f "/usr/bin/gawk-${GAWK_VERSION}"
+    make install
+    ln -sfv gawk.1 /usr/share/man/man1/awk.1
+    install -vDm644 doc/{awkforai.txt,*.{eps,pdf,jpg}} -t "/usr/share/doc/gawk-${GAWK_VERSION}"
+}

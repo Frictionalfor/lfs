@@ -1,0 +1,18 @@
+PKG_NAME="zstd"
+PKG_VERSION="${ZSTD_VERSION}"
+PKG_TARBALL="${ZSTD_TARBALL}"
+PKG_SRCDIR="zstd-${ZSTD_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    make prefix=/usr
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make prefix=/usr install
+    rm -v /usr/lib/libzstd.a
+}

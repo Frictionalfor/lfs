@@ -1,0 +1,18 @@
+PKG_NAME="automake"
+PKG_VERSION="${AUTOMAKE_VERSION}"
+PKG_TARBALL="${AUTOMAKE_TARBALL}"
+PKG_SRCDIR="automake-${AUTOMAKE_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    ./configure --prefix=/usr --docdir="/usr/share/doc/automake-${AUTOMAKE_VERSION}"
+    make
+}
+
+pkg_check() {
+    make -j$(($(nproc)>4?$(nproc):4)) check
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,20 @@
+PKG_NAME="acl"
+PKG_VERSION="${ACL_VERSION}"
+PKG_TARBALL="${ACL_TARBALL}"
+PKG_SRCDIR="acl-${ACL_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/acl-${ACL_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

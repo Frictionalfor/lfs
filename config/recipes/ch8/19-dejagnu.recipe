@@ -1,0 +1,25 @@
+PKG_NAME="dejagnu"
+PKG_VERSION="${DEJAGNU_VERSION}"
+PKG_TARBALL="${DEJAGNU_TARBALL}"
+PKG_SRCDIR="dejagnu-${DEJAGNU_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir -v build
+    cd build
+    ../configure --prefix=/usr
+    makeinfo --html --no-split -o doc/dejagnu.html ../doc/dejagnu.texi
+    makeinfo --plaintext       -o doc/dejagnu.txt  ../doc/dejagnu.texi
+}
+
+pkg_check() {
+    cd "/sources/dejagnu-${DEJAGNU_VERSION}/build"
+    make check
+}
+
+pkg_install() {
+    cd "/sources/dejagnu-${DEJAGNU_VERSION}/build"
+    make install
+    install -v -dm755 "/usr/share/doc/dejagnu-${DEJAGNU_VERSION}"
+    install -v -m644 doc/dejagnu.{html,txt} "/usr/share/doc/dejagnu-${DEJAGNU_VERSION}"
+}

@@ -1,0 +1,18 @@
+PKG_NAME="bc"
+PKG_VERSION="${BC_VERSION}"
+PKG_TARBALL="${BC_TARBALL}"
+PKG_SRCDIR="bc-${BC_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    CC='gcc -std=c99' ./configure --prefix=/usr -G -O3 -r
+    make
+}
+
+pkg_check() {
+    make test
+}
+
+pkg_install() {
+    make install
+}

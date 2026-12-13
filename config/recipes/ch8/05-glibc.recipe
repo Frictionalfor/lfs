@@ -1,0 +1,101 @@
+PKG_NAME="glibc"
+PKG_VERSION="${GLIBC_VERSION}"
+PKG_TARBALL="${GLIBC_TARBALL}"
+PKG_SRCDIR="glibc-${GLIBC_VERSION}"
+PKG_TEST_LEVEL="critical"
+
+pkg_build() {
+    patch -Np1 -i "../${GLIBC_FHS_1_PATCH_FILE}"
+    patch -Np1 -i "../${GLIBC_2_44_UPSTREAM_FIXES_1_PATCH_FILE}"
+    mkdir -v build
+    cd build
+    ../configure --prefix=/usr \
+                 --disable-werror \
+                 --disable-nscd \
+                 libc_cv_slibdir=/usr/lib \
+                 --enable-stack-protector=strong \
+                 --enable-kernel=5.10
+    make
+}
+
+pkg_check() {
+    cd /sources/glibc-${GLIBC_VERSION}/build
+    TIMEOUTFACTOR=4 make check || true
+    if [[ ! -f tests.sum ]]; then
+        echo "ERROR: Glibc tests.sum missing" >&2
+        return 1
+    fi
+    grep -E 'Summary of test results:' -A 10 tests.sum || true
+    grep "Timed out" $(find . -name '*.out') || true
+    fails="$(grep -c '^FAIL:' tests.sum || true)"
+    echo "Glibc FAIL count: ${fails}"
+    if [[ "${fails}" -gt 30 ]]; then
+        echo "ERROR: Unexpectedly high Glibc test failures (${fails})" >&2
+        return 1
+    fi
+}
+
+pkg_install() {
+    cd /sources/glibc-${GLIBC_VERSION}/build
+    touch /etc/ld.so.conf
+    sed '/test-installation/s@$(PERL)@echo not running@' -i ../Makefile
+    rm -f /usr/sbin/nscd
+    make DESTDIR="$PWD/dest" install
+    install -vm755 dest/usr/lib/*.so.* /usr/lib
+    DIR=$(dirname "$(gcc -print-libgcc-file-name)")
+    [ -e "$DIR/include/limits.h" ]    || mv "$DIR/include"{-fixed,}/limits.h
+    [ -e "$DIR/include/syslimits.h" ] || mv "$DIR/include"{-fixed,}/syslimits.h
+    rm -rfv "$DIR/include-fixed/"*
+    unset DIR
+    make install
+    sed '/RTLDLIST=/s@/usr@@g' -i /usr/bin/ldd
+
+    localedef -i C -f UTF-8 C.UTF-8
+    localedef -i de_DE -f UTF-8 de_DE.UTF-8
+    localedef -i en_GB -f UTF-8 en_GB.UTF-8
+    localedef -i en_US -f ISO-8859-1 en_US
+    localedef -i en_US -f UTF-8 en_US.UTF-8
+    localedef -i fr_FR -f UTF-8 fr_FR.UTF-8
+    localedef -i ja_JP -f UTF-8 ja_JP.UTF-8
+
+    cat > /etc/nsswitch.conf << "EOF"
+# Begin /etc/nsswitch.conf
+
+passwd: files systemd
+group: files systemd
+shadow: files systemd
+
+hosts: mymachines resolve [!UNAVAIL=return] files myhostname dns
+networks: files
+
+protocols: files
+services: files
+ethers: files
+rpc: files
+
+# End /etc/nsswitch.conf
+EOF
+
+    mkdir -pv tzwork
+    tar -xf "../../${TZDATA_TARBALL}" -C tzwork
+    ZONEINFO=/usr/share/zoneinfo
+    mkdir -pv "$ZONEINFO"/{posix,right}
+    for tz in etcetera southamerica northamerica europe africa antarctica \
+              asia australasia backward; do
+        zic -L /dev/null         -d "$ZONEINFO"       "tzwork/${tz}"
+        zic -L /dev/null         -d "$ZONEINFO/posix" "tzwork/${tz}"
+        zic -L tzwork/leapseconds -d "$ZONEINFO/right" "tzwork/${tz}"
+    done
+    cp -v tzwork/zone.tab tzwork/zone1970.tab tzwork/iso3166.tab "$ZONEINFO"
+    zic -d "$ZONEINFO" -p America/New_York
+    ln -sfv /usr/share/zoneinfo/UTC /etc/localtime
+
+    cat > /etc/ld.so.conf << "EOF"
+# Begin /etc/ld.so.conf
+/usr/local/lib
+/opt/lib
+# Add an include directory
+include /etc/ld.so.conf.d/*.conf
+EOF
+    mkdir -pv /etc/ld.so.conf.d
+}

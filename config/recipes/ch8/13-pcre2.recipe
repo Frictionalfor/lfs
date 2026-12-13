@@ -1,0 +1,27 @@
+PKG_NAME="pcre2"
+PKG_VERSION="${PCRE2_VERSION}"
+PKG_TARBALL="${PCRE2_TARBALL}"
+PKG_SRCDIR="pcre2-${PCRE2_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --docdir="/usr/share/doc/pcre2-${PCRE2_VERSION}" \
+                --enable-unicode \
+                --enable-jit \
+                --enable-pcre2-16 \
+                --enable-pcre2-32 \
+                --enable-pcre2grep-libz \
+                --enable-pcre2grep-libbz2 \
+                --enable-pcre2test-libreadline \
+                --disable-static
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

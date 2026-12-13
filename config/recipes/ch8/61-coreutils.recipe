@@ -1,0 +1,28 @@
+PKG_NAME="coreutils"
+PKG_VERSION="${COREUTILS_VERSION}"
+PKG_TARBALL="${COREUTILS_TARBALL}"
+PKG_SRCDIR="coreutils-${COREUTILS_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    patch -Np1 -i "../${COREUTILS_9_11_I18N_1_PATCH_FILE}"
+    autoreconf -fv
+    automake -af
+    FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make NON_ROOT_USERNAME=tester check-root
+    groupadd -g 102 dummy -U tester
+    chown -R tester .
+    su tester -c "PATH=$PATH make -k RUN_EXPENSIVE_TESTS=yes check" < /dev/null || true
+    groupdel dummy
+}
+
+pkg_install() {
+    make install
+    mv -v /usr/bin/chroot /usr/sbin
+    mv -v /usr/share/man/man1/chroot.1 /usr/share/man/man8/chroot.8
+    sed -i 's/"1"/"8"/' /usr/share/man/man8/chroot.8
+}

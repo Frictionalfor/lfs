@@ -1,0 +1,22 @@
+PKG_NAME="mpc"
+PKG_VERSION="${MPC_VERSION}"
+PKG_TARBALL="${MPC_TARBALL}"
+PKG_SRCDIR="mpc-${MPC_VERSION}"
+PKG_TEST_LEVEL="critical"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/mpc-${MPC_VERSION}"
+    make
+    make html
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    make install-html
+}

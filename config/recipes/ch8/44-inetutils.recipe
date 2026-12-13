@@ -1,0 +1,29 @@
+PKG_NAME="inetutils"
+PKG_VERSION="${INETUTILS_VERSION}"
+PKG_TARBALL="${INETUTILS_TARBALL}"
+PKG_SRCDIR="inetutils-${INETUTILS_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c
+    ./configure --prefix=/usr \
+                --bindir=/usr/bin \
+                --localstatedir=/var \
+                --disable-logger \
+                --disable-whois \
+                --disable-rcp \
+                --disable-rexec \
+                --disable-rlogin \
+                --disable-rsh \
+                --disable-servers
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    mv -v /usr/{,s}bin/ifconfig
+}

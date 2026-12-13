@@ -1,0 +1,24 @@
+PKG_NAME="procps-ng"
+PKG_VERSION="${PROCPS_NG_VERSION}"
+PKG_TARBALL="${PROCPS_NG_TARBALL}"
+PKG_SRCDIR="procps-ng-${PROCPS_NG_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --docdir="/usr/share/doc/procps-ng-${PROCPS_NG_VERSION}" \
+                --disable-static \
+                --disable-kill \
+                --enable-watch8bit \
+                --with-systemd
+    make
+}
+
+pkg_check() {
+    chown -R tester .
+    su tester -c "PATH=$PATH make check"
+}
+
+pkg_install() {
+    make install
+}

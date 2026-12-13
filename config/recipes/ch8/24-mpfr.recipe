@@ -1,0 +1,23 @@
+PKG_NAME="mpfr"
+PKG_VERSION="${MPFR_VERSION}"
+PKG_TARBALL="${MPFR_TARBALL}"
+PKG_SRCDIR="mpfr-${MPFR_VERSION}"
+PKG_TEST_LEVEL="critical"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --enable-thread-safe \
+                --docdir="/usr/share/doc/mpfr-${MPFR_VERSION}"
+    make
+    make html
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    make install-html
+}

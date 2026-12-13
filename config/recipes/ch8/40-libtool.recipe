@@ -1,0 +1,19 @@
+PKG_NAME="libtool"
+PKG_VERSION="${LIBTOOL_VERSION}"
+PKG_TARBALL="${LIBTOOL_TARBALL}"
+PKG_SRCDIR="libtool-${LIBTOOL_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    rm -fv /usr/lib/libltdl.a
+}

@@ -1,0 +1,21 @@
+PKG_NAME="gettext"
+PKG_VERSION="${GETTEXT_VERSION}"
+PKG_TARBALL="${GETTEXT_TARBALL}"
+PKG_SRCDIR="gettext-${GETTEXT_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/gettext-${GETTEXT_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    chmod -v 0755 /usr/lib/preloadable_libintl.so
+}

@@ -1,0 +1,28 @@
+PKG_NAME="readline"
+PKG_VERSION="${READLINE_VERSION}"
+PKG_TARBALL="${READLINE_TARBALL}"
+PKG_SRCDIR="readline-${READLINE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i '/MV.*old/d' Makefile.in
+    sed -i '/{OLDSUFF}/c:' support/shlib-install
+    sed -i 's/-Wl,-rpath,[^ ]*//' support/shobj-conf
+    sed -e '270a\
+     else\
+       chars_avail = 1;' \
+        -e '288i\   result = -1;' \
+        -i.orig input.c
+    ./configure --prefix=/usr \
+                --disable-static \
+                --with-curses \
+                --docdir="/usr/share/doc/readline-${READLINE_VERSION}"
+    make SHLIB_LIBS="-lncursesw"
+}
+
+pkg_check() { :; }
+
+pkg_install() {
+    make install
+    install -v -m644 doc/*.{ps,pdf,html,dvi} "/usr/share/doc/readline-${READLINE_VERSION}"
+}

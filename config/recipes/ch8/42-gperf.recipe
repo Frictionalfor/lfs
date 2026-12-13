@@ -1,0 +1,18 @@
+PKG_NAME="gperf"
+PKG_VERSION="${GPERF_VERSION}"
+PKG_TARBALL="${GPERF_TARBALL}"
+PKG_SRCDIR="gperf-${GPERF_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --docdir="/usr/share/doc/gperf-${GPERF_VERSION}"
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}
