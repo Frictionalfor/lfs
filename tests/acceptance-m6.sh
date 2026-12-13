@@ -229,8 +229,8 @@ try:
     print("\n[OK] Alt+Tab switched focus back to window 1 (/tmp/w1ok created in window 1 CWD)")
 
     print("=== 6. Verifying mouse input (IRQ 12 events, desktop right-click menu, 3rd terminal) ===")
-    irq_before_out = run_serial("awk '/^ *12:.*i8042/{print $2}' /proc/interrupts", timeout=10)
-    nums_before = re.findall(r"(?m)^(\d+)\s*$", irq_before_out.replace("\r", ""))
+    irq_before_out = run_serial("echo \"IRQ12=$(awk '/^ *12:.*i8042/{print $2+$3+$4+$5}' /proc/interrupts)\"", timeout=10)
+    nums_before = re.findall(r"IRQ12=(\d+)", irq_before_out)
     irq_before = int(nums_before[-1]) if nums_before else 0
 
     ppm_pre_menu = os.path.join(tmpdir, "03-premenu.ppm")
@@ -263,8 +263,8 @@ try:
         f"[ $(pgrep -u {blfs_user} -x foot | wc -l) -ge 3 ] && echo MENU_LAUNCH_OK",
         timeout=20,
     )
-    irq_after_out = run_serial("awk '/^ *12:.*i8042/{print $2}' /proc/interrupts", timeout=10)
-    nums_after = re.findall(r"(?m)^(\d+)\s*$", irq_after_out.replace("\r", ""))
+    irq_after_out = run_serial("echo \"IRQ12=$(awk '/^ *12:.*i8042/{print $2+$3+$4+$5}' /proc/interrupts)\"", timeout=10)
+    nums_after = re.findall(r"IRQ12=(\d+)", irq_after_out)
     irq_after = int(nums_after[-1]) if nums_after else 0
     assert irq_after > irq_before, f"PS/2 mouse interrupts did not increase ({irq_before} -> {irq_after})"
     print(f"\n[OK] Mouse input verified (i8042 IRQ12 {irq_before}->{irq_after}, Labwc desktop menu rendered and launched terminal)")
