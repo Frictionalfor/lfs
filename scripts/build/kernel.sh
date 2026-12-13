@@ -59,9 +59,9 @@ make olddefconfig
 make
 make modules_install
 
-cp -iv arch/x86/boot/bzImage "/boot/vmlinuz-${LINUX_VERSION}-lfs-${LFS_VERSION}-${LFS_VARIANT}"
-cp -iv System.map "/boot/System.map-${LINUX_VERSION}"
-cp -iv .config "/boot/config-${LINUX_VERSION}"
+cp -fv arch/x86/boot/bzImage "/boot/vmlinuz-${LINUX_VERSION}-lfs-${LFS_VERSION}-${LFS_VARIANT}"
+cp -fv System.map "/boot/System.map-${LINUX_VERSION}"
+cp -fv .config "/boot/config-${LINUX_VERSION}"
 install -d "/usr/share/doc/linux-${LINUX_VERSION}"
 cp -r Documentation/* "/usr/share/doc/linux-${LINUX_VERSION}/" || true
 
