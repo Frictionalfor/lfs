@@ -11,9 +11,6 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Status:** open
 - **Needed by:** before the first public release (M10). Working name is a placeholder.
 
-### D-04 — Desktop compositor
-- **Status:** open, leaning sway (wlroots-based), to be confirmed at M6.
-
 ### D-05 — Assistant model: local or remote
 - **Status:** open. Needed by A1 (after M5).
 - **Trade-offs:** privacy and offline use vs. capability and cost. The policy layer is designed to
@@ -68,6 +65,11 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Status:** closed (owner-approved prior to M5).
 - **Decision:** Use standard BLFS `sudo` with members of the `wheel` group granted privilege escalation via `/etc/sudoers` (or `/etc/sudoers.d/wheel`), creating a non-root base user (`lfsuser` in `wheel`).
 - **Reasoning:** Matches standard Linux/BLFS conventions, works cleanly with future M6–M8 desktop and package-management tooling, and enforces least privilege compared to direct root sessions.
+
+### D-04 — Desktop compositor
+- **Status:** closed (owner-approved prior to M6).
+- **Decision:** Use **Labwc** (a `wlroots`-based stacking/floating Wayland compositor) for M6, with `seatd` + `libinput` + Mesa/Wayland graphics stack and upstream terminal + launcher packages.
+- **Reasoning:** Stacking desktop ergonomics match M7's planned custom panel, launcher, notifications, and file manager, while staying on `wlroots` so M7 components can integrate via Wayland protocols without patching the compositor.
 
 ---
 
