@@ -72,7 +72,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M4 — Kernel and first boot `[ ]`
+## M4 — Kernel and first boot `[x]`
 
 **Objective:** Build the kernel, install GRUB, and boot our system from its own disk.
 
@@ -82,10 +82,10 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - A disk image produced by script.
 
 **Acceptance (concrete test, automated where possible)**
-- [ ] `scripts/vm/run.sh --disk <image>` boots under OVMF through GRUB into our kernel.
-- [ ] Our init reaches a login prompt on the serial console.
-- [ ] Kernel version, init version, and GRUB version printed at boot match `config/versions.env`.
-- [ ] The whole image is reproducible: rebuilding from scripts yields the same package set and config.
+- [x] `scripts/vm/run.sh --disk <image>` boots under OVMF through GRUB into our kernel.
+- [x] Our init reaches a login prompt on the serial console.
+- [x] Kernel version, init version, and GRUB version printed at boot match `config/versions.env`.
+- [x] The whole image is reproducible: rebuilding from scripts yields the same package set and config.
 
 ---
 

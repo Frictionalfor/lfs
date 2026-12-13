@@ -75,3 +75,22 @@ Entry template:
 - Result: exited 0; preserved M3 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `31.9 GiB`).
 - Decision or change: checked off M3 in [MILESTONES.md](MILESTONES.md#m3--base-operating-system-x).
 - Next: merge `m3-base-system` into `main`, branch `m4-kernel-boot`, and build the Linux 7.1.8 kernel + GRUB UEFI bootloader.
+
+## 2026-12-13 — M4 — Kernel, GRUB UEFI bootloader, and first standalone boot
+- Agent: Foder (`Antigravity`).
+- Ran: `git checkout main && git merge --no-ff m3-base-system && git checkout -b m4-kernel-boot`
+- Result: merged `m3-base-system` into `main` (`911ca5f`) and created `m4-kernel-boot`. Created `config/kernel/lfs-x86_64.fragment`, `scripts/build/kernel.sh`, `scripts/build/bootloader.sh`, `scripts/build/run-m4.sh`, and `tests/acceptance-m4.sh` (`e78f1ea`).
+- Ran: `./scripts/build/run-m4.sh` (attempt 1)
+- Result: failed at `kernel.sh` with `as: error while loading shared libraries: /usr/lib/libbfd-2.47.20260726.so: file too short` (exit 1). Builder VM inspection showed `/mnt/lfs/usr/lib/libbfd-2.47.20260726.so` was `0` bytes while all other ELF binaries/libraries passed `readelf -h`; root cause was newline-separated `ls` output in `scripts/build/06-base-system.sh` (`8.84 Stripping`) causing the space-delimited `case` guard to miss `libbfd-2.47.20260726.so` so `strip` truncated its own mapped shared library (`Bus error`).
+- Fixed `scripts/build/06-base-system.sh` (`c5ea8d0`) to normalize skip lists onto spaces, explicitly exclude Binutils shared libraries from bulk stripping, and strip via atomic temp copy + `mv -f`; bootstrapped `libbfd-2.47.20260726.so` from `/mnt/lfs/sources/binutils-2.47.tar.xz` inside the builder VM and natively rebuilt `22-binutils.recipe` inside LFS chroot (`6402240` bytes; `as`, `ld`, `strip` `2.47.20260726` verified, exit 0).
+- Ran: `./scripts/build/run-m4.sh` (attempt 2)
+- Result: `kernel.sh` (`Linux 7.1.8`) and `bootloader.sh` (`GRUB 2.14` UEFI) passed and the standalone VM booted to `lfs-distro login:`, while `tests/acceptance-m4.sh` failed right after `export PS1='lfs# '` due to a PTY echo prompt-matching race. Replaced `run_guest` prompt matching with `printf '__M4_RC=%d__\n' "$?"` sentinel in `tests/acceptance-m4.sh`; standalone run passed all in-VM checks and timed out waiting 45s on `poweroff` because QEMU blocked writing >4 KB serial shutdown logs to an undrained PTY. Added PTY draining during `poweroff` and re-ran `./tests/acceptance-m4.sh`: exited `0` (14s).
+- Ran: builder extraction of `/mnt/lfs/boot/config-7.1.8` -> checked in `config/kernel/x86_64.config` (`148640` bytes, `sha256=537732ddc96cf14c4782c11404ac6e2ec54c28583823fe57b8978d72ee060aaf`), added 83-stamp set + kernel config reproducibility assertions to `tests/acceptance-m4.sh` (`4a37a85`), removed two leftover Binutils `.la` files, and ran `fsck.vfat -a /dev/vdb1`.
+- Ran: `./scripts/build/run-m4.sh` (attempt 3, reproducibility rebuild)
+- Result: failed at `kernel.sh` `cp -iv` (`cp: overwrite '/boot/vmlinuz-7.1.8-lfs-13.1-systemd'?`, exit 1). Replaced `cp -iv` with `cp -fv` in `scripts/build/kernel.sh` (`b9e6c5c`).
+- Ran: `./scripts/build/run-m4.sh` (final run on committed code)
+- Result: exited `0` (16m26s); `[PASS] kernel.sh (Linux-7.1.8) complete.`, `[PASS] bootloader.sh (GRUB 2.14 UEFI) complete.`, and `[PASS] M4 standalone boot, serial login, version match, and config checks passed.` (observed `GNU GRUB  version 2.14`, `Linux version 7.1.8`, `systemd 261.2 running in system mode`, `lfs-distro login: root`, `EFI_OK`, `7.1.8`, `systemd 261 (261.2)`, `grub-install (GRUB) 2.14`, `/dev/vda3 ext4`, `83` stamps `STAMPS_OK` + `STAMP_SET_MATCH`, `KERNEL_CONFIG_MATCH`, `CONFIG_MATCH`, and ACPI S5 `reboot: Power down`).
+- Ran: `cp ~/lfs-work/vm/lfs-disk.qcow2 ~/lfs-work/vm/lfs-disk-m4.qcow2 && qemu-img info ~/lfs-work/vm/lfs-disk.qcow2`
+- Result: exited `0`; preserved M4 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `33 GiB`).
+- Decision or change: checked off M4 in [MILESTONES.md](MILESTONES.md#m4--kernel-and-first-boot-x); left M5 untouched pending owner review.
+- Next: merge `m4-kernel-boot` into `main`, stop after M4, and report acceptance results and current VM/disk state to the owner before starting M5.
