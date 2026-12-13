@@ -34,6 +34,9 @@ RUN_ARGS=(
 if [[ -f "${SOURCES_IMG}" ]]; then
     RUN_ARGS+=(--ro-disk "${SOURCES_IMG}")
 fi
+if [[ -n "${RW_DISK:-}" && -f "${RW_DISK}" ]]; then
+    RUN_ARGS+=(--rw-disk "${RW_DISK}")
+fi
 
 python3 - "${REMOTE_CMD}" "${RUN_ARGS[@]}" <<'PYEOF'
 import base64

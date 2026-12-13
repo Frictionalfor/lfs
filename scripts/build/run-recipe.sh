@@ -27,6 +27,9 @@ fi
 if [[ -f "${REPO_ROOT}/config/m6-versions.env" ]]; then
     source "${REPO_ROOT}/config/m6-versions.env"
 fi
+if [[ -f "${REPO_ROOT}/config/m9-versions.env" ]]; then
+    source "${REPO_ROOT}/config/m9-versions.env"
+fi
 set +a
 
 RUN_TESTS="${RUN_TESTS:-standard}"   # none | critical | standard | all
