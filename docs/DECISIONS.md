@@ -19,9 +19,6 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Trade-offs:** privacy and offline use vs. capability and cost. The policy layer is designed to
   work with either.
 
-### D-06 — Sudo-equivalent policy for the base user
-- **Status:** open. Needed by M5.
-
 ### D-07 — Physical hardware targets for M9
 - **Status:** open. Needed by M9. At least one real machine should be named, with its hardware listed.
 
@@ -66,6 +63,11 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Status:** closed (owner-approved; implemented in commit `39d03fb`).
 - **Decision:** Partition `lfs-disk.qcow2` (`/dev/vdb`) as GPT with `p1` 512 MiB FAT32 ESP (`LFS-EFI`), `p2` 4 GiB swap (`LFS-SWAP`), and `p3` remaining ~95.5 GiB ext4 (`LFS-ROOT`).
 - **Reasoning:** Matches OVMF UEFI boot requirements (M4) and 6 GB VM RAM.
+
+### D-06 — Sudo-equivalent policy for the base user
+- **Status:** closed (owner-approved prior to M5).
+- **Decision:** Use standard BLFS `sudo` with members of the `wheel` group granted privilege escalation via `/etc/sudoers` (or `/etc/sudoers.d/wheel`), creating a non-root base user (`lfsuser` in `wheel`).
+- **Reasoning:** Matches standard Linux/BLFS conventions, works cleanly with future M6–M8 desktop and package-management tooling, and enforces least privilege compared to direct root sessions.
 
 ---
 
