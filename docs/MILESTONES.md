@@ -107,7 +107,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M6 — Graphical environment `[ ]`
+## M6 — Graphical environment `[x]`
 
 **Objective:** A Wayland session on an existing compositor, started at login.
 
@@ -117,9 +117,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Launcher and terminal that come from existing packages.
 
 **Acceptance**
-- [ ] VM boots to a graphical session with a terminal window.
-- [ ] Keyboard and mouse input work inside the session.
-- [ ] Application launch and window switching work.
+- [x] VM boots to a graphical session with a terminal window.
+- [x] Keyboard and mouse input work inside the session.
+- [x] Application launch and window switching work.
 
 ---
 
