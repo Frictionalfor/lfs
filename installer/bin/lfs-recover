@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Entrypoint for lfs-recover."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIB = ROOT / "lib" / "lfs-installer-py"
+if LIB.is_dir():
+    sys.path.insert(0, str(LIB))
+elif (ROOT / "lfs_installer").is_dir():
+    sys.path.insert(0, str(ROOT))
+
+from lfs_installer.cli import main_recover  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main_recover())

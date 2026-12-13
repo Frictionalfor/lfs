@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-and-manifests:
+    name: Shell syntax, Python compile, and manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell scripts and package recipes with bash -n
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find scripts tests config/recipes -type f \( -name '*.sh' -o -name '*.recipe' \) -print0 | sort -z)
+          printf 'Checking %d shell/recipe files...\n' "${#files[@]}"
+          for f in "${files[@]}"; do
+            bash -n "$f"
+          done
+
+      - name: Validate pinned environment manifests
+        run: |
+          set -euo pipefail
+          for envfile in config/versions.env config/blfs-versions.env config/m6-versions.env config/m9-versions.env; do
+            echo "Checking $envfile"
+            bash -euo pipefail -c 'source "$1"' _ "$envfile"
+          done
+
+      - name: Compile-check Python packages (pkg and installer)
+        run: python3 -m compileall -q pkg installer
+
+  component-tests:
+    name: Build desktop and run unit tests (desktop, pkg, installer)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc make pkg-config openssl zstd tar \
+            libwayland-dev libwayland-bin wayland-protocols \
+            libcairo2-dev libpango1.0-dev libxkbcommon-dev libdbus-1-dev
+
+      - name: Build M7 desktop components and run tests
+        run: |
+          make -C desktop all test
+          make -C desktop clean
+
+      - name: Run M8 lfspkg unit tests
+        run: make -C pkg test
+
+      - name: Run M9 installer and recovery unit tests
+        run: make -C installer test

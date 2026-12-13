@@ -1,0 +1,17 @@
+PKG_NAME="dosfstools"
+PKG_VERSION="${DOSFSTOOLS_VERSION}"
+PKG_TARBALL="${DOSFSTOOLS_TARBALL}"
+PKG_SRCDIR="dosfstools-${DOSFSTOOLS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --enable-compat-symlinks \
+                --mandir=/usr/share/man \
+                --docdir="/usr/share/doc/dosfstools-${DOSFSTOOLS_VERSION}"
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

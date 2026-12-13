@@ -16,6 +16,7 @@ Options:
   --ovmf-vars <path>  Override the OVMF_VARS.4m.fd path (default from vm.conf)
   --extra-disk <path> Attach an additional read-write qcow2 disk (e.g. target lfs-disk.qcow2)
   --ro-disk <path>    Attach an additional read-only raw/ext4 disk image (e.g. sources.img)
+  --rw-disk <path>    Attach an additional read-write raw disk image (e.g. M9 ISO export stage)
   --iso <path>        Attach a bootable ISO image (boots from CD-ROM first)
   --ssh-port <port>   Forward host 127.0.0.1:<port> to VM port 22
   --monitor <path>    Attach QEMU Human Monitor Unix socket at <path>
@@ -38,6 +39,7 @@ OVERRIDE_DISK=""
 OVERRIDE_OVMF_VARS=""
 EXTRA_DISK=""
 RO_DISK=""
+RW_DISK=""
 ISO_PATH=""
 SSH_PORT=""
 MONITOR_SOCK=""
@@ -64,6 +66,11 @@ while [[ $# -gt 0 ]]; do
         --ro-disk)
             [[ $# -ge 2 ]] || { echo "ERROR: --ro-disk requires a path" >&2; exit 1; }
             RO_DISK="$2"
+            shift 2
+            ;;
+        --rw-disk)
+            [[ $# -ge 2 ]] || { echo "ERROR: --rw-disk requires a path" >&2; exit 1; }
+            RW_DISK="$2"
             shift 2
             ;;
         --iso)
@@ -150,6 +157,11 @@ fi
 if [[ -n "${RO_DISK}" ]]; then
     [[ -f "${RO_DISK}" ]] || { echo "ERROR: Read-only disk image not found: ${RO_DISK}" >&2; exit 1; }
     qemu_args+=(-drive "file=${RO_DISK},if=virtio,format=raw,readonly=on")
+fi
+
+if [[ -n "${RW_DISK}" ]]; then
+    [[ -f "${RW_DISK}" ]] || { echo "ERROR: Read-write disk image not found: ${RW_DISK}" >&2; exit 1; }
+    qemu_args+=(-drive "file=${RW_DISK},if=virtio,format=raw")
 fi
 
 if [[ -n "${ISO_PATH}" ]]; then
