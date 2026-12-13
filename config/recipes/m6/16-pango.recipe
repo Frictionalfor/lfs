@@ -12,7 +12,7 @@ pkg_build() {
           --buildtype=release \
           -D introspection=disabled \
           -D xft=disabled \
-          -D documentation=disabled \
+          -D documentation=false \
           -D build-testsuite=false \
           -D build-examples=false
     ninja
