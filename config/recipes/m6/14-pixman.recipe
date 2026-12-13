@@ -1,0 +1,24 @@
+PKG_NAME="pixman"
+PKG_VERSION="${PIXMAN_VERSION}"
+PKG_TARBALL="${PIXMAN_TARBALL}"
+PKG_SRCDIR="pixman-${PIXMAN_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/pixman-${PIXMAN_VERSION}/build"
+    ninja test
+}
+
+pkg_install() {
+    cd "/sources/pixman-${PIXMAN_VERSION}/build"
+    ninja install
+}

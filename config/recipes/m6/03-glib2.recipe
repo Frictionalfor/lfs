@@ -1,0 +1,29 @@
+PKG_NAME="glib2"
+PKG_VERSION="${GLIB2_VERSION}"
+PKG_TARBALL="${GLIB2_TARBALL}"
+PKG_SRCDIR="glib-${GLIB2_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "/sources/${GLIB2_PATCH}"
+    if [[ -e /usr/include/glib-2.0 ]]; then
+        rm -rf /usr/include/glib-2.0.old
+        mv -vf /usr/include/glib-2.0{,.old}
+    fi
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D introspection=disabled \
+          -D glib_debug=disabled \
+          -D man-pages=disabled \
+          -D sysprof=disabled \
+          -D tests=false
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/glib-${GLIB2_VERSION}/build"
+    ninja install
+}

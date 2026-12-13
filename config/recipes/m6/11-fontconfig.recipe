@@ -1,0 +1,18 @@
+PKG_NAME="fontconfig"
+PKG_VERSION="${FONTCONFIG_VERSION}"
+PKG_TARBALL="${FONTCONFIG_TARBALL}"
+PKG_SRCDIR="fontconfig-${FONTCONFIG_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc \
+                --localstatedir=/var \
+                --disable-docs \
+                --docdir="/usr/share/doc/fontconfig-${FONTCONFIG_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,13 @@
+PKG_NAME="mako"
+PKG_VERSION="${MAKO_VERSION}"
+PKG_TARBALL="${MAKO_TARBALL}"
+PKG_SRCDIR="mako-${MAKO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+}
+
+pkg_install() {
+    pip3 install --no-index --find-links dist --no-user --no-deps --force-reinstall Mako
+}

@@ -1,0 +1,24 @@
+PKG_NAME="wayland-protocols"
+PKG_VERSION="${WAYLAND_PROTOCOLS_VERSION}"
+PKG_TARBALL="${WAYLAND_PROTOCOLS_TARBALL}"
+PKG_SRCDIR="wayland-protocols-${WAYLAND_PROTOCOLS_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/wayland-protocols-${WAYLAND_PROTOCOLS_VERSION}/build"
+    ninja test
+}
+
+pkg_install() {
+    cd "/sources/wayland-protocols-${WAYLAND_PROTOCOLS_VERSION}/build"
+    ninja install
+}

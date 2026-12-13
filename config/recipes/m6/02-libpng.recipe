@@ -1,0 +1,19 @@
+PKG_NAME="libpng"
+PKG_VERSION="${LIBPNG_VERSION}"
+PKG_TARBALL="${LIBPNG_TARBALL}"
+PKG_SRCDIR="libpng-${LIBPNG_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    install -vDm644 README libpng-manual.txt -t "/usr/share/doc/libpng-${LIBPNG_VERSION}"
+}

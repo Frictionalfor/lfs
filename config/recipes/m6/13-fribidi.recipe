@@ -1,0 +1,21 @@
+PKG_NAME="fribidi"
+PKG_VERSION="${FRIBIDI_VERSION}"
+PKG_TARBALL="${FRIBIDI_TARBALL}"
+PKG_SRCDIR="fribidi-${FRIBIDI_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D docs=false \
+          -D tests=false
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/fribidi-${FRIBIDI_VERSION}/build"
+    ninja install
+}

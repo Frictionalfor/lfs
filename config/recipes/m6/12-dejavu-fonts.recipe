@@ -1,0 +1,11 @@
+PKG_NAME="dejavu-fonts"
+PKG_VERSION="${DEJAVU_VERSION}"
+PKG_TARBALL="${DEJAVU_TARBALL}"
+PKG_SRCDIR="dejavu-fonts-ttf-${DEJAVU_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_install() {
+    install -v -d -m755 /usr/share/fonts/dejavu
+    install -v -m644 ttf/*.ttf /usr/share/fonts/dejavu
+    fc-cache -v /usr/share/fonts/dejavu
+}

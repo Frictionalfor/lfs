@@ -1,0 +1,18 @@
+PKG_NAME="utf8proc"
+PKG_VERSION="${UTF8PROC_VERSION}"
+PKG_TARBALL="${UTF8PROC_TARBALL}"
+PKG_SRCDIR="utf8proc-${UTF8PROC_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    make prefix=/usr
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make prefix=/usr install
+    rm -f /usr/lib/libutf8proc.a
+}

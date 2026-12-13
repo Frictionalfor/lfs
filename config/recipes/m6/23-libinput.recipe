@@ -1,0 +1,24 @@
+PKG_NAME="libinput"
+PKG_VERSION="${LIBINPUT_VERSION}"
+PKG_TARBALL="${LIBINPUT_TARBALL}"
+PKG_SRCDIR="libinput-${LIBINPUT_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D debug-gui=false \
+          -D tests=false \
+          -D libwacom=false \
+          -D documentation=false \
+          -D udev-dir=/usr/lib/udev
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libinput-${LIBINPUT_VERSION}/build"
+    ninja install
+}

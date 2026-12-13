@@ -1,0 +1,18 @@
+PKG_NAME="libyaml"
+PKG_VERSION="${LIBYAML_VERSION}"
+PKG_TARBALL="${LIBYAML_TARBALL}"
+PKG_SRCDIR="yaml-${LIBYAML_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,22 @@
+PKG_NAME="fuzzel"
+PKG_VERSION="${FUZZEL_VERSION}"
+PKG_TARBALL="${FUZZEL_TARBALL}"
+PKG_SRCDIR="fuzzel"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D enable-cairo=enabled \
+          -D png-backend=libpng \
+          -D svg-backend=none
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/fuzzel/build"
+    ninja install
+}

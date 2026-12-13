@@ -1,0 +1,22 @@
+PKG_NAME="libxkbcommon"
+PKG_VERSION="${LIBXKBCOMMON_VERSION}"
+PKG_TARBALL="${LIBXKBCOMMON_TARBALL}"
+PKG_SRCDIR="libxkbcommon-${LIBXKBCOMMON_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "/sources/${LIBXKBCOMMON_PATCH}"
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D enable-docs=false \
+          -D enable-x11=false
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libxkbcommon-${LIBXKBCOMMON_VERSION}/build"
+    ninja install
+}

@@ -1,0 +1,23 @@
+PKG_NAME="fcft"
+PKG_VERSION="${FCFT_VERSION}"
+PKG_TARBALL="${FCFT_TARBALL}"
+PKG_SRCDIR="fcft"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D docs=disabled \
+          -D svg-backend=none \
+          -D grapheme-shaping=enabled \
+          -D run-shaping=enabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/fcft/build"
+    ninja install
+}
