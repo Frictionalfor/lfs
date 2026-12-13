@@ -1,0 +1,43 @@
+PKG_NAME="openssh"
+PKG_VERSION="${OPENSSH_VERSION}"
+PKG_TARBALL="${OPENSSH_TARBALL}"
+PKG_SRCDIR="openssh-${OPENSSH_VERSION}"
+PKG_TEST_LEVEL="slow"
+
+pkg_build() {
+    install -v -g sys -m700 -d /var/lib/sshd
+    getent group sshd >/dev/null || groupadd -g 50 sshd
+    getent passwd sshd >/dev/null || useradd -c 'sshd PrivSep' \
+        -d /var/lib/sshd \
+        -g sshd \
+        -s /bin/false \
+        -u 50 sshd
+
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc/ssh \
+                --with-privsep-path=/var/lib/sshd \
+                --with-default-path=/usr/bin \
+                --with-superuser-path=/usr/sbin:/usr/bin \
+                --with-pid-dir=/run
+    make
+}
+
+pkg_install() {
+    make install
+    install -v -m755 contrib/ssh-copy-id /usr/bin
+    install -v -m644 contrib/ssh-copy-id.1 /usr/share/man/man1
+    install -v -m755 -d "/usr/share/doc/openssh-${OPENSSH_VERSION}"
+    install -v -m644 INSTALL LICENCE OVERVIEW README* "/usr/share/doc/openssh-${OPENSSH_VERSION}"
+    ssh-keygen -A
+
+    sed -i -E '/^(PermitRootLogin|PasswordAuthentication|KbdInteractiveAuthentication|PubkeyAuthentication)[[:space:]]/d' /etc/ssh/sshd_config
+    cat >> /etc/ssh/sshd_config << "EOF"
+
+# LFS-Distro M5 key-only non-root SSH policy
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+EOF
+    sshd -t
+}

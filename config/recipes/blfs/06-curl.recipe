@@ -1,0 +1,20 @@
+PKG_NAME="curl"
+PKG_VERSION="${CURL_VERSION}"
+PKG_TARBALL="${CURL_TARBALL}"
+PKG_SRCDIR="curl-${CURL_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --with-openssl \
+                --with-ca-path=/etc/ssl/certs
+    make
+}
+
+pkg_install() {
+    make install
+    rm -rf docs/examples/.deps
+    find docs \( -name 'Makefile*' -o -name '*.1' -o -name '*.3' -o -name CMakeLists.txt \) -delete
+    cp -v -R docs -T "/usr/share/doc/curl-${CURL_VERSION}"
+}

@@ -1,0 +1,22 @@
+PKG_NAME="make-ca"
+PKG_VERSION="${MAKE_CA_VERSION}"
+PKG_TARBALL="${MAKE_CA_TARBALL}"
+PKG_SRCDIR="make-ca-${MAKE_CA_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed '/mktemp/s/-t //' -i make-ca
+}
+
+pkg_install() {
+    make install
+    install -vdm755 /etc/ssl/local
+    /usr/sbin/make-ca -f -C /sources/certdata.txt
+    mkdir -pv /etc/profile.d
+    cat > /etc/profile.d/pythoncerts.sh << "EOF"
+# Begin /etc/profile.d/pythoncerts.sh
+export _PIP_STANDALONE_CERT=/etc/pki/tls/certs/ca-bundle.crt
+# End /etc/profile.d/pythoncerts.sh
+EOF
+    systemctl enable update-pki.timer || true
+}

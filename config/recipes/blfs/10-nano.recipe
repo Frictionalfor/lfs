@@ -1,0 +1,18 @@
+PKG_NAME="nano"
+PKG_VERSION="${NANO_VERSION}"
+PKG_TARBALL="${NANO_TARBALL}"
+PKG_SRCDIR="nano-${NANO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --sysconfdir=/etc \
+                --enable-utf8 \
+                --docdir="/usr/share/doc/nano-${NANO_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+    install -v -m644 doc/{nano.html,sample.nanorc} "/usr/share/doc/nano-${NANO_VERSION}"
+}

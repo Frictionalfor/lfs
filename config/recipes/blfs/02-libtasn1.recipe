@@ -1,0 +1,19 @@
+PKG_NAME="libtasn1"
+PKG_VERSION="${LIBTASN1_VERSION}"
+PKG_TARBALL="${LIBTASN1_TARBALL}"
+PKG_SRCDIR="libtasn1-${LIBTASN1_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_check() {
+    make check
+}
+
+pkg_install() {
+    make install
+    make -C doc/reference install-data-local
+}

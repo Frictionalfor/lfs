@@ -1,0 +1,22 @@
+PKG_NAME="libpsl"
+PKG_VERSION="${LIBPSL_VERSION}"
+PKG_TARBALL="${LIBPSL_TARBALL}"
+PKG_SRCDIR="libpsl-${LIBPSL_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/libpsl-${LIBPSL_VERSION}/build"
+    ninja test
+}
+
+pkg_install() {
+    cd "/sources/libpsl-${LIBPSL_VERSION}/build"
+    ninja install
+}
