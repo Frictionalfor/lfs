@@ -21,11 +21,14 @@ fi
 # shellcheck disable=SC1091
 set -a
 source "${REPO_ROOT}/config/versions.env"
+if [[ -f "${REPO_ROOT}/config/blfs-versions.env" ]]; then
+    source "${REPO_ROOT}/config/blfs-versions.env"
+fi
 set +a
 
 RUN_TESTS="${RUN_TESTS:-standard}"   # none | critical | standard | all
 FORCE_REBUILD="${FORCE_REBUILD:-0}"
-STAMP_DIR="/var/lib/lfs-build/stamps"
+STAMP_DIR="${STAMP_DIR:-/var/lib/lfs-build/stamps}"
 LOG_DIR="/var/log/lfs-build"
 mkdir -p "${STAMP_DIR}" "${LOG_DIR}"
 

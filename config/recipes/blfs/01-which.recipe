@@ -1,0 +1,14 @@
+PKG_NAME="which"
+PKG_VERSION="${WHICH_VERSION}"
+PKG_TARBALL="${WHICH_TARBALL}"
+PKG_SRCDIR="which-${WHICH_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_install() {
+    make install
+}

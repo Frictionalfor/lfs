@@ -1,0 +1,31 @@
+PKG_NAME="sudo"
+PKG_VERSION="${SUDO_VERSION}"
+PKG_TARBALL="${SUDO_TARBALL}"
+PKG_SRCDIR="sudo-${SUDO_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed -e 's/\([->.a-zA-Z_]*\)->length/ASN1_STRING_length(\1)/' \
+        -i lib/iolog/hostcheck.c
+    ./configure --prefix=/usr \
+                --libexecdir=/usr/lib \
+                --with-secure-path \
+                --with-env-editor \
+                --docdir="/usr/share/doc/sudo-${SUDO_VERSION}" \
+                --with-passprompt="[sudo] password for %p: "
+    make
+}
+
+pkg_check() {
+    env LC_ALL=C make check
+}
+
+pkg_install() {
+    make install
+    mkdir -pv /etc/sudoers.d
+    cat > /etc/sudoers.d/00-sudo << "EOF"
+Defaults secure_path="/usr/sbin:/usr/bin"
+%wheel ALL=(ALL) ALL
+EOF
+    chmod 0440 /etc/sudoers.d/00-sudo
+}

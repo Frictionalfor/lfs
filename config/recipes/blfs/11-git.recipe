@@ -1,0 +1,17 @@
+PKG_NAME="git"
+PKG_VERSION="${GIT_VERSION}"
+PKG_TARBALL="${GIT_TARBALL}"
+PKG_SRCDIR="git-${GIT_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --with-gitconfig=/etc/gitconfig \
+                --with-python=python3 \
+                --with-libpcre2
+    make NO_RUST=YesPlease
+}
+
+pkg_install() {
+    make NO_RUST=YesPlease perllibdir=/usr/lib/perl5/5.44/site_perl install
+}

@@ -1,0 +1,15 @@
+PKG_NAME="blfs-systemd-units"
+PKG_VERSION="${BLFS_SYSTEMD_UNITS_VERSION}"
+PKG_TARBALL="${BLFS_SYSTEMD_UNITS_TARBALL}"
+PKG_SRCDIR="blfs-systemd-units-${BLFS_SYSTEMD_UNITS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_install() {
+    make install-sshd
+    mkdir -pv /etc/systemd/system/sshd.service.d
+    cat > /etc/systemd/system/sshd.service.d/after-network.conf << "EOF"
+[Unit]
+After=network.target
+EOF
+    systemctl enable sshd.service
+}

@@ -1,0 +1,35 @@
+PKG_NAME="p11-kit"
+PKG_VERSION="${P11_KIT_VERSION}"
+PKG_TARBALL="${P11_KIT_TARBALL}"
+PKG_SRCDIR="p11-kit-${P11_KIT_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    sed '20,$ d' -i trust/trust-extract-compat
+    cat >> trust/trust-extract-compat << "EOF"
+# Copy existing anchor modifications to /etc/ssl/local
+/usr/libexec/make-ca/copy-trust-modifications
+
+# Update trust stores
+/usr/sbin/make-ca -r
+EOF
+    mkdir p11-build
+    cd p11-build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D trust_paths=/etc/pki/anchors
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/p11-kit-${P11_KIT_VERSION}/p11-build"
+    LC_ALL=C ninja test
+}
+
+pkg_install() {
+    cd "/sources/p11-kit-${P11_KIT_VERSION}/p11-build"
+    ninja install
+    ln -sfv /usr/libexec/p11-kit/trust-extract-compat /usr/bin/update-ca-certificates
+    ln -sfv ./pkcs11/p11-kit-trust.so /usr/lib/libnssckbi.so
+}
