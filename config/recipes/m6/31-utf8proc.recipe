@@ -9,6 +9,6 @@ pkg_build() {
 }
 
 pkg_install() {
-    make prefix=/usr install
-    rm -f /usr/lib/libutf8proc.a
+    make prefix=/usr DESTDIR="${DESTDIR:-}" install
+    rm -f "${DESTDIR:-}/usr/lib/libutf8proc.a"
 }

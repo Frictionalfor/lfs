@@ -17,5 +17,5 @@ Declarative bash `.recipe` files sourced by [scripts/build/run-recipe.sh](../../
 - `pkg_check`: run the upstream test suite (optional if `PKG_TEST_LEVEL=none`)
 - `pkg_install`: install files, configs, and symlinks into `/` inside chroot
 
-## Future M8 extension
-`D-02` selects a hybrid package model: M3/M5 run recipes inside the chroot, and M8 will extend `run-recipe.sh` to stage into `DESTDIR` and produce signed binary archives.
+## M8 binary packaging support
+`D-02` selects a hybrid package model: M3/M5/M6 run recipes inside the chroot, and M8 extends `run-recipe.sh` (`PKG_OUT_DIR`, `PKG_UPGRADE_OUT_DIR`, `PKG_RELEASE`, `PKG_PRIV_KEY`) to stage into `DESTDIR` (stripping `/usr/share/info/dir`) and build Ed25519-signed `.lfspkg` binary archives with `lfspkg pack`.
