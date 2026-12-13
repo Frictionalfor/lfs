@@ -9,9 +9,9 @@ pkg_build() {
                 --with-gitconfig=/etc/gitconfig \
                 --with-python=python3 \
                 --with-libpcre2
-    make
+    make NO_RUST=YesPlease
 }
 
 pkg_install() {
-    make perllibdir=/usr/lib/perl5/5.44/site_perl install
+    make NO_RUST=YesPlease perllibdir=/usr/lib/perl5/5.44/site_perl install
 }
