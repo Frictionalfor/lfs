@@ -69,10 +69,14 @@ def read_until(pattern, timeout=120):
 
 def run_guest(cmd, timeout=30):
     buf.clear()
-    os.write(master, (cmd + "\n").encode())
-    text = read_until(r"(?:root@[^:\s]+:[^#]*#|root:\S+#|-?bash-[0-9.]+#|lfs#)\s*$", timeout=timeout)
+    # %d appears literally in the echoed command, while execution emits digits.
+    os.write(master, (f"( {cmd} ); printf '__M4_RC=%d__\\n' \"$?\"\n").encode())
+    text = read_until(r"__M4_RC=(\d+)__", timeout=timeout)
     if text is None:
-        raise RuntimeError(f"Timed out waiting for shell prompt after: {cmd}")
+        raise RuntimeError(f"Timed out waiting for command completion after: {cmd}")
+    m = re.search(r"__M4_RC=(\d+)__", text)
+    if m.group(1) != "0":
+        raise RuntimeError(f"Guest command failed (rc={m.group(1)}): {cmd}")
     return text
 
 try:
@@ -98,27 +102,46 @@ try:
     os.write(master, b"lfs\n")
     if read_until(r"(?:root@[^:\s]+:[^#]*#|root:\S+#|-?bash-[0-9.]+#)\s*$", timeout=20) is None:
         raise RuntimeError("Failed to log in as root")
-    run_guest("export PS1='lfs# '")
-
     out = run_guest(
-        "test -d /sys/firmware/efi && echo EFI_OK; "
-        "uname -r; "
-        "systemctl --version | head -n1; "
-        "grub-install --version; "
-        "findmnt -no SOURCE,FSTYPE /; "
-        "ls -1 /var/lib/lfs-build/stamps | wc -l; "
-        "mkdir -p /mnt/repo && mount -t 9p -o trans=virtio,version=9p2000.L,ro lfs-repo /mnt/repo && "
-        "diff -u /etc/hostname /mnt/repo/config/system/hostname && echo CONFIG_MATCH"
+        f"test -d /sys/firmware/efi && echo EFI_OK; "
+        f"uname -r; "
+        f"systemctl --version | head -n1; "
+        f"grub-install --version; "
+        f"findmnt -no SOURCE,FSTYPE /; "
+        f"ls -1 /var/lib/lfs-build/stamps | wc -l; "
+        f"grep -q 'linux={exp_linux}' /var/lib/lfs-build/stamps/kernel && "
+        f"grep -q 'grub={exp_grub}' /var/lib/lfs-build/stamps/bootloader && echo STAMPS_OK; "
+        f"mkdir -p /mnt/repo && mount -t 9p -o trans=virtio,version=9p2000.L,ro lfs-repo /mnt/repo && "
+        f"diff -u <(LC_ALL=C ls -1 /var/lib/lfs-build/stamps) <( ({{ for r in /mnt/repo/config/recipes/ch8/*.recipe; do basename \"$r\" .recipe; done; echo 85-cleanup; echo kernel; echo bootloader; }} | LC_ALL=C sort ) ) && echo STAMP_SET_MATCH && "
+        f"diff -u /boot/config-{exp_linux} /mnt/repo/config/kernel/x86_64.config && echo KERNEL_CONFIG_MATCH && "
+        f"diff -u /etc/hostname /mnt/repo/config/system/hostname && echo CONFIG_MATCH"
     )
     assert "EFI_OK" in out, "Not booted under UEFI/OVMF"
     assert exp_linux in out, f"uname -r did not match {exp_linux}"
     assert exp_systemd in out, f"systemctl --version did not match {exp_systemd}"
     assert exp_grub in out, f"grub-install --version did not match {exp_grub}"
     assert "ext4" in out, "Root filesystem is not ext4"
+    assert "STAMPS_OK" in out, "kernel/bootloader stamps did not match versions.env"
+    assert "STAMP_SET_MATCH" in out, "Installed package/build stamps did not match repo recipes + M4"
+    assert "KERNEL_CONFIG_MATCH" in out, "Running kernel config did not match config/kernel/x86_64.config"
     assert "CONFIG_MATCH" in out, "/etc/hostname did not match repo config"
 
-    os.write(master, b"poweroff\n")
-    proc.wait(timeout=45)
+    os.write(master, b"umount /mnt/repo 2>/dev/null || true; poweroff\n")
+    shutdown_end = time.time() + 60
+    while proc.poll() is None and time.time() < shutdown_end:
+        r, _, _ = select.select([master], [], [], 0.5)
+        if master in r:
+            try:
+                data = os.read(master, 4096)
+            except OSError:
+                break
+            if not data:
+                break
+            sys.stdout.buffer.write(data)
+            sys.stdout.buffer.flush()
+    if proc.poll() is None:
+        raise RuntimeError(f"QEMU did not exit within 60s after poweroff")
+    proc.wait()
     assert proc.returncode == 0, f"QEMU exited with {proc.returncode}"
     print("\n[PASS] M4 standalone boot, serial login, version match, and config checks passed.")
 except Exception as exc:
