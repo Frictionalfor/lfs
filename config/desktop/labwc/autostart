@@ -1,3 +1,5 @@
 #!/bin/sh
-# Launch initial Wayland terminal window on Labwc startup
+# Launch custom M7 Wayland components when installed, then upstream terminal.
+command -v lfs-panel >/dev/null 2>&1 && lfs-panel >/tmp/lfs-panel.log 2>&1 &
+command -v lfs-notifyd >/dev/null 2>&1 && lfs-notifyd >/tmp/lfs-notifyd.log 2>&1 &
 foot &

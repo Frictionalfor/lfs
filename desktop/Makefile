@@ -1,0 +1,129 @@
+CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -Werror -Icommon -Ibuild
+PREFIX ?= /usr
+BINDIR ?= $(PREFIX)/bin
+DATADIR ?= $(PREFIX)/share
+WAYLAND_PROTOCOLS_DIR := $(shell pkg-config --variable=pkgdatadir wayland-protocols 2>/dev/null || echo /usr/share/wayland-protocols)
+
+WL_CFLAGS := $(shell pkg-config --cflags wayland-client cairo pangocairo xkbcommon 2>/dev/null)
+WL_LIBS   := $(shell pkg-config --libs wayland-client cairo pangocairo xkbcommon 2>/dev/null) -lm
+DBUS_CFLAGS := $(shell pkg-config --cflags dbus-1 2>/dev/null)
+DBUS_LIBS   := $(shell pkg-config --libs dbus-1 2>/dev/null)
+
+PROTO_DIR := build
+COMMON_SRCS := common/theme.c common/wl_app.c common/desktop_entry.c \
+               $(PROTO_DIR)/xdg-shell-client-protocol.c \
+               $(PROTO_DIR)/wlr-layer-shell-unstable-v1-client-protocol.c
+
+BINS := $(PROTO_DIR)/lfs-panel \
+        $(PROTO_DIR)/lfs-launcher \
+        $(PROTO_DIR)/lfs-settings \
+        $(PROTO_DIR)/lfs-notifyd \
+        $(PROTO_DIR)/lfs-notify-send \
+        $(PROTO_DIR)/lfs-files
+
+.PHONY: all clean test install uninstall \
+        install-theme uninstall-theme \
+        install-panel uninstall-panel \
+        install-launcher uninstall-launcher \
+        install-settings uninstall-settings \
+        install-notify uninstall-notify \
+        install-files uninstall-files
+
+all: $(BINS)
+
+$(PROTO_DIR):
+	mkdir -p $(PROTO_DIR)
+
+$(PROTO_DIR)/xdg-shell-client-protocol.h: $(WAYLAND_PROTOCOLS_DIR)/stable/xdg-shell/xdg-shell.xml | $(PROTO_DIR)
+	wayland-scanner client-header $< $@
+
+$(PROTO_DIR)/xdg-shell-client-protocol.c: $(WAYLAND_PROTOCOLS_DIR)/stable/xdg-shell/xdg-shell.xml | $(PROTO_DIR)
+	wayland-scanner private-code $< $@
+
+$(PROTO_DIR)/wlr-layer-shell-unstable-v1-client-protocol.h: protocols/wlr-layer-shell-unstable-v1.xml | $(PROTO_DIR)
+	wayland-scanner client-header $< $@
+
+$(PROTO_DIR)/wlr-layer-shell-unstable-v1-client-protocol.c: protocols/wlr-layer-shell-unstable-v1.xml | $(PROTO_DIR)
+	wayland-scanner private-code $< $@
+
+PROTO_HDRS := $(PROTO_DIR)/xdg-shell-client-protocol.h $(PROTO_DIR)/wlr-layer-shell-unstable-v1-client-protocol.h
+
+$(PROTO_DIR)/lfs-panel: panel/main.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) -o $@ panel/main.c $(COMMON_SRCS) $(WL_LIBS)
+
+$(PROTO_DIR)/lfs-launcher: launcher/main.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) -o $@ launcher/main.c $(COMMON_SRCS) $(WL_LIBS)
+
+$(PROTO_DIR)/lfs-settings: settings/main.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) -o $@ settings/main.c $(COMMON_SRCS) $(WL_LIBS)
+
+$(PROTO_DIR)/lfs-notifyd: notify/main.c notify/notify_queue.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) $(DBUS_CFLAGS) -o $@ notify/main.c notify/notify_queue.c $(COMMON_SRCS) $(WL_LIBS) $(DBUS_LIBS)
+
+$(PROTO_DIR)/lfs-notify-send: notify/notify_send.c | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(DBUS_CFLAGS) -o $@ notify/notify_send.c $(DBUS_LIBS)
+
+$(PROTO_DIR)/lfs-files: files/main.c files/files_model.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) -o $@ files/main.c files/files_model.c $(COMMON_SRCS) $(WL_LIBS)
+
+test: | $(PROTO_DIR)
+	$(CC) -O2 -Wall -Wextra -Werror -Icommon -o $(PROTO_DIR)/test_theme tests/test_theme.c common/theme.c
+	$(CC) -O2 -Wall -Wextra -Werror -Icommon -o $(PROTO_DIR)/test_desktop_entry tests/test_desktop_entry.c common/desktop_entry.c
+	$(CC) -O2 -Wall -Wextra -Werror -Inotify -o $(PROTO_DIR)/test_notify_queue tests/test_notify_queue.c notify/notify_queue.c
+	$(CC) -O2 -Wall -Wextra -Werror -Ifiles -o $(PROTO_DIR)/test_files_model tests/test_files_model.c files/files_model.c
+	$(PROTO_DIR)/test_theme
+	$(PROTO_DIR)/test_desktop_entry
+	$(PROTO_DIR)/test_notify_queue
+	$(PROTO_DIR)/test_files_model
+	python3 tests/test_theme_cli.py
+
+install-theme:
+	install -Dm755 theme/lfs-theme $(DESTDIR)$(BINDIR)/lfs-theme
+	install -d $(DESTDIR)$(DATADIR)/lfs-desktop/themes
+	install -m644 theme/themes/*.conf $(DESTDIR)$(DATADIR)/lfs-desktop/themes/
+
+uninstall-theme:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-theme
+	rm -rf $(DESTDIR)$(DATADIR)/lfs-desktop/themes
+
+install-panel: $(PROTO_DIR)/lfs-panel
+	install -Dm755 $(PROTO_DIR)/lfs-panel $(DESTDIR)$(BINDIR)/lfs-panel
+
+uninstall-panel:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-panel
+
+install-launcher: $(PROTO_DIR)/lfs-launcher
+	install -Dm755 $(PROTO_DIR)/lfs-launcher $(DESTDIR)$(BINDIR)/lfs-launcher
+	install -Dm755 launcher/lfs-open-launcher $(DESTDIR)$(BINDIR)/lfs-open-launcher
+
+uninstall-launcher:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-launcher
+
+install-settings: $(PROTO_DIR)/lfs-settings
+	install -Dm755 $(PROTO_DIR)/lfs-settings $(DESTDIR)$(BINDIR)/lfs-settings
+	install -Dm644 data/lfs-settings.desktop $(DESTDIR)$(DATADIR)/applications/lfs-settings.desktop
+
+uninstall-settings:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-settings $(DESTDIR)$(DATADIR)/applications/lfs-settings.desktop
+
+install-notify: $(PROTO_DIR)/lfs-notifyd $(PROTO_DIR)/lfs-notify-send
+	install -Dm755 $(PROTO_DIR)/lfs-notifyd $(DESTDIR)$(BINDIR)/lfs-notifyd
+	install -Dm755 $(PROTO_DIR)/lfs-notify-send $(DESTDIR)$(BINDIR)/lfs-notify-send
+
+uninstall-notify:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-notifyd $(DESTDIR)$(BINDIR)/lfs-notify-send
+
+install-files: $(PROTO_DIR)/lfs-files
+	install -Dm755 $(PROTO_DIR)/lfs-files $(DESTDIR)$(BINDIR)/lfs-files
+	install -Dm644 data/lfs-files.desktop $(DESTDIR)$(DATADIR)/applications/lfs-files.desktop
+
+uninstall-files:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-files $(DESTDIR)$(DATADIR)/applications/lfs-files.desktop
+
+install: install-theme install-panel install-launcher install-settings install-notify install-files
+
+uninstall: uninstall-theme uninstall-panel uninstall-launcher uninstall-settings uninstall-notify uninstall-files
+
+clean:
+	rm -rf $(PROTO_DIR)
