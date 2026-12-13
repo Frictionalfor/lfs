@@ -91,13 +91,25 @@ if [[ ! -f /var/lib/lfs-build/stamps/85-cleanup || "${FORCE_REBUILD}" -eq 1 ]]; 
         rm -f "/tmp/$LIB"
     done
 
+    skip_list=" $(echo "$online_usrbin $online_usrlib $save_usrlib" | tr '\n' ' ') "
     for i in $(find /usr/lib -type f -name '*.so*' ! -name '*dbg') \
              $(find /usr/lib -type f -name '*.a') \
              $(find /usr/{bin,sbin,libexec} -type f); do
-        case " $online_usrbin $online_usrlib $save_usrlib " in
-            *" $(basename "$i") "* ) ;;
-            * ) strip --strip-unneeded "$i" 2>/dev/null || true ;;
+        base="$(basename "$i")"
+        case "$base" in
+            libbfd*.so*|libopcodes*.so*|libsframe*.so*|libctf*.so*) continue ;;
         esac
+        case "$skip_list" in
+            *" $base "* ) continue ;;
+        esac
+        # Strip a copy on the same filesystem and atomically rename so a failed
+        # strip or an mmap'd shared object never truncates $i or raises SIGBUS.
+        tmp_strip="${i}.strip-tmp"
+        if cp -a "$i" "$tmp_strip" 2>/dev/null && strip --strip-unneeded "$tmp_strip" 2>/dev/null; then
+            mv -f "$tmp_strip" "$i"
+        else
+            rm -f "$tmp_strip"
+        fi
     done
 
     echo "=== 8.85 Cleaning Up ==="
