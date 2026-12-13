@@ -1,0 +1,38 @@
+PKG_NAME="seatd"
+PKG_VERSION="${SEATD_VERSION}"
+PKG_TARBALL="${SEATD_TARBALL}"
+PKG_SRCDIR="seatd-${SEATD_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D server=enabled \
+          -D libseat-seatd=enabled \
+          -D libseat-logind=systemd \
+          -D examples=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/seatd-${SEATD_VERSION}/build"
+    ninja install
+    getent group seat >/dev/null || groupadd seat
+    cat > /usr/lib/systemd/system/seatd.service << "EOF"
+[Unit]
+Description=Seat management daemon
+Documentation=man:seatd(1)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/seatd -g seat
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl enable seatd.service
+}

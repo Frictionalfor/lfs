@@ -1,0 +1,23 @@
+PKG_NAME="wlroots"
+PKG_VERSION="${WLROOTS_VERSION}"
+PKG_TARBALL="${WLROOTS_TARBALL}"
+PKG_SRCDIR="wlroots-${WLROOTS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D xwayland=disabled \
+          -D examples=false \
+          -D renderers=gles2 \
+          -D backends=drm,libinput
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/wlroots-${WLROOTS_VERSION}/build"
+    ninja install
+}

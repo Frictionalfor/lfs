@@ -18,6 +18,7 @@ Options:
   --ro-disk <path>    Attach an additional read-only raw/ext4 disk image (e.g. sources.img)
   --iso <path>        Attach a bootable ISO image (boots from CD-ROM first)
   --ssh-port <port>   Forward host 127.0.0.1:<port> to VM port 22
+  --monitor <path>    Attach QEMU Human Monitor Unix socket at <path>
   --gui               Enable GTK graphical display alongside serial console
   --headless          Disable graphical display (default; serial mon:stdio)
   --dry-run           Print the QEMU command without launching the VM
@@ -39,6 +40,7 @@ EXTRA_DISK=""
 RO_DISK=""
 ISO_PATH=""
 SSH_PORT=""
+MONITOR_SOCK=""
 DISPLAY_MODE="none"
 DRY_RUN=0
 
@@ -72,6 +74,11 @@ while [[ $# -gt 0 ]]; do
         --ssh-port)
             [[ $# -ge 2 ]] || { echo "ERROR: --ssh-port requires a port" >&2; exit 1; }
             SSH_PORT="$2"
+            shift 2
+            ;;
+        --monitor)
+            [[ $# -ge 2 ]] || { echo "ERROR: --monitor requires a socket path" >&2; exit 1; }
+            MONITOR_SOCK="$2"
             shift 2
             ;;
         --gui)
@@ -154,6 +161,10 @@ if [[ -n "${ISO_PATH}" ]]; then
         -drive "id=cdrom0,if=none,format=raw,readonly=on,file=${ISO_PATH}"
         -device "ide-cd,drive=cdrom0,bootindex=1"
     )
+fi
+
+if [[ -n "${MONITOR_SOCK}" ]]; then
+    qemu_args+=(-monitor "unix:${MONITOR_SOCK},server,nowait")
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then

@@ -1,0 +1,21 @@
+PKG_NAME="libevdev"
+PKG_VERSION="${LIBEVDEV_VERSION}"
+PKG_TARBALL="${LIBEVDEV_TARBALL}"
+PKG_SRCDIR="libevdev-${LIBEVDEV_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D documentation=disabled \
+          -D tests=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libevdev-${LIBEVDEV_VERSION}/build"
+    ninja install
+}

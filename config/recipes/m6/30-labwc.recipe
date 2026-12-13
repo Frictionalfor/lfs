@@ -1,0 +1,24 @@
+PKG_NAME="labwc"
+PKG_VERSION="${LABWC_VERSION}"
+PKG_TARBALL="${LABWC_TARBALL}"
+PKG_SRCDIR="labwc-${LABWC_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D xwayland=disabled \
+          -D svg=disabled \
+          -D icon=disabled \
+          -D man-pages=disabled \
+          -D nls=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/labwc-${LABWC_VERSION}/build"
+    ninja install
+}

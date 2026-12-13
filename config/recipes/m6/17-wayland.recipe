@@ -1,0 +1,25 @@
+PKG_NAME="wayland"
+PKG_VERSION="${WAYLAND_VERSION}"
+PKG_TARBALL="${WAYLAND_TARBALL}"
+PKG_SRCDIR="wayland-${WAYLAND_VERSION}"
+PKG_TEST_LEVEL="fast"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D documentation=false
+    ninja
+}
+
+pkg_check() {
+    cd "/sources/wayland-${WAYLAND_VERSION}/build"
+    env -u XDG_RUNTIME_DIR ninja test
+}
+
+pkg_install() {
+    cd "/sources/wayland-${WAYLAND_VERSION}/build"
+    ninja install
+}

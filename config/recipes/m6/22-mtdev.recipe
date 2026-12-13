@@ -1,0 +1,14 @@
+PKG_NAME="mtdev"
+PKG_VERSION="${MTDEV_VERSION}"
+PKG_TARBALL="${MTDEV_TARBALL}"
+PKG_SRCDIR="mtdev-${MTDEV_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+}

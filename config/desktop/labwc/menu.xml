@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="LFS Distro">
+    <item label="Terminal (foot)">
+      <action name="Execute" command="foot"/>
+    </item>
+    <item label="Application Launcher (fuzzel)">
+      <action name="Execute" command="fuzzel"/>
+    </item>
+    <separator/>
+    <item label="Reconfigure Labwc">
+      <action name="Reconfigure"/>
+    </item>
+    <item label="Exit Session">
+      <action name="Exit"/>
+    </item>
+  </menu>
+</openbox_menu>

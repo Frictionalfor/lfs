@@ -1,0 +1,19 @@
+PKG_NAME="freetype2"
+PKG_VERSION="${FREETYPE_VERSION}"
+PKG_TARBALL="${FREETYPE_TARBALL}"
+PKG_SRCDIR="freetype-${FREETYPE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -ri "s:.*(AUX_MODULES.*valid):\1:" modules.cfg
+    sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\1:" -i include/freetype/config/ftoption.h
+    ./configure --prefix=/usr \
+                --disable-static \
+                --enable-freetype-config \
+                --with-harfbuzz=dynamic
+    make
+}
+
+pkg_install() {
+    make install
+}

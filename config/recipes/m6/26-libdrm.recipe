@@ -1,0 +1,21 @@
+PKG_NAME="libdrm"
+PKG_VERSION="${LIBDRM_VERSION}"
+PKG_TARBALL="${LIBDRM_TARBALL}"
+PKG_SRCDIR="libdrm-${LIBDRM_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D udev=true \
+          -D valgrind=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libdrm-${LIBDRM_VERSION}/build"
+    ninja install
+}

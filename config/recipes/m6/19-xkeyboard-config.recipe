@@ -1,0 +1,19 @@
+PKG_NAME="xkeyboard-config"
+PKG_VERSION="${XKEYBOARD_CONFIG_VERSION}"
+PKG_TARBALL="${XKEYBOARD_CONFIG_TARBALL}"
+PKG_SRCDIR="xkeyboard-config-${XKEYBOARD_CONFIG_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/xkeyboard-config-${XKEYBOARD_CONFIG_VERSION}/build"
+    ninja install
+}

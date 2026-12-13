@@ -1,0 +1,19 @@
+PKG_NAME="tllist"
+PKG_VERSION="${TLLIST_VERSION}"
+PKG_TARBALL="${TLLIST_TARBALL}"
+PKG_SRCDIR="tllist"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/tllist/build"
+    ninja install
+}

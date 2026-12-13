@@ -1,0 +1,23 @@
+PKG_NAME="foot"
+PKG_VERSION="${FOOT_VERSION}"
+PKG_TARBALL="${FOOT_TARBALL}"
+PKG_SRCDIR="foot"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D docs=disabled \
+          -D utmp-backend=none \
+          -D tests=false \
+          -D terminfo=enabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/foot/build"
+    ninja install
+}

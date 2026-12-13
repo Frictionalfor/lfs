@@ -1,0 +1,24 @@
+PKG_NAME="harfbuzz"
+PKG_VERSION="${HARFBUZZ_VERSION}"
+PKG_TARBALL="${HARFBUZZ_TARBALL}"
+PKG_SRCDIR="harfbuzz-${HARFBUZZ_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D graphite2=disabled \
+          -D freetype=enabled \
+          -D glib=enabled \
+          -D tests=disabled \
+          -D docs=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/harfbuzz-${HARFBUZZ_VERSION}/build"
+    ninja install
+}

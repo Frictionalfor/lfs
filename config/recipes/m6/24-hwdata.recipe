@@ -1,0 +1,13 @@
+PKG_NAME="hwdata"
+PKG_VERSION="${HWDATA_VERSION}"
+PKG_TARBALL="${HWDATA_TARBALL}"
+PKG_SRCDIR="hwdata-${HWDATA_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-blacklist
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,24 @@
+PKG_NAME="pango"
+PKG_VERSION="${PANGO_VERSION}"
+PKG_TARBALL="${PANGO_TARBALL}"
+PKG_SRCDIR="pango-${PANGO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D introspection=disabled \
+          -D xft=disabled \
+          -D documentation=false \
+          -D build-testsuite=false \
+          -D build-examples=false
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/pango-${PANGO_VERSION}/build"
+    ninja install
+}

@@ -1,0 +1,23 @@
+PKG_NAME="libxml2"
+PKG_VERSION="${LIBXML2_VERSION}"
+PKG_TARBALL="${LIBXML2_TARBALL}"
+PKG_SRCDIR="libxml2-${LIBXML2_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i "/'git'/,+3d" meson.build
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -D history=enabled \
+          -D icu=disabled \
+          -D docs=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libxml2-${LIBXML2_VERSION}/build"
+    ninja install
+}
