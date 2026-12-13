@@ -5,6 +5,7 @@ PKG_SRCDIR="fuzzel"
 PKG_TEST_LEVEL="none"
 
 pkg_build() {
+    sed -i "/subdir('doc')/d" meson.build
     mkdir build
     cd build
     meson setup .. \
