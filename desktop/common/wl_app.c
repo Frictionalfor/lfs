@@ -3,7 +3,10 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
+#include <arpa/inet.h>
 #include <errno.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdio.h>
@@ -575,4 +578,22 @@ void wl_draw_text(cairo_t *cr,
 
     pango_font_description_free(desc);
     g_object_unref(layout);
+}
+
+int lfs_primary_ipv4(char *ifname, size_t ifname_sz, char *addr, size_t addr_sz) {
+    struct ifaddrs *ifap = NULL;
+    int found = -1;
+    if (getifaddrs(&ifap) != 0) return -1;
+    for (struct ifaddrs *ifa = ifap; ifa; ifa = ifa->ifa_next) {
+        if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET) continue;
+        if (ifa->ifa_flags & IFF_LOOPBACK) continue;
+        struct sockaddr_in *sin = (struct sockaddr_in *)ifa->ifa_addr;
+        if (inet_ntop(AF_INET, &sin->sin_addr, addr, (socklen_t)addr_sz)) {
+            if (ifname && ifname_sz > 0) snprintf(ifname, ifname_sz, "%s", ifa->ifa_name);
+            found = 0;
+            break;
+        }
+    }
+    freeifaddrs(ifap);
+    return found;
 }

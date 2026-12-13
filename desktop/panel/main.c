@@ -2,9 +2,6 @@
 #include "../common/wl_app.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
-#include <arpa/inet.h>
-#include <ifaddrs.h>
-#include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +11,7 @@
 typedef struct {
     char clock_buf[32];
     char host_buf[64];
-    char ip_buf[64];
+    char ip_buf[96];
     int btn_apps_x1, btn_apps_x2;
     int btn_files_x1, btn_files_x2;
     int btn_settings_x1, btn_settings_x2;
@@ -30,20 +27,11 @@ static void update_status(panel_state_t *st) {
         snprintf(st->host_buf, sizeof(st->host_buf), "lfs-distro");
     }
 
-    snprintf(st->ip_buf, sizeof(st->ip_buf), "offline");
-    struct ifaddrs *ifap = NULL;
-    if (getifaddrs(&ifap) == 0) {
-        for (struct ifaddrs *ifa = ifap; ifa; ifa = ifa->ifa_next) {
-            if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET) continue;
-            if (ifa->ifa_flags & IFF_LOOPBACK) continue;
-            char addr[INET_ADDRSTRLEN];
-            struct sockaddr_in *sin = (struct sockaddr_in *)ifa->ifa_addr;
-            if (inet_ntop(AF_INET, &sin->sin_addr, addr, sizeof(addr))) {
-                snprintf(st->ip_buf, sizeof(st->ip_buf), "%s: %s", ifa->ifa_name, addr);
-                break;
-            }
-        }
-        freeifaddrs(ifap);
+    char ifname[32], addr[48];
+    if (lfs_primary_ipv4(ifname, sizeof(ifname), addr, sizeof(addr)) == 0) {
+        snprintf(st->ip_buf, sizeof(st->ip_buf), "%s: %s", ifname, addr);
+    } else {
+        snprintf(st->ip_buf, sizeof(st->ip_buf), "offline");
     }
 }
 

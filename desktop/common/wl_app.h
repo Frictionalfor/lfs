@@ -113,4 +113,6 @@ void wl_draw_text(cairo_t *cr,
                   int align_center_v,
                   double height_box);
 
+int lfs_primary_ipv4(char *ifname, size_t ifname_sz, char *addr, size_t addr_sz);
+
 #endif

@@ -1,9 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "../common/wl_app.h"
 
-#include <arpa/inet.h>
-#include <ifaddrs.h>
-#include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,8 +11,8 @@
 typedef struct {
     int active_tab; /* 0 = Appearance, 1 = System & Net, 2 = Services */
     char hostname[64];
-    char kernel[64];
-    char ip_addr[64];
+    char kernel[96];
+    char ip_addr[96];
     char svc_status[5][48];
 } settings_state_t;
 
@@ -34,25 +31,16 @@ static void query_system(settings_state_t *st) {
     }
     struct utsname uts;
     if (uname(&uts) == 0) {
-        snprintf(st->kernel, sizeof(st->kernel), "%s %s", uts.sysname, uts.release);
+        snprintf(st->kernel, sizeof(st->kernel), "%.40s %.48s", uts.sysname, uts.release);
     } else {
         snprintf(st->kernel, sizeof(st->kernel), "Linux");
     }
 
-    snprintf(st->ip_addr, sizeof(st->ip_addr), "offline");
-    struct ifaddrs *ifap = NULL;
-    if (getifaddrs(&ifap) == 0) {
-        for (struct ifaddrs *ifa = ifap; ifa; ifa = ifa->ifa_next) {
-            if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET) continue;
-            if (ifa->ifa_flags & IFF_LOOPBACK) continue;
-            char addr[INET_ADDRSTRLEN];
-            struct sockaddr_in *sin = (struct sockaddr_in *)ifa->ifa_addr;
-            if (inet_ntop(AF_INET, &sin->sin_addr, addr, sizeof(addr))) {
-                snprintf(st->ip_addr, sizeof(st->ip_addr), "%s (%s)", addr, ifa->ifa_name);
-                break;
-            }
-        }
-        freeifaddrs(ifap);
+    char ifname[32], addr[48];
+    if (lfs_primary_ipv4(ifname, sizeof(ifname), addr, sizeof(addr)) == 0) {
+        snprintf(st->ip_addr, sizeof(st->ip_addr), "%s (%s)", addr, ifname);
+    } else {
+        snprintf(st->ip_addr, sizeof(st->ip_addr), "offline");
     }
 
     for (size_t i = 0; i < 5; i++) {
@@ -105,7 +93,7 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
 
     int body_y = 74;
     if (st->active_tab == 0) {
-        char hdr[96];
+        char hdr[160];
         snprintf(hdr, sizeof(hdr), "Active Theme: %s  (click a theme or press m / d / a)", app->theme.name);
         wl_draw_text(cr, app->theme.font_ui, app->theme.fg, 22, body_y, width - 44, hdr, 0, 24);
 
@@ -122,7 +110,7 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
                          38, y, width - 76, label, 1, 52);
         }
     } else if (st->active_tab == 1) {
-        char lines[4][128];
+        char lines[4][160];
         snprintf(lines[0], sizeof(lines[0]), "Hostname:    %s", st->hostname);
         snprintf(lines[1], sizeof(lines[1]), "Kernel:      %s", st->kernel);
         snprintf(lines[2], sizeof(lines[2]), "Network IP:  %s", st->ip_addr);
