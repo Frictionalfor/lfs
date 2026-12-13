@@ -4,7 +4,7 @@ A Linux distribution built from scratch on top of [Linux From Scratch](https://w
 (LFS) and [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/) (BLFS), with its own
 desktop, package management, and a built-in AI assistant with controlled machine access.
 
-**Status:** M7 complete — M1–M7 built and verified under QEMU/OVMF (LFS 13.1 `systemd`, Linux `7.1.8`, GRUB `2.14` UEFI, networking/SSH/`sudo`, `Labwc` + `Mesa` + `seatd` Wayland session, plus our own `desktop/` suite: `lfs-panel`, `lfs-launcher`, `lfs-settings`, `lfs-notifyd`, `lfs-files`, `lfs-theme`). The final project name (`D-01`) is still open.
+**Status:** M8 complete — M1–M8 built and verified under QEMU/OVMF (LFS 13.1 `systemd`, Linux `7.1.8`, GRUB `2.14` UEFI, networking/SSH/`sudo`, `Labwc` + `Mesa` + `seatd` Wayland session, `desktop/` suite, and `lfspkg` Ed25519-signed binary package manager with HTTP repository + atomic rollback). Open decisions (`D-01` project name, `D-05` assistant model, `D-07` installer UI) remain tracked in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Goals
 
@@ -37,15 +37,16 @@ scripts/       reproducible host, VM, and build scripts
   build/       LFS/BLFS stage scripts (01..09, kernel, bootloader, run-m2..m5)
 config/        versions.env, blfs-versions.env, m6-versions.env, services.md, kernel/, system/, desktop/, recipes/
 desktop/       custom M7 Wayland components (panel, launcher, settings, notifyd, files, theme) + tests
-tests/         automated acceptance scripts (acceptance-m1.sh .. acceptance-m7.sh)
+pkg/           M8 signed binary package manager (lfspkg), repo tooling, and unit tests
+tests/         automated acceptance scripts (acceptance-m1.sh .. acceptance-m8.sh)
 assistant/     assistant daemon, tool broker, policy (planned from A1 onward)
 ```
 
-## Build & Verify (M1–M7)
+## Build & Verify (M1–M8)
 
 - Host check & VM setup: `./scripts/host/check.sh && ./scripts/vm/create.sh`
 - Isolated builder VM: `./scripts/vm/setup-builder.sh`
-- Stage entrypoints: `./scripts/build/run-m2.sh`, `./scripts/build/run-m3.sh`, `./scripts/build/run-m4.sh`, `./scripts/build/run-m5.sh`, `./scripts/build/run-m6.sh`, `./scripts/build/run-m7.sh`
+- Stage entrypoints: `./scripts/build/run-m2.sh`, `./scripts/build/run-m3.sh`, `./scripts/build/run-m4.sh`, `./scripts/build/run-m5.sh`, `./scripts/build/run-m6.sh`, `./scripts/build/run-m7.sh`, `./scripts/build/run-m8.sh`
 - Standalone VM boot & GUI/SSH: `./scripts/vm/run.sh --disk ~/lfs-work/vm/lfs-disk.qcow2 --ssh-port 2222 --gui`
 
 ## Working rules

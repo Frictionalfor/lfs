@@ -144,7 +144,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M8 — Package management ecosystem `[ ]`
+## M8 — Package management ecosystem `[x]`
 
 **Objective:** Install, remove, upgrade, and roll back packages on the running system.
 
@@ -154,9 +154,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Update mechanism and rollback.
 
 **Acceptance**
-- [ ] Install, remove, and upgrade work for at least 20 packages on a running system.
-- [ ] Every package is signed; unsigned packages are rejected.
-- [ ] A failed upgrade rolls back to the previous state.
+- [x] Install, remove, and upgrade work for at least 20 packages on a running system.
+- [x] Every package is signed; unsigned packages are rejected.
+- [x] A failed upgrade rolls back to the previous state.
 
 ---
 
