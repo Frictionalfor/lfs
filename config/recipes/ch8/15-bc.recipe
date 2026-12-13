@@ -14,5 +14,5 @@ pkg_check() {
 }
 
 pkg_install() {
-    make install
+    make DESTDIR="${DESTDIR:-}" install
 }

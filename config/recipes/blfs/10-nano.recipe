@@ -13,6 +13,6 @@ pkg_build() {
 }
 
 pkg_install() {
-    make install
-    install -v -m644 doc/{nano.html,sample.nanorc} "/usr/share/doc/nano-${NANO_VERSION}"
+    make DESTDIR="${DESTDIR:-}" install
+    install -vDm644 doc/{nano.html,sample.nanorc} -t "${DESTDIR:-}/usr/share/doc/nano-${NANO_VERSION}"
 }

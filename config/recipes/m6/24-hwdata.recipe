@@ -9,5 +9,5 @@ pkg_build() {
 }
 
 pkg_install() {
-    make install
+    make DESTDIR="${DESTDIR:-}" install
 }

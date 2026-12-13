@@ -14,6 +14,6 @@ pkg_check() {
 }
 
 pkg_install() {
-    make install
-    install -vDm644 README libpng-manual.txt -t "/usr/share/doc/libpng-${LIBPNG_VERSION}"
+    make DESTDIR="${DESTDIR:-}" install
+    install -vDm644 README libpng-manual.txt -t "${DESTDIR:-}/usr/share/doc/libpng-${LIBPNG_VERSION}"
 }

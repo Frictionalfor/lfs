@@ -32,13 +32,17 @@ set +a
 RUN_TESTS="${RUN_TESTS:-standard}"   # none | critical | standard | all
 FORCE_REBUILD="${FORCE_REBUILD:-0}"
 STAMP_DIR="${STAMP_DIR:-/var/lib/lfs-build/stamps}"
+PKG_OUT_DIR="${PKG_OUT_DIR:-}"
+PKG_UPGRADE_OUT_DIR="${PKG_UPGRADE_OUT_DIR:-}"
+PKG_RELEASE="${PKG_RELEASE:-1}"
+PKG_PRIV_KEY="${PKG_PRIV_KEY:-}"
 LOG_DIR="/var/log/lfs-build"
 mkdir -p "${STAMP_DIR}" "${LOG_DIR}"
 
 RECIPE_ID="$(basename "${RECIPE_FILE}" .recipe)"
 STAMP_FILE="${STAMP_DIR}/${RECIPE_ID}"
 
-if [[ "${FORCE_REBUILD}" -ne 1 && -f "${STAMP_FILE}" ]]; then
+if [[ -z "${PKG_OUT_DIR}" && "${FORCE_REBUILD}" -ne 1 && -f "${STAMP_FILE}" ]]; then
     echo "[SKIP] ${RECIPE_ID} already built (stamp present)"
     exit 0
 fi
@@ -97,9 +101,51 @@ else
     echo "--- Skipping tests (PKG_TEST_LEVEL=${PKG_TEST_LEVEL}, RUN_TESTS=${RUN_TESTS}) ---"
 fi
 
-pkg_install
+if [[ -n "${PKG_OUT_DIR}" ]]; then
+    STAGE_DIR="$(mktemp -d /tmp/lfspkg-stage.XXXXXX)"
+    export DESTDIR="${STAGE_DIR}"
+    pkg_install
+    unset DESTDIR
+    rm -f "${STAGE_DIR}/usr/share/info/dir"
 
-cd /sources
-rm -rf "/sources/${PKG_SRCDIR}"
-date -u +"%Y-%m-%dT%H:%M:%SZ ${PKG_NAME}=${PKG_VERSION}" > "${STAMP_FILE}"
-echo "[OK] Installed ${PKG_NAME}-${PKG_VERSION}"
+    sign_args=()
+    if [[ -n "${PKG_PRIV_KEY}" ]]; then
+        sign_args+=(--priv-key "${PKG_PRIV_KEY}")
+    fi
+
+    lfspkg pack \
+        --stage "${STAGE_DIR}" \
+        --name "${PKG_NAME}" \
+        --version "${PKG_VERSION}" \
+        --release "${PKG_RELEASE}" \
+        --description "Built from ${RECIPE_ID}.recipe" \
+        --out-dir "${PKG_OUT_DIR}" \
+        "${sign_args[@]}"
+
+    if [[ -n "${PKG_UPGRADE_OUT_DIR}" ]]; then
+        up_rel=$((PKG_RELEASE + 1))
+        mkdir -p "${STAGE_DIR}/usr/share/doc/lfspkg-meta"
+        printf '%s %s-%s\n' "${PKG_NAME}" "${PKG_VERSION}" "${up_rel}" \
+            > "${STAGE_DIR}/usr/share/doc/lfspkg-meta/${PKG_NAME}.release"
+        lfspkg pack \
+            --stage "${STAGE_DIR}" \
+            --name "${PKG_NAME}" \
+            --version "${PKG_VERSION}" \
+            --release "${up_rel}" \
+            --description "Built from ${RECIPE_ID}.recipe (release ${up_rel})" \
+            --out-dir "${PKG_UPGRADE_OUT_DIR}" \
+            "${sign_args[@]}"
+    fi
+
+    rm -rf "${STAGE_DIR}"
+    cd /sources
+    rm -rf "/sources/${PKG_SRCDIR}"
+    echo "[OK] Packaged ${PKG_NAME}-${PKG_VERSION}-${PKG_RELEASE}"
+else
+    pkg_install
+
+    cd /sources
+    rm -rf "/sources/${PKG_SRCDIR}"
+    date -u +"%Y-%m-%dT%H:%M:%SZ ${PKG_NAME}=${PKG_VERSION}" > "${STAMP_FILE}"
+    echo "[OK] Installed ${PKG_NAME}-${PKG_VERSION}"
+fi
