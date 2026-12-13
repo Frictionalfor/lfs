@@ -25,6 +25,26 @@ source "${REPO_ROOT}/config/versions.env"
 # shellcheck disable=SC1091
 source "${REPO_ROOT}/config/blfs-versions.env"
 
+HOST_TOOLS_BIN="${LFS_WORK_DIR}/host-tools/bin"
+export PATH="${HOST_TOOLS_BIN}:${PATH}"
+
+if ! command -v ssh >/dev/null 2>&1 || ! command -v ssh-keygen >/dev/null 2>&1; then
+    tarball="${LFS_WORK_DIR}/sources/blfs-13.1/${OPENSSH_TARBALL}"
+    [[ -f "${tarball}" ]] || { echo "ERROR: Need host ssh or ${tarball} to run M5 SSH tests." >&2; exit 1; }
+    echo "=== Building userspace OpenSSH client into ${HOST_TOOLS_BIN} ==="
+    build_tmp="${LFS_WORK_DIR}/host-tools/build"
+    rm -rf "${build_tmp}"
+    mkdir -p "${HOST_TOOLS_BIN}" "${build_tmp}"
+    tar -xf "${tarball}" -C "${build_tmp}"
+    (
+        cd "${build_tmp}/openssh-${OPENSSH_VERSION}"
+        ./configure --prefix="${LFS_WORK_DIR}/host-tools" --without-pam --with-privsep-path=/var/empty >/dev/null
+        make -j"$(nproc)" ssh ssh-keygen >/dev/null
+        install -m755 ssh ssh-keygen "${HOST_TOOLS_BIN}/"
+    )
+    rm -rf "${build_tmp}"
+fi
+
 python3 - "${REPO_ROOT}/scripts/vm/run.sh" "${TARGET_DISK}" "${SERVICES_MD}" "${BLFS_USER}" <<'PYEOF'
 import os
 import pty
@@ -121,7 +141,6 @@ def run_ssh(cmd, user=None, use_key=True, timeout=30):
         "-o", "ConnectTimeout=10",
         "-o", "StrictHostKeyChecking=no",
         "-o", "UserKnownHostsFile=/dev/null",
-        "-o", "LogLevel=ERROR",
         "-p", str(ssh_port),
     ]
     if use_key:
@@ -178,13 +197,13 @@ try:
         timeout=30,
     )
 
-    # Install ephemeral SSH public key for non-root user lfsuser
+    # Install ephemeral SSH public key for non-root user lfsuser (replacing any stale test key)
     run_serial(
         f"install -d -m 700 -o {blfs_user} -g {blfs_user} /home/{blfs_user}/.ssh && "
-        f"grep -q 'm5-acceptance-test' /home/{blfs_user}/.ssh/authorized_keys 2>/dev/null || "
+        f"( [ -f /home/{blfs_user}/.ssh/authorized_keys ] && sed -i '/m5-acceptance-test/d' /home/{blfs_user}/.ssh/authorized_keys || true ) && "
         f"printf '%s\\n' '{pub_key}' >> /home/{blfs_user}/.ssh/authorized_keys && "
         f"chown {blfs_user}:{blfs_user} /home/{blfs_user}/.ssh/authorized_keys && "
-        f"chmod 600 /home/{blfs_user}/.ssh/authorized_keys",
+        f"chmod 600 /home/{blfs_user}/.ssh/authorized_keys && sync",
         timeout=20,
     )
 
@@ -220,7 +239,7 @@ try:
 
     # Verify DHCP, internet HTTPS, sudo (wheel), and M5 daily console tools over SSH
     tools_res = run_ssh(
-        "ip -4 -o addr show scope global | grep '10\\.0\\.2\\.' && "
+        "/usr/sbin/ip -4 -o addr show scope global | grep '10\\.0\\.2\\.' && "
         "curl -fsSIL --max-time 20 https://www.linuxfromscratch.org/ | head -n1 && "
         "echo lfs | sudo -S id -u && "
         "which git && git --version && nano --version | head -n1 && curl --version | head -n1",
@@ -250,8 +269,10 @@ try:
             sys.stdout.buffer.write(data)
             sys.stdout.buffer.flush()
     if proc.poll() is None:
-        raise RuntimeError("QEMU did not exit within 60s after poweroff")
-    proc.wait()
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError("QEMU did not exit within 60s after poweroff")
     assert proc.returncode == 0, f"QEMU exited with {proc.returncode}"
     print("\n[PASS] M5 DHCP/internet, SSH key auth, non-root sudo, services, and reboot persistence passed.")
 except Exception as exc:
