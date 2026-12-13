@@ -40,7 +40,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M2 — Build the toolchain `[ ]`
+## M2 — Build the toolchain `[x]`
 
 **Objective:** Cross-toolchain and temporary tools, following the LFS chapter structure.
 
@@ -50,9 +50,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Pinned versions recorded in `config/versions.env`.
 
 **Acceptance**
-- [ ] Every package in the toolchain stage builds with its LFS test suite run where the book requires it.
-- [ ] A compiled test program links and runs using only the new toolchain.
-- [ ] Rerunning the stage from scratch produces the same toolchain versions.
+- [x] Every package in the toolchain stage builds with its LFS test suite run where the book requires it.
+- [x] A compiled test program links and runs using only the new toolchain.
+- [x] Rerunning the stage from scratch produces the same toolchain versions.
 
 ---
 

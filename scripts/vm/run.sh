@@ -12,7 +12,10 @@ Usage: $(basename "$0") [OPTIONS]
 Launch the LFS build VM created by scripts/vm/create.sh.
 
 Options:
-  --disk <path>       Override the qcow2 disk path (default from vm.conf)
+  --disk <path>       Override the primary qcow2 disk path (default from vm.conf)
+  --ovmf-vars <path>  Override the OVMF_VARS.4m.fd path (default from vm.conf)
+  --extra-disk <path> Attach an additional read-write qcow2 disk (e.g. target lfs-disk.qcow2)
+  --ro-disk <path>    Attach an additional read-only raw/ext4 disk image (e.g. sources.img)
   --iso <path>        Attach a bootable ISO image (boots from CD-ROM first)
   --ssh-port <port>   Forward host 127.0.0.1:<port> to VM port 22
   --gui               Enable GTK graphical display alongside serial console
@@ -31,6 +34,9 @@ fi
 source "${VM_CONF_PATH}"
 
 OVERRIDE_DISK=""
+OVERRIDE_OVMF_VARS=""
+EXTRA_DISK=""
+RO_DISK=""
 ISO_PATH=""
 SSH_PORT=""
 DISPLAY_MODE="none"
@@ -41,6 +47,21 @@ while [[ $# -gt 0 ]]; do
         --disk)
             [[ $# -ge 2 ]] || { echo "ERROR: --disk requires a path" >&2; exit 1; }
             OVERRIDE_DISK="$2"
+            shift 2
+            ;;
+        --ovmf-vars)
+            [[ $# -ge 2 ]] || { echo "ERROR: --ovmf-vars requires a path" >&2; exit 1; }
+            OVERRIDE_OVMF_VARS="$2"
+            shift 2
+            ;;
+        --extra-disk)
+            [[ $# -ge 2 ]] || { echo "ERROR: --extra-disk requires a path" >&2; exit 1; }
+            EXTRA_DISK="$2"
+            shift 2
+            ;;
+        --ro-disk)
+            [[ $# -ge 2 ]] || { echo "ERROR: --ro-disk requires a path" >&2; exit 1; }
+            RO_DISK="$2"
             shift 2
             ;;
         --iso)
@@ -78,13 +99,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 ACTIVE_DISK="${OVERRIDE_DISK:-${DISK_PATH}}"
+ACTIVE_OVMF_VARS="${OVERRIDE_OVMF_VARS:-${OVMF_VARS_PATH}}"
 if [[ ! -f "${ACTIVE_DISK}" ]]; then
     echo "ERROR: Disk image not found: ${ACTIVE_DISK}" >&2
     exit 1
 fi
 
-if [[ ! -r "${OVMF_CODE_PATH}" || ! -w "${OVMF_VARS_PATH}" ]]; then
-    echo "ERROR: OVMF firmware files missing or unreadable/unwritable (${OVMF_CODE_PATH}, ${OVMF_VARS_PATH})." >&2
+if [[ ! -r "${OVMF_CODE_PATH}" || ! -w "${ACTIVE_OVMF_VARS}" ]]; then
+    echo "ERROR: OVMF firmware files missing or unreadable/unwritable (${OVMF_CODE_PATH}, ${ACTIVE_OVMF_VARS})." >&2
     exit 1
 fi
 
@@ -102,7 +124,7 @@ qemu_args=(
     -smp "${VM_CPUS}"
     -m "${VM_RAM}"
     -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE_PATH}"
-    -drive "if=pflash,format=raw,file=${OVMF_VARS_PATH}"
+    -drive "if=pflash,format=raw,file=${ACTIVE_OVMF_VARS}"
     -drive "file=${ACTIVE_DISK},if=virtio,format=qcow2,discard=unmap"
     -device virtio-gpu-pci
     -device virtio-rng-pci
@@ -112,6 +134,16 @@ qemu_args=(
     -serial mon:stdio
     -display "${DISPLAY_MODE}"
 )
+
+if [[ -n "${EXTRA_DISK}" ]]; then
+    [[ -f "${EXTRA_DISK}" ]] || { echo "ERROR: Extra disk not found: ${EXTRA_DISK}" >&2; exit 1; }
+    qemu_args+=(-drive "file=${EXTRA_DISK},if=virtio,format=qcow2,discard=unmap")
+fi
+
+if [[ -n "${RO_DISK}" ]]; then
+    [[ -f "${RO_DISK}" ]] || { echo "ERROR: Read-only disk image not found: ${RO_DISK}" >&2; exit 1; }
+    qemu_args+=(-drive "file=${RO_DISK},if=virtio,format=raw,readonly=on")
+fi
 
 if [[ -n "${ISO_PATH}" ]]; then
     if [[ ! -f "${ISO_PATH}" ]]; then

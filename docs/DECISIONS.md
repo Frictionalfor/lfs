@@ -11,18 +11,6 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Status:** open
 - **Needed by:** before the first public release (M10). Working name is a placeholder.
 
-### D-02 — Package manager design (source-based vs. binary)
-- **Status:** open
-- **Options:**
-  - *Source-based recipes* — closer to LFS/BLFS, teaches the most, slower installs, more to build.
-  - *Binary packages* — faster, familiar to users, more infrastructure (signing, repository, builds).
-  - *Hybrid* — recipes that produce signed binary packages, built by our own tooling.
-- **Needed by:** M3 (the recipe format is used by the base system build).
-
-### D-03 — Init system
-- **Status:** open, leaning systemd (as in VISION). Confirm before M3.
-- **Options:** systemd (as planned), or a simpler init (for example, one we write later).
-
 ### D-04 — Desktop compositor
 - **Status:** open, leaning sway (wlroots-based), to be confirmed at M6.
 
@@ -41,6 +29,16 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 
 ## Closed
 
+### D-02 — Package manager design (source-based vs. binary)
+- **Status:** closed (owner-approved prior to M3).
+- **Decision:** Hybrid — declarative source recipes in `config/recipes/ch8/*.recipe` executed by a uniform recipe runner (`scripts/build/run-recipe.sh`) for M3, extensible to produce signed binary packages in M8.
+- **Reasoning:** Keeps every base-system package reproducible and auditable from source in M3 while providing a clean metadata boundary (`PKG_NAME`, `PKG_VERSION`, `PKG_TARBALL`, `PKG_SRCDIR`, `pkg_build`, `pkg_check`, `pkg_install`) for M8's signed package archive ecosystem.
+
+### D-03 — Init system
+- **Status:** closed (owner-approved prior to M3).
+- **Decision:** `systemd` (LFS 13.1 `stable-systemd` target, as outlined in `VISION.md`).
+- **Reasoning:** Matches `VISION.md` and `config/versions.env` (`LFS_VARIANT="systemd"`, `SYSTEMD_VERSION="261.2"`).
+
 ### D-08 — VM shared folder mechanism and host path
 - **Status:** closed (decided in M1).
 - **Decision:** Use QEMU's built-in `virtio-9p` (`-virtfs local,path=<repo>,mount_tag=lfs-repo,security_model=none,readonly=on`) sharing the repository root read-only.
@@ -58,6 +56,16 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
   - Attach `-device virtio-gpu-pci` and `-serial mon:stdio`, defaulting to `-display none` for headless/scripted serial tests with `--gui` enabling `-display gtk`.
   - Keep 4 vCPUs, 6 GB (`6144M`) RAM, and a 100 GB dynamically allocated `qcow2` disk as specified in `DEV-ENVIRONMENT.md`, overridable via `VM_CPUS` and `VM_RAM` if host memory is constrained.
 - **Reasoning:** Matches `DEV-ENVIRONMENT.md` and `MILESTONES.md` M1 acceptance without requiring host bridge/root configuration.
+
+### D-11 — LFS book version and isolated VM build-host strategy
+- **Status:** closed (owner-approved; implemented in commits `fc61fce`, `e95c373`, `39d03fb`).
+- **Decision:** Pin `LFS 13.1` (`stable-systemd`) in `config/versions.env`, use `~/lfs-work/vm/builder.qcow2` (`debian-13-nocloud-amd64.qcow2`, SHA-512 verified) as the isolated build host, and pass verified sources via read-only `~/lfs-work/vm/sources.img`.
+- **Reasoning:** Satisfies LFS Chapter 2.2 GNU host requirements cleanly without modifying the Arch host or polluting the target `lfs-disk.qcow2`.
+
+### D-12 — Target disk GPT partition layout
+- **Status:** closed (owner-approved; implemented in commit `39d03fb`).
+- **Decision:** Partition `lfs-disk.qcow2` (`/dev/vdb`) as GPT with `p1` 512 MiB FAT32 ESP (`LFS-EFI`), `p2` 4 GiB swap (`LFS-SWAP`), and `p3` remaining ~95.5 GiB ext4 (`LFS-ROOT`).
+- **Reasoning:** Matches OVMF UEFI boot requirements (M4) and 6 GB VM RAM.
 
 ---
 
