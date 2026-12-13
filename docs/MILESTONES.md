@@ -89,7 +89,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M5 — Fully functional system `[ ]`
+## M5 — Fully functional system `[x]`
 
 **Objective:** Networking, services, and users work. The system is usable from the console.
 
@@ -100,10 +100,10 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - BLFS packages needed for daily console use (ssh server, package tools, editor, etc.).
 
 **Acceptance**
-- [ ] VM gets an address via DHCP on boot and reaches the internet.
-- [ ] SSH from the host into the VM works with key authentication.
-- [ ] Services listed in `config/services.md` start on boot and survive a restart.
-- [ ] A test script exercises every item in `tests/acceptance-m5.sh` and passes.
+- [x] VM gets an address via DHCP on boot and reaches the internet.
+- [x] SSH from the host into the VM works with key authentication.
+- [x] Services listed in `config/services.md` start on boot and survive a restart.
+- [x] A test script exercises every item in `tests/acceptance-m5.sh` and passes.
 
 ---
 

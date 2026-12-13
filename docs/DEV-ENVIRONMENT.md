@@ -26,21 +26,21 @@ The VM is the only place build artifacts are installed. The host stays clean.
 
 ```
 ~/lfs-work/                 outside the repo, large and disposable
-  sources/                  downloaded tarballs, checked against checksums
-  build/                    build trees
-  vm/                       disk images and OVMF vars
+  sources/                  verified LFS and BLFS tarballs + live ISO cache
+  host-tools/               optional unprivileged host test clients (e.g. OpenSSH client when host ssh is absent)
+  build/                    host-side staging trees (if any)
+  vm/                       target/builder qcow2 disks, OVMF vars, sources.img, and milestone checkpoints
 ```
 
 The repo holds scripts and config only. Nothing large is committed.
 
 ## Access
 
-- Host to VM: SSH on a forwarded port (set up in M5; before that, the serial console).
-- Shared folder: one, read-only from the VM, for passing scripts in. Writes back go through
-  explicit copy steps recorded in the journal.
+- Host to VM: key-authenticated SSH on a forwarded port via `scripts/vm/run.sh --ssh-port <port>` (configured in M5 for `lfsuser` with `sudo`; serial console on `ttyS0` remains available).
+- Shared folder: one (`virtio-9p`, `readonly=on`), for passing repo scripts/configs into the VM. Writes back go through explicit copy steps recorded in the journal.
 
 ## Git
 
 - Default branch: `main`.
-- One branch per milestone (`m1-build-env`, `m2-toolchain`, ...). Merge when acceptance passes.
+- One branch per milestone (`m1-build-env`, `m2-toolchain`, ...). Open a GitHub Pull Request and merge to `main` when acceptance passes.
 - Commit messages name the milestone and the acceptance item they address.

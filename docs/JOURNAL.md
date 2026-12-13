@@ -94,3 +94,18 @@ Entry template:
 - Result: exited `0`; preserved M4 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `33 GiB`).
 - Decision or change: checked off M4 in [MILESTONES.md](MILESTONES.md#m4--kernel-and-first-boot-x); left M5 untouched pending owner review.
 - Next: merge `m4-kernel-boot` into `main`, stop after M4, and report acceptance results and current VM/disk state to the owner before starting M5.
+
+## 2026-12-13 — M5 — Networking, OpenSSH, sudo/wheel user, and console tools
+- Agent: Foder (`Antigravity`).
+- Ran: `git push origin main m2-toolchain m3-base-system m4-kernel-boot && git checkout -b m5-functional-system`
+- Result: synced M1–M4 history to `origin` (`0415366`), closed `D-06` (standard BLFS `sudo` with `%wheel` group) in [DECISIONS.md](DECISIONS.md#d-06--sudo-equivalent-policy-for-the-base-user) per owner approval (`ccf1884`), and branched `m5-functional-system`.
+- Ran: `./scripts/build/08-fetch-blfs-sources.sh` (attempt 1 -> `www.nano-editor.org` timed out; attempt 2 with `ftpmirror.gnu.org/nano`)
+- Result: exited `0`; downloaded and MD5-verified all 12 BLFS 13.1 files (`which-2.25`, `libtasn1-4.21.0`, `p11-kit-0.26.5`, `make-ca-1.16.1`, pinned Mozilla `certdata.txt`, `libpsl-0.23.3`, `curl-8.21.0`, `sudo-1.9.17p2`, `openssh-10.5p1`, `blfs-systemd-units-20251204`, `nano-9.2`, `git-2.55.0`) and built combined `~/lfs-work/vm/sources.img` (`787M`).
+- Ran: `./scripts/vm/exec-builder.sh "RUN_TESTS=standard bash /mnt/repo/scripts/build/09-blfs-system.sh"` (attempt 1 -> `01-which` through `10-nano` passed, `11-git` failed on `cargo: command not found`; attempt 2 with `NO_RUST=YesPlease` in `11-git.recipe`)
+- Result: exited `0`; installed all 11 BLFS packages, configured `lfsuser` (`wheel` group) + `/etc/sudoers.d/00-sudo` (`visudo -c` OK), generated OpenSSH host keys + hardened `/etc/ssh/sshd_config` (`sshd -t` OK), enabled `sshd.service` + `update-pki.timer`, verified `curl 8.21.0`, `git 2.55.0`, `nano 9.2`, `which`, and `/etc/ssl/certs`.
+- Ran: `./tests/acceptance-m5.sh` (attempts 1–3 fixed missing host `ssh` via unprivileged `~/lfs-work/host-tools/bin/{ssh,ssh-keygen}`, non-login SSH `/usr/sbin/ip`, stale key replacement before reboot, and `proc.wait(timeout=60)` after PTY `EIO`; attempt 4 on committed `97ba45e`)
+- Result: exited `0` (`31s`); `[PASS] M5 DHCP/internet, SSH key auth, non-root sudo, services, and reboot persistence passed.` Observed `10.0.2.15/24`, `HTTP/1.1 200 OK` against `https://www.linuxfromscratch.org/`, `ALL_SERVICES_ACTIVE` for all 7 units in [services.md](../config/services.md), `RESTART_OK`, full VM `reboot` persistence, key-authenticated `ssh` as `lfsuser` (`lfsuser wheel`), rejection of root and password SSH logins, `sudo -S id -u` -> `0`, key cleanup, and clean S5 `poweroff`.
+- Ran: `cp ~/lfs-work/vm/lfs-disk.qcow2 ~/lfs-work/vm/lfs-disk-m5.qcow2 && qemu-img info ~/lfs-work/vm/lfs-disk.qcow2`
+- Result: exited `0`; preserved M5 checkpoint (`corrupt: false`, virtual `100 GiB`, disk `33 GiB`).
+- Decision or change: updated `README.md`, `config/recipes/README.md`, `docs/DEV-ENVIRONMENT.md`, and checked off M5 in [MILESTONES.md](MILESTONES.md#m5--fully-functional-system-x).
+- Next: open and merge M5 Pull Request on GitHub (`m5-functional-system` -> `main`), then resolve `D-04` (Wayland compositor) and `D-05` (assistant model) before starting M6 / A1.

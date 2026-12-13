@@ -4,7 +4,7 @@ A Linux distribution built from scratch on top of [Linux From Scratch](https://w
 (LFS) and [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/) (BLFS), with its own
 desktop, package management, and a built-in AI assistant with controlled machine access.
 
-**Status:** M0 — project foundation. The project name is not decided.
+**Status:** M5 complete — M1–M5 built and verified under QEMU/OVMF (cross-toolchain, LFS 13.1 `systemd` base system, Linux `7.1.8`, GRUB `2.14` UEFI boot, DHCP/HTTPS networking, OpenSSH key auth, and `sudo`/`wheel` user `lfsuser`). The final project name (`D-01`) is still open.
 
 ## Goals
 
@@ -27,17 +27,25 @@ Non-goals for now: other architectures, other init systems, or competing with ma
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log, including open questions |
 | [docs/JOURNAL.md](docs/JOURNAL.md) | Dated log of what was actually run and what happened |
 
-## Repository layout (planned)
+## Repository layout
 
 ```
-docs/          design and process documents
-scripts/       build and VM scripts (all steps reproducible)
-  vm/          QEMU/OVMF VM creation and launch
-  build/       LFS stage scripts, one per stage
-config/        kernel config, system config, package recipes
-tests/         boot and acceptance tests
-assistant/     assistant daemon, tool broker, policy (from M-A1 onward)
+docs/          design, decisions, milestones, and dated journal
+scripts/       reproducible host, VM, and build scripts
+  host/        host package list (packages.txt) and check script (check.sh)
+  vm/          QEMU/OVMF VM creation, launch, and builder automation
+  build/       LFS/BLFS stage scripts (01..09, kernel, bootloader, run-m2..m5)
+config/        versions.env, blfs-versions.env, services.md, kernel/, system/, recipes/
+tests/         automated acceptance scripts (acceptance-m1.sh .. acceptance-m5.sh)
+assistant/     assistant daemon, tool broker, policy (planned from A1 onward)
 ```
+
+## Build & Verify (M1–M5)
+
+- Host check & VM setup: `./scripts/host/check.sh && ./scripts/vm/create.sh`
+- Isolated builder VM: `./scripts/vm/setup-builder.sh`
+- Stage entrypoints: `./scripts/build/run-m2.sh`, `./scripts/build/run-m3.sh`, `./scripts/build/run-m4.sh`, `./scripts/build/run-m5.sh`
+- Standalone VM boot & SSH: `./scripts/vm/run.sh --disk ~/lfs-work/vm/lfs-disk.qcow2 --ssh-port 2222`
 
 ## Working rules
 
