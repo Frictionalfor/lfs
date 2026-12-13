@@ -28,10 +28,10 @@
       <action name="Execute" command="foot"/>
     </keybind>
     <keybind key="A-F2">
-      <action name="Execute" command="fuzzel"/>
+      <action name="Execute" command="lfs-open-launcher"/>
     </keybind>
     <keybind key="W-d">
-      <action name="Execute" command="fuzzel"/>
+      <action name="Execute" command="lfs-open-launcher"/>
     </keybind>
     <keybind key="A-Tab">
       <action name="NextWindow"/>

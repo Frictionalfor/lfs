@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=LFS Settings
+Comment=Configure theme, network, and services
+Exec=lfs-settings
+Terminal=false
+Categories=Settings;System;

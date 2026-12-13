@@ -1,0 +1,8 @@
+#!/bin/sh
+# Configuration-based launcher dispatcher (M7.2).
+# Runs our custom lfs-launcher if installed and enabled; otherwise falls back to upstream fuzzel.
+CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/lfs-desktop"
+if [ ! -f "$CFG_DIR/use-upstream-launcher" ] && command -v lfs-launcher >/dev/null 2>&1; then
+    exec lfs-launcher "$@"
+fi
+exec fuzzel "$@"

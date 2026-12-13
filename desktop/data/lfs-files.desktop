@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=LFS Files
+Comment=Browse files and directories
+Exec=lfs-files
+Terminal=false
+Categories=System;FileManager;

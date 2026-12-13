@@ -4,8 +4,14 @@
     <item label="Terminal (foot)">
       <action name="Execute" command="foot"/>
     </item>
-    <item label="Application Launcher (fuzzel)">
-      <action name="Execute" command="fuzzel"/>
+    <item label="Application Launcher">
+      <action name="Execute" command="lfs-open-launcher"/>
+    </item>
+    <item label="Files (lfs-files)">
+      <action name="Execute" command="lfs-files"/>
+    </item>
+    <item label="Settings (lfs-settings)">
+      <action name="Execute" command="lfs-settings"/>
     </item>
     <separator/>
     <item label="Reconfigure Labwc">

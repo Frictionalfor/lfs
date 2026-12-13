@@ -120,6 +120,9 @@ if [[ -z "${WAYLAND_DISPLAY:-}" && "$(tty 2>/dev/null || true)" == "/dev/tty1" ]
     export XDG_SESSION_TYPE=wayland
     export XDG_CURRENT_DESKTOP=labwc
     export LIBSEAT_BACKEND=seatd
+    if command -v dbus-run-session >/dev/null 2>&1; then
+        exec dbus-run-session -- labwc >/tmp/labwc-session.log 2>&1
+    fi
     exec labwc >/tmp/labwc-session.log 2>&1
 fi
 EOF
