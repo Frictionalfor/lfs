@@ -190,8 +190,9 @@ try:
     print("=== 3. Testing M7.1 panel Apps button click ===")
     mon.cmd("mouse_move -2000 -2000")
     time.sleep(0.1)
-    mon.cmd("mouse_move 40 16")
-    time.sleep(0.1)
+    for _ in range(6):
+        mon.cmd("mouse_move 6 2")
+        time.sleep(0.05)
     mon.cmd("mouse_button 1")
     time.sleep(0.1)
     mon.cmd("mouse_button 0")

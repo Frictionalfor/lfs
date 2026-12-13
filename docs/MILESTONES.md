@@ -123,7 +123,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M7 — Our own desktop components `[ ]`
+## M7 — Our own desktop components `[x]`
 
 **Objective:** Replace existing desktop components with our own, one at a time.
 
@@ -136,9 +136,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - M7.6 Theme system
 
 **Acceptance (per sub-milestone)**
-- [ ] The component replaces the upstream one by configuration, not by patching the compositor.
-- [ ] The component has its own tests.
-- [ ] Removing it returns the system to the upstream component without breakage.
+- [x] The component replaces the upstream one by configuration, not by patching the compositor.
+- [x] The component has its own tests.
+- [x] Removing it returns the system to the upstream component without breakage.
 
 *Note:* Writing a compositor is explicitly out of scope unless a later decision in `DECISIONS.md` brings it in.
 

@@ -124,3 +124,22 @@ Entry template:
 - Result: deleted 142 GB of old milestone snapshot copies, trimmed `88.9 GiB` on `/mnt/lfs` + `510.8 MiB` on `/mnt/lfs/boot/efi`, shrinking `lfs-disk.qcow2` from `33 GiB` to `5.13 GiB` (`corrupt: false`) and freeing host root to `166G` available (`39%` used).
 - Decision or change: updated `README.md`, `config/recipes/README.md`, and checked off M6 in [MILESTONES.md](MILESTONES.md#m6--graphical-environment-x).
 - Next: open and merge M6 Pull Request on GitHub (`m6-graphical-env` -> `main`), then begin **M7 (Our own desktop components: M7.1 Panel)**.
+
+## 2026-12-13 — M7 — Custom Wayland desktop components (`M7.1`–`M7.6`)
+- Agent: Foder (`Antigravity`).
+- Ran: `gh pr create ... && gh pr merge https://github.com/Frictionalfor/lfs/pull/2 --merge` followed by branch cleanup (`git branch -d` + `git push origin --delete` on merged M1–M6 branches) and `git checkout -b m7-desktop-components`.
+- Result: merged M6 via PR #2, pruned all merged milestone branches locally and on `origin`, and branched `m7-desktop-components`.
+- Created custom desktop suite under `desktop/`:
+  - Shared `wl_app` (`libwayland-client` + `cairo` + `pangocairo` + `xkbcommon` + `xdg-shell` + `wlr-layer-shell-unstable-v1`), `theme`, and `desktop_entry` modules (`desktop/common/`, `desktop/protocols/`).
+  - M7.1 `lfs-panel` (`desktop/panel/main.c`): `wlr-layer-shell` top bar with clickable Apps/Files/Settings buttons, hostname/theme indicator, IPv4 status, and live clock.
+  - M7.2 `lfs-launcher` + `lfs-open-launcher` (`desktop/launcher/`): `.desktop` search/filter launcher with config/binary fallback to upstream `fuzzel`.
+  - M7.3 `lfs-settings` (`desktop/settings/main.c`): native Wayland `xdg-shell` GUI for Appearance/Theme, System/Network, and systemd Services.
+  - M7.4 `lfs-notifyd` + `lfs-notify-send` (`desktop/notify/`): D-Bus `org.freedesktop.Notifications` toast daemon and CLI sender.
+  - M7.5 `lfs-files` (`desktop/files/`): native Wayland `xdg-shell` file browser with directory sorting, hidden toggle, and terminal opener.
+  - M7.6 `lfs-theme` (`desktop/theme/`): `midnight`, `daylight`, and `amber` themes configuring `lfs-desktop`, `foot`, and `Labwc` (`themerc`) without patching Labwc.
+- Ran: `make -C desktop test` (host + chroot) and `./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/12-desktop-components.sh"` (attempt 1 failed on `_POSIX_C_SOURCE` hiding `IFF_LOOPBACK` in `panel/settings`; extracted shared `lfs_primary_ipv4` in `wl_app.c` with `_GNU_SOURCE` in `5ad47f7`; attempt 2 exited `0`)
+- Result: built all 6 binaries cleanly with `-Wall -Wextra -Werror`, passed all 5 unit tests (`test_theme`, `test_desktop_entry`, `test_notify_queue`, `test_files_model`, `test_theme_cli.py`), installed into `/usr`, configured `dbus-run-session -- labwc`, and ran `fstrim`.
+- Ran: `./tests/acceptance-m7.sh` (attempt 1 missed top panel click under PS/2 pointer acceleration; switched to unaccelerated stepped mouse moves; attempt 2 exited `0` in `28s`)
+- Result: `[PASS] M7.1-M7.6 desktop components, tests, theme swap, D-Bus notifications, and fallback passed.` Observed auto-started `labwc`, `lfs-panel`, `lfs-notifyd`, `foot` (`1280x800`, `40` colors), panel click opening `lfs-launcher`, `Alt+F2` launching `lfs-settings`, live `daylight`/`midnight` theme switch, D-Bus `lfs-notify-send` toast render, `lfs-files` render/exit, removal fallback of `lfs-launcher` cleanly invoking upstream `fuzzel`, and S5 `poweroff`.
+- Decision or change: checked off M7 (`M7.1`–`M7.6`) in [MILESTONES.md](MILESTONES.md#m7--our-own-desktop-components-x) and updated `README.md`.
+- Next: open and merge M7 Pull Request on GitHub (`m7-desktop-components` -> `main`), delete `m7-desktop-components`, and start **M8 (Package management ecosystem)** per advance owner approval.
