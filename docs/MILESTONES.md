@@ -160,7 +160,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M9 — Installer and bootable ISO `[ ]`
+## M9 — Installer and bootable ISO `[~]`
 
 **Objective:** Install the system onto a disk from ISO.
 
@@ -170,9 +170,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Recovery tools on the ISO.
 
 **Acceptance**
-- [ ] ISO boots in QEMU/OVMF and in one physical machine recorded in `DECISIONS.md`.
-- [ ] Installing to a blank 100 GB disk completes and the installed system boots.
-- [ ] Recovery mode boots and can repair a deliberately broken bootloader.
+- [ ] ISO boots in QEMU/OVMF and in one physical machine recorded in `DECISIONS.md`. *(QEMU/OVMF UEFI boot verified; physical USB boot on `Lenovo 82XQ` recorded in `D-07` is not verified from automated VM tests and awaits owner hardware test.)*
+- [x] Installing to a blank 100 GB disk completes and the installed system boots.
+- [x] Recovery mode boots and can repair a deliberately broken bootloader.
 
 ---
 

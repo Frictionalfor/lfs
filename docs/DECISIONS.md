@@ -17,7 +17,9 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
   work with either.
 
 ### D-07 — Physical hardware targets for M9
-- **Status:** open. Needed by M9. At least one real machine should be named, with its hardware listed.
+- **Status:** open (target hardware recorded; awaiting physical USB boot confirmation by owner).
+- **Target hardware recorded:** Host workstation **Lenovo `82XQ` (`LNVNB161216`)** — `x86_64` UEFI, `AMD Ryzen 5 7520U with Radeon Graphics` (`Mendocino / Radeon 610M`, `DRM_SIMPLEDRM=y`), `Micron 2400 NVMe SSD` (`CONFIG_BLK_DEV_NVME=y`), AMD `xHCI` USB 3.x (`CONFIG_USB_XHCI_HCD=y`, `CONFIG_USB_STORAGE=y`, `CONFIG_USB_HID=y`), Realtek `RTL8852BE` PCIe WLAN, plus `CONFIG_SQUASHFS=y`/`CONFIG_OVERLAY_FS=y`/`CONFIG_ISO9660_FS=y` compiled into Linux `7.1.8` in [lfs-x86_64.fragment](../config/kernel/lfs-x86_64.fragment).
+- **Verification note:** `~/lfs-work/iso/lfs-distro-m9.iso` was built and verified under QEMU/OVMF UEFI; bare-metal USB boot on the physical Lenovo `82XQ` cannot be automated inside the agent session and awaits owner USB test.
 
 ---
 

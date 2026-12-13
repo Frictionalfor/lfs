@@ -4,7 +4,7 @@ A Linux distribution built from scratch on top of [Linux From Scratch](https://w
 (LFS) and [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/) (BLFS), with its own
 desktop, package management, and a built-in AI assistant with controlled machine access.
 
-**Status:** M8 complete — M1–M8 built and verified under QEMU/OVMF (LFS 13.1 `systemd`, Linux `7.1.8`, GRUB `2.14` UEFI, networking/SSH/`sudo`, `Labwc` + `Mesa` + `seatd` Wayland session, `desktop/` suite, and `lfspkg` Ed25519-signed binary package manager with HTTP repository + atomic rollback). Open decisions (`D-01` project name, `D-05` assistant model, `D-07` installer UI) remain tracked in [docs/DECISIONS.md](docs/DECISIONS.md).
+**Status:** M9 ISO & installer built and verified in QEMU/OVMF — M1–M8 complete, plus UEFI bootable live/installer/recovery ISO (`~/lfs-work/iso/lfs-distro-m9.iso`), `lfs-install`, and `lfs-recover` verified against a blank 100 GB disk and broken-bootloader recovery under QEMU/OVMF (physical hardware USB boot on `Lenovo 82XQ` pending manual test in `D-07`). Open decisions (`D-01` project name, `D-05` assistant model, `D-07` physical boot verification) remain tracked in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Goals
 
@@ -38,16 +38,19 @@ scripts/       reproducible host, VM, and build scripts
 config/        versions.env, blfs-versions.env, m6-versions.env, services.md, kernel/, system/, desktop/, recipes/
 desktop/       custom M7 Wayland components (panel, launcher, settings, notifyd, files, theme) + tests
 pkg/           M8 signed binary package manager (lfspkg), repo tooling, and unit tests
-tests/         automated acceptance scripts (acceptance-m1.sh .. acceptance-m8.sh)
+installer/     M9 live ISO installer (lfs-install), recovery tools (lfs-recover), and unit tests
+.github/       GitHub Actions CI workflow (syntax/manifests checks + component builds/unit tests)
+tests/         automated acceptance scripts (acceptance-m1.sh .. acceptance-m9.sh)
 assistant/     assistant daemon, tool broker, policy (planned from A1 onward)
 ```
 
-## Build & Verify (M1–M8)
+## Build & Verify (M1–M9)
 
 - Host check & VM setup: `./scripts/host/check.sh && ./scripts/vm/create.sh`
 - Isolated builder VM: `./scripts/vm/setup-builder.sh`
-- Stage entrypoints: `./scripts/build/run-m2.sh`, `./scripts/build/run-m3.sh`, `./scripts/build/run-m4.sh`, `./scripts/build/run-m5.sh`, `./scripts/build/run-m6.sh`, `./scripts/build/run-m7.sh`, `./scripts/build/run-m8.sh`
+- Stage entrypoints: `./scripts/build/run-m2.sh` .. `./scripts/build/run-m9.sh`
 - Standalone VM boot & GUI/SSH: `./scripts/vm/run.sh --disk ~/lfs-work/vm/lfs-disk.qcow2 --ssh-port 2222 --gui`
+- Live ISO boot: `./scripts/vm/run.sh --disk <target.qcow2> --iso ~/lfs-work/iso/lfs-distro-m9.iso`
 
 ## Working rules
 

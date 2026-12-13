@@ -29,7 +29,8 @@ The VM is the only place build artifacts are installed. The host stays clean.
   sources/                  verified LFS and BLFS tarballs + live ISO cache
   host-tools/               optional unprivileged host test clients (e.g. OpenSSH client when host ssh is absent)
   build/                    host-side staging trees (if any)
-  vm/                       target/builder qcow2 disks, OVMF vars, sources.img, and milestone checkpoints
+  iso/                      M9 bootable live/installer/recovery ISO and SHA-256 checksum
+  vm/                       target/builder qcow2 disks, OVMF vars, and sources.img
 ```
 
 The repo holds scripts and config only. Nothing large is committed.
