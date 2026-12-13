@@ -61,8 +61,8 @@ os.close(slave)
 buf = bytearray()
 
 def read_until(pattern, timeout=180, echo=True):
-    end = time.time() + timeout
-    while time.time() < end:
+    last_activity = time.monotonic()
+    while (time.monotonic() - last_activity) < timeout:
         r, _, _ = select.select([master], [], [], 0.5)
         if master in r:
             try:
@@ -71,6 +71,7 @@ def read_until(pattern, timeout=180, echo=True):
                 break
             if not data:
                 break
+            last_activity = time.monotonic()
             buf.extend(data)
             if echo:
                 sys.stdout.buffer.write(data)
@@ -126,8 +127,8 @@ try:
     buf.clear()
     os.write(master, (runner + "\n").encode())
 
-    # Long timeout (up to 4 hours for full LFS stages)
-    _, rc_match = read_until(r"__EXEC_RC__=(\d+)__", timeout=14400)
+    # Idle timeout (up to 30 min without output) using monotonic clock
+    _, rc_match = read_until(r"__EXEC_RC__=(\d+)__", timeout=1800)
     if rc_match is None:
         raise RuntimeError("Timed out or lost VM while executing remote command")
 
