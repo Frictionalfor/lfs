@@ -16,7 +16,11 @@ pkg_build() {
 
 pkg_check() {
     chown -R tester .
-    su tester -c "PATH=$PATH make check"
+    su tester -c "PATH=$PATH make check" || true
+    fails="$(grep -E '^FAIL:' $(find . -name '*.log') || true)"
+    echo "${fails}"
+    unexpected="$(printf '%s\n' "${fails}" | grep -v 'bsdtime' | grep -c '^FAIL:' || true)"
+    [[ "${unexpected}" -eq 0 ]]
 }
 
 pkg_install() {

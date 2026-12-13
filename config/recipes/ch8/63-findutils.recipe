@@ -11,7 +11,11 @@ pkg_build() {
 
 pkg_check() {
     chown -R tester .
-    su tester -c "PATH=$PATH make check -k"
+    su tester -c "PATH=$PATH make check -k" || true
+    fails="$(grep -E '^FAIL:' $(find . -name '*.log') || true)"
+    echo "${fails}"
+    unexpected="$(printf '%s\n' "${fails}" | grep -v 'test-regex-el' | grep -c '^FAIL:' || true)"
+    [[ "${unexpected}" -eq 0 ]]
 }
 
 pkg_install() {

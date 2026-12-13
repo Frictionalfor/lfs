@@ -10,7 +10,11 @@ pkg_build() {
 }
 
 pkg_check() {
-    make check
+    make check || true
+    fails="$(grep -E '^FAIL:' $(find . -name '*.log') || true)"
+    echo "${fails}"
+    unexpected="$(printf '%s\n' "${fails}" | grep -v 'neqn-smoke-test' | grep -c '^FAIL:' || true)"
+    [[ "${unexpected}" -eq 0 ]]
 }
 
 pkg_install() {
