@@ -56,7 +56,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 
 ---
 
-## M3 — Base operating system `[ ]`
+## M3 — Base operating system `[x]`
 
 **Objective:** Build the full LFS base system inside the chroot.
 
@@ -66,9 +66,9 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 - Package recipe format (decided in `DECISIONS.md`, required before this milestone starts).
 
 **Acceptance**
-- [ ] The base system completes without manual intervention from a clean run of the scripts.
-- [ ] Every package records its version and checksum in `config/versions.env`.
-- [ ] A chroot shell opens, runs `ls`, `gcc --version`, and `ldd /bin/ls` successfully.
+- [x] The base system completes without manual intervention from a clean run of the scripts.
+- [x] Every package records its version and checksum in `config/versions.env`.
+- [x] A chroot shell opens, runs `ls`, `gcc --version`, and `ldd /bin/ls` successfully.
 
 ---
 
