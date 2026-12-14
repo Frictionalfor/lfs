@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 270" width="820" height="270" role="img" aria-label="Inator Terminal Showcase">
+  <rect width="820" height="270" rx="12" fill="#0b0f19" stroke="#334155" stroke-width="1.5"/>
+  <!-- Window header -->
+  <rect width="820" height="32" rx="12" fill="#111827"/>
+  <rect y="18" width="820" height="14" fill="#111827"/>
+  <circle cx="20" cy="16" r="6" fill="#f43f5e"/>
+  <circle cx="40" cy="16" r="6" fill="#f59e0b"/>
+  <circle cx="60" cy="16" r="6" fill="#22c55e"/>
+  <text x="410" y="20" text-anchor="middle" font-family="monospace" font-size="12" fill="#94a3b8">lfsuser@inator: ~ (konsole)</text>
+
+  <!-- Animated terminal lines -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <text x="22" y="60" fill="#38bdf8">lfsuser@inator</text>
+    <text x="142" y="60" fill="#94a3b8">~ $</text>
+    <text x="172" y="60" fill="#f8fafc">inv update &amp;&amp; inv install firefox neovim gnumeric</text>
+
+    <text x="22" y="88" fill="#22c55e" opacity="0">
+      [OK] Verified Ed25519 repo.json signature
+      <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.15;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="22" y="112" fill="#cbd5e1" opacity="0">
+      Installed firefox 162.0 | neovim 0.13.0 | gnumeric 1.12.61
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.25;0.35;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+
+    <text x="22" y="146" fill="#38bdf8" opacity="0">
+      lfsuser@inator
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.45;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="142" y="146" fill="#94a3b8" opacity="0">
+      ~ $
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.45;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="172" y="146" fill="#f8fafc" opacity="0">
+      uname -a &amp;&amp; systemctl is-active sddm
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.45;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+
+    <text x="22" y="174" fill="#c084fc" opacity="0">
+      Linux inator 7.1.8-lfs-13.1-systemd x86_64 GNU/Linux
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.55;0.65;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+    <text x="22" y="198" fill="#22c55e" opacity="0">
+      active (SDDM + KDE Plasma 6.7.4 + Qt 6.11.2)
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.65;0.75;1" dur="8s" repeatCount="indefinite"/>
+    </text>
+
+    <text x="22" y="234" fill="#38bdf8">lfsuser@inator</text>
+    <text x="142" y="234" fill="#94a3b8">~ $</text>
+    <rect x="172" y="221" width="9" height="16" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>

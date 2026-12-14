@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 180" width="900" height="180" role="img" aria-label="Inator Animated Hero Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="50%" stop-color="#0d1322"/>
+      <stop offset="100%" stop-color="#07090f"/>
+    </linearGradient>
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8">
+        <animate attributeName="stop-color" values="#38bdf8;#c084fc;#f43f5e;#38bdf8" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#c084fc">
+        <animate attributeName="stop-color" values="#c084fc;#f43f5e;#38bdf8;#c084fc" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#f43f5e">
+        <animate attributeName="stop-color" values="#f43f5e;#38bdf8;#c084fc;#f43f5e" dur="6s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e293b" stroke-width="0.8" opacity="0.5"/>
+    </pattern>
+  </defs>
+
+  <rect width="900" height="180" rx="16" fill="url(#bgGrad)"/>
+  <rect width="900" height="180" rx="16" fill="url(#grid)"/>
+
+  <!-- Animated neon border -->
+  <rect x="2" y="2" width="896" height="176" rx="15" fill="none" stroke="url(#neonGrad)" stroke-width="2.5"/>
+
+  <!-- Scanning laser beam -->
+  <line x1="20" y1="0" x2="20" y2="180" stroke="#38bdf8" stroke-width="2" opacity="0.25">
+    <animate attributeName="x1" values="20;880;20" dur="5s" repeatCount="indefinite"/>
+    <animate attributeName="x2" values="20;880;20" dur="5s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Orbiting cyber particles -->
+  <circle cx="95" cy="42" r="3" fill="#38bdf8">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="805" cy="138" r="3" fill="#f43f5e">
+    <animate attributeName="opacity" values="1;0.2;1" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="775" cy="36" r="2" fill="#c084fc">
+    <animate attributeName="r" values="2;4.5;2" dur="3s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Title -->
+  <text x="450" y="76" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="44" font-weight="800" letter-spacing="8" fill="url(#neonGrad)">
+    INATOR OS
+  </text>
+
+  <!-- Subtitle -->
+  <text x="450" y="112" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" letter-spacing="2.5" fill="#cbd5e1">
+    LINUX FROM SCRATCH 13.1  •  KDE PLASMA 6 + SDDM  •  INV PACKAGE MANAGER
+  </text>
+
+  <!-- Live status pills -->
+  <g transform="translate(215, 132)">
+    <rect width="140" height="26" rx="13" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#22c55e">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="28" y="17" font-family="monospace" font-size="11" fill="#e2e8f0">KERNEL 7.1.8</text>
+  </g>
+  <g transform="translate(375, 132)">
+    <rect width="150" height="26" rx="13" fill="#0f172a" stroke="#c084fc" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#c084fc">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="28" y="17" font-family="monospace" font-size="11" fill="#e2e8f0">PLASMA 6.7.4</text>
+  </g>
+  <g transform="translate(545, 132)">
+    <rect width="140" height="26" rx="13" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="28" y="17" font-family="monospace" font-size="11" fill="#e2e8f0">ED25519 INV</text>
+  </g>
+</svg>
