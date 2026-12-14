@@ -210,12 +210,38 @@ run_stamped "20-sddm" bash -c '
 run_stamped "21-konsole" build_cmake_pkg "${SRC}/${KONSOLE_TARBALL}" -D KDE_INSTALL_USE_QT_SYS_PATHS=ON
 run_stamped "22-dolphin" build_cmake_pkg "${SRC}/${DOLPHIN_TARBALL}" -D KDE_INSTALL_USE_QT_SYS_PATHS=ON
 
-# 7. Configure SDDM + Inator KDE branding
-mkdir -p /etc/sddm.conf.d /usr/share/wallpapers/Inator/contents/images
+# 7. Configure SDDM + Inator KDE branding + Nadir-Alishly KDE Plasma rice (with Inator wallpaper)
+mkdir -p /etc/sddm.conf.d \
+         /usr/share/wallpapers/Inator/contents/images \
+         /usr/share/plasma/desktoptheme \
+         /usr/share/aurorae/themes
+
 if [[ -f /mnt/repo/assets/wallpapers/InatorTuxDesktopWallpaper.png ]]; then
     install -Dm644 /mnt/repo/assets/wallpapers/InatorTuxDesktopWallpaper.png \
         /usr/share/wallpapers/Inator/contents/images/2720x1530.png
 fi
+if [[ -f /mnt/repo/assets/logos/InatorTuxLogo.png ]]; then
+    install -Dm644 /mnt/repo/assets/logos/InatorTuxLogo.png \
+        /usr/share/pixmaps/inator-logo.png
+fi
+
+cp -a /mnt/repo/config/kde/themes/ROUNDED-COLOR-OPAQUE-CUSTOM /usr/share/plasma/desktoptheme/
+cp -a /mnt/repo/config/kde/themes/Sweet-Dark-transparent-Custom /usr/share/aurorae/themes/
+
+for cfg in kdeglobals plasmarc kwinrc kscreenlockerrc plasma-org.kde.plasma.desktop-appletsrc; do
+    install -Dm644 "/mnt/repo/config/kde/defaults/${cfg}" "/etc/xdg/${cfg}"
+done
+
+if id lfsuser >/dev/null 2>&1; then
+    mkdir -p /home/lfsuser/.config /home/lfsuser/.local/share/plasma/desktoptheme /home/lfsuser/.local/share/aurorae/themes
+    cp -a /mnt/repo/config/kde/themes/ROUNDED-COLOR-OPAQUE-CUSTOM /home/lfsuser/.local/share/plasma/desktoptheme/
+    cp -a /mnt/repo/config/kde/themes/Sweet-Dark-transparent-Custom /home/lfsuser/.local/share/aurorae/themes/
+    for cfg in kdeglobals plasmarc kwinrc kscreenlockerrc plasma-org.kde.plasma.desktop-appletsrc; do
+        install -Dm644 "/mnt/repo/config/kde/defaults/${cfg}" "/home/lfsuser/.config/${cfg}"
+    done
+    chown -R lfsuser:lfsuser /home/lfsuser/.config /home/lfsuser/.local
+fi
+
 cat > /etc/sddm.conf.d/inator.conf << 'EOF'
 [Theme]
 Current=breeze
