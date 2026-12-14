@@ -55,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("chat", help="Interactive Inator AI Assistant REPL")
     sub.add_parser("gui", help="Launch Veda-style Desktop/Agentic Mode Qt 6 shell")
+    p_voice = sub.add_parser("voice", help="Wake-word voice/transcript listener")
+    p_voice.add_argument("--wake-word", default="hey inator")
+    p_voice.add_argument("--tts", action="store_true")
 
     p_run = sub.add_parser("run", help="Invoke a typed tool directly")
     p_run.add_argument("tool")
@@ -172,6 +175,30 @@ def main(argv: list[str] | None = None) -> int:
         from assistant.gui import launch_gui
 
         return launch_gui(lambda confirm_fn=None: build_broker(state_dir=ns.state_dir, dry_run=ns.dry_run, confirm_fn=confirm_fn))
+
+    if ns.cmd == "voice":
+        from assistant.voice import available_voice_backends, run_voice_loop
+
+        print(json.dumps({"backends": available_voice_backends(), "wake_word": ns.wake_word}))
+
+        def _stdin_source() -> str | None:
+            try:
+                return input("voice-transcript> ")
+            except (EOFError, KeyboardInterrupt):
+                return None
+
+        def _on_cmd(cmd: str) -> str:
+            proposed, _ = propose_action(cmd)
+            if proposed is None:
+                msg = "No matching typed tool."
+                print(msg)
+                return msg
+            res = broker.call(request=cmd, reason=proposed.reason, tool=proposed.tool, args=proposed.args)
+            print(json.dumps({"tool": proposed.tool, "decision": res.decision, "ok": res.ok, "output": res.output}))
+            return f"{proposed.tool} {res.decision}"
+
+        run_voice_loop(_stdin_source, _on_cmd, wake_word=ns.wake_word, tts=ns.tts)
+        return 0
 
     return 2
 

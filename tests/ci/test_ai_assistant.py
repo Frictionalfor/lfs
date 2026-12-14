@@ -19,6 +19,7 @@ from assistant.gui import AgenticSession
 from assistant.model import offline_route
 from assistant.policy_engine import PolicyEngine
 from assistant.tools import ToolExecutor
+from assistant.voice import run_voice_loop, strip_wake_word
 
 
 class AIAssistantTests(unittest.TestCase):
@@ -190,6 +191,19 @@ class AIAssistantTests(unittest.TestCase):
         )
         self.assertFalse(r_bad_wp.ok)
         self.assertEqual(r_bad_wp.decision, "deny")
+
+    def test_voice_wake_word_and_loop(self) -> None:
+        self.assertIsNone(strip_wake_word("just talking normally"))
+        self.assertEqual(strip_wake_word("Hey Inator, open dolphin"), "open dolphin")
+
+        transcripts = iter(["background noise", "Hey Inator, system info", None])
+        seen: list[str] = []
+        count = run_voice_loop(
+            lambda: next(transcripts, None),
+            lambda cmd: (seen.append(cmd) or "ok"),
+        )
+        self.assertEqual(count, 1)
+        self.assertEqual(seen, ["system info"])
 
 
 if __name__ == "__main__":
