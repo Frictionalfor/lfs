@@ -39,8 +39,10 @@ jobs:
             bash -euo pipefail -c 'source "$1"' _ "$envfile"
           done
 
-      - name: Compile-check Python packages (pkg and installer)
-        run: python3 -m compileall -q pkg installer
+      - name: Compile-check Python packages (pkg and installer) and validate XML configs
+        run: |
+          python3 -m compileall -q pkg installer
+          python3 -c 'import glob, xml.etree.ElementTree as ET; [ET.parse(f) for f in glob.glob("config/desktop/**/*.xml", recursive=True)]'
 
   component-tests:
     name: Build desktop and run unit tests (desktop, pkg, installer)

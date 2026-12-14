@@ -1,0 +1,20 @@
+PKG_NAME="libjpeg-turbo"
+PKG_VERSION="${LIBJPEG_TURBO_VERSION}"
+PKG_TARBALL="${LIBJPEG_TURBO_TARBALL}"
+PKG_SRCDIR="libjpeg-turbo-${LIBJPEG_TURBO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    cmake -B build \
+          -DCMAKE_INSTALL_PREFIX=/usr \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DENABLE_STATIC=FALSE \
+          -DCMAKE_INSTALL_DEFAULT_LIBDIR=lib \
+          -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    cmake --build build -j"$(nproc)"
+}
+
+pkg_install() {
+    cd "/sources/libjpeg-turbo-${LIBJPEG_TURBO_VERSION}"
+    DESTDIR="${DESTDIR:-}" cmake --install build
+}

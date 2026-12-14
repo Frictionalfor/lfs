@@ -1,5 +1,15 @@
 #!/bin/sh
-# Launch custom M7 Wayland components when installed, then upstream terminal.
+# Launch wallpaper, top panel, notification daemon, and welcome toast.
+WP=""
+if [ -f "${HOME}/.config/lfs-desktop/wallpaper" ]; then
+    WP="$(cat "${HOME}/.config/lfs-desktop/wallpaper" 2>/dev/null || true)"
+fi
+if [ -z "${WP}" ] || [ ! -f "${WP}" ]; then
+    WP="/usr/share/lfs-desktop/wallpapers/midnight.png"
+fi
+if command -v swaybg >/dev/null 2>&1 && [ -f "${WP}" ]; then
+    swaybg -i "${WP}" -m fill >/tmp/swaybg.log 2>&1 &
+fi
+
 command -v lfs-panel >/dev/null 2>&1 && lfs-panel >/tmp/lfs-panel.log 2>&1 &
 command -v lfs-notifyd >/dev/null 2>&1 && lfs-notifyd >/tmp/lfs-notifyd.log 2>&1 &
-foot &

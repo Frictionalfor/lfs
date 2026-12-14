@@ -1,0 +1,17 @@
+PKG_NAME="iso-codes"
+PKG_VERSION="${ISO_CODES_VERSION}"
+PKG_TARBALL="${ISO_CODES_TARBALL}"
+PKG_SRCDIR="iso-codes-v${ISO_CODES_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/iso-codes-v${ISO_CODES_VERSION}/build"
+    ninja install
+}

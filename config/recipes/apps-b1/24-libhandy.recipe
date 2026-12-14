@@ -1,0 +1,21 @@
+PKG_NAME="libhandy"
+PKG_VERSION="${LIBHANDY_VERSION}"
+PKG_TARBALL="${LIBHANDY_TARBALL}"
+PKG_SRCDIR="libhandy-${LIBHANDY_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release \
+                -Dintrospection=disabled \
+                -Dvapi=false \
+                -Dtests=false \
+                ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libhandy-${LIBHANDY_VERSION}/build"
+    ninja install
+}

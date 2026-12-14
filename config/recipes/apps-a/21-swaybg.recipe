@@ -1,0 +1,15 @@
+PKG_NAME="swaybg"
+PKG_VERSION="${SWAYBG_VERSION}"
+PKG_TARBALL="${SWAYBG_TARBALL}"
+PKG_SRCDIR="swaybg-${SWAYBG_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release -Dman-pages=disabled
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/swaybg-${SWAYBG_VERSION}/build"
+    ninja install
+}

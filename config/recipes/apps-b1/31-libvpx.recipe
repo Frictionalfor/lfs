@@ -1,0 +1,21 @@
+PKG_NAME="libvpx"
+PKG_VERSION="${LIBVPX_VERSION}"
+PKG_TARBALL="${LIBVPX_TARBALL}"
+PKG_SRCDIR="libvpx-${LIBVPX_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "/sources/${LIBVPX_PATCH}"
+    sed -i 's/cp -p/cp/' build/make/Makefile
+    mkdir -p libvpx-build
+    cd libvpx-build
+    ../configure --prefix=/usr \
+                 --enable-shared \
+                 --disable-static
+    make
+}
+
+pkg_install() {
+    cd "/sources/libvpx-${LIBVPX_VERSION}/libvpx-build"
+    make install
+}

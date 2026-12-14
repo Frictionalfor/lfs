@@ -1,0 +1,15 @@
+PKG_NAME="wl-clipboard"
+PKG_VERSION="${WL_CLIPBOARD_VERSION}"
+PKG_TARBALL="${WL_CLIPBOARD_TARBALL}"
+PKG_SRCDIR="wl-clipboard-${WL_CLIPBOARD_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/wl-clipboard-${WL_CLIPBOARD_VERSION}/build"
+    ninja install
+}

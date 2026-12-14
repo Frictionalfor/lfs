@@ -1,0 +1,16 @@
+PKG_NAME="startup-notification"
+PKG_VERSION="${STARTUP_NOTIFICATION_VERSION}"
+PKG_TARBALL="${STARTUP_NOTIFICATION_TARBALL}"
+PKG_SRCDIR="startup-notification-${STARTUP_NOTIFICATION_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+    install -v -m644 -D doc/startup-notification.txt \
+        "/usr/share/doc/startup-notification-${STARTUP_NOTIFICATION_VERSION}/startup-notification.txt"
+}

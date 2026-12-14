@@ -1,0 +1,14 @@
+PKG_NAME="tiff"
+PKG_VERSION="${TIFF_VERSION}"
+PKG_TARBALL="${TIFF_TARBALL}"
+PKG_SRCDIR="tiff-${TIFF_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

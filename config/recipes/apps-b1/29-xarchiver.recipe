@@ -1,0 +1,25 @@
+PKG_NAME="xarchiver"
+PKG_VERSION="${XARCHIVER_VERSION}"
+PKG_TARBALL="${XARCHIVER_TARBALL}"
+PKG_SRCDIR="xarchiver-${XARCHIVER_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed '/TOGGLE.*prefer_unzip/s/TRUE/FALSE/' -i src/pref_dialog.c
+    if [[ ! -x ./configure ]]; then
+        ./autogen.sh --prefix=/usr \
+                     --libexecdir=/usr/lib/xfce4 \
+                     --docdir="/usr/share/doc/xarchiver-${XARCHIVER_VERSION}"
+    else
+        ./configure --prefix=/usr \
+                    --libexecdir=/usr/lib/xfce4 \
+                    --docdir="/usr/share/doc/xarchiver-${XARCHIVER_VERSION}"
+    fi
+    make
+}
+
+pkg_install() {
+    make install
+    gtk-update-icon-cache -qtf /usr/share/icons/hicolor 2>/dev/null || true
+    update-desktop-database -q 2>/dev/null || true
+}

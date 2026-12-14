@@ -1,0 +1,14 @@
+PKG_NAME="xcb-util"
+PKG_VERSION="${XCB_UTIL_VERSION}"
+PKG_TARBALL="${XCB_UTIL_TARBALL}"
+PKG_SRCDIR="xcb-util-${XCB_UTIL_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+}

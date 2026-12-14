@@ -1,0 +1,60 @@
+PKG_NAME="xorg-lib7"
+PKG_VERSION="${XORG_LIB7_VERSION}"
+PKG_TARBALL="xorg-lib7-${XORG_LIB7_VERSION}.tar"
+PKG_SRCDIR="xorg-lib7"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    XORG_PREFIX="/usr"
+    XORG_CONFIG="--prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static"
+    install -d /etc/profile.d
+    cat > /etc/profile.d/xorg.sh << 'EOF'
+XORG_PREFIX="/usr"
+XORG_CONFIG="--prefix=$XORG_PREFIX --sysconfdir=/etc --localstatedir=/var --disable-static"
+export XORG_PREFIX XORG_CONFIG
+EOF
+
+    while read -r _md5 package; do
+        [[ -z "${package}" ]] && continue
+        packagedir="${package%.tar.?z*}"
+        echo "=== Building Xorg lib7: ${packagedir} ==="
+        rm -rf "${packagedir}"
+        tar -xf "${package}"
+        pushd "${packagedir}"
+        docdir="--docdir=${XORG_PREFIX}/share/doc/${packagedir}"
+        case "${packagedir}" in
+            libXfont2-[0-9]*)
+                ./configure ${XORG_CONFIG} ${docdir} --disable-devel-docs
+                make
+                make install
+                ;;
+            libXt-[0-9]*)
+                ./configure ${XORG_CONFIG} ${docdir} --with-appdefaultdir=/etc/X11/app-defaults
+                make
+                make install
+                ;;
+            libXpm-[0-9]*)
+                ./configure ${XORG_CONFIG} ${docdir} --disable-open-zfile
+                make
+                make install
+                ;;
+            libpciaccess* | libxkbfile*)
+                meson setup --prefix="${XORG_PREFIX}" --buildtype=release build
+                ninja -C build
+                ninja -C build install
+                ;;
+            *)
+                ./configure ${XORG_CONFIG} ${docdir}
+                make
+                make install
+                ;;
+        esac
+        popd
+        rm -rf "${packagedir}"
+        /sbin/ldconfig
+    done < lib-7.md5
+}
+
+pkg_install() {
+    /sbin/ldconfig
+}

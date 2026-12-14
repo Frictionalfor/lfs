@@ -1,0 +1,28 @@
+PKG_NAME="imv"
+PKG_VERSION="${IMV_VERSION}"
+PKG_TARBALL="${IMV_TARBALL}"
+PKG_SRCDIR="imv-v${IMV_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build \
+          --prefix=/usr \
+          --buildtype=release \
+          -Dwindows=wayland \
+          -Dunicode=icu \
+          -Dlibpng=enabled \
+          -Dlibjpeg=enabled \
+          -Dlibtiff=enabled \
+          -Dlibwebp=enabled \
+          -Dlibrsvg=disabled \
+          -Dlibheif=disabled \
+          -Dlibjxl=disabled \
+          -Dlibnsgif=disabled \
+          -Dman=disabled
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/${PKG_SRCDIR}/build"
+    ninja install
+}

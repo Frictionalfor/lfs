@@ -1,0 +1,15 @@
+PKG_NAME="itstool"
+PKG_VERSION="${ITSTOOL_VERSION}"
+PKG_TARBALL="${ITSTOOL_TARBALL}"
+PKG_SRCDIR="itstool-${ITSTOOL_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "/sources/${ITSTOOL_PATCH}"
+    PYTHON=/usr/bin/python3 ./autogen.sh --prefix=/usr
+    make
+}
+
+pkg_install() {
+    make install
+}

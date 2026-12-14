@@ -1,0 +1,13 @@
+PKG_NAME="poppler-data"
+PKG_VERSION="${POPPLER_DATA_VERSION}"
+PKG_TARBALL="${POPPLER_DATA_TARBALL}"
+PKG_SRCDIR="poppler-data-${POPPLER_DATA_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    true
+}
+
+pkg_install() {
+    make prefix=/usr install
+}

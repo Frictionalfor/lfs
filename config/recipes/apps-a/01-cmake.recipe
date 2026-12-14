@@ -1,0 +1,19 @@
+PKG_NAME="cmake"
+PKG_VERSION="${CMAKE_VERSION}"
+PKG_TARBALL="${CMAKE_TARBALL}"
+PKG_SRCDIR="cmake-${CMAKE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i '/"lib64"/s/64//' Modules/GNUInstallDirs.cmake
+    ./bootstrap --prefix=/usr \
+                --mandir=/share/man \
+                --no-system-libs \
+                --docdir="/share/doc/cmake-${CMAKE_VERSION}" \
+                --parallel="$(nproc)"
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

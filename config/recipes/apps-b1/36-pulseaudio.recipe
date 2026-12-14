@@ -1,0 +1,25 @@
+PKG_NAME="pulseaudio"
+PKG_VERSION="${PULSEAUDIO_VERSION}"
+PKG_TARBALL="${PULSEAUDIO_TARBALL}"
+PKG_SRCDIR="pulseaudio-${PULSEAUDIO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release \
+                -Ddaemon=false \
+                -Ddatabase=gdbm \
+                -Ddoxygen=false \
+                -Dbluez5=disabled \
+                -Dtests=false \
+                -Dspeex=disabled \
+                ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/pulseaudio-${PULSEAUDIO_VERSION}/build"
+    ninja install
+    rm -f /usr/share/dbus-1/system.d/pulseaudio-system.conf
+}

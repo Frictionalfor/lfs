@@ -1,0 +1,18 @@
+PKG_NAME="adwaita-icon-theme"
+PKG_VERSION="${ADWAITA_ICON_THEME_VERSION}"
+PKG_TARBALL="${ADWAITA_ICON_THEME_TARBALL}"
+PKG_SRCDIR="adwaita-icon-theme-${ADWAITA_ICON_THEME_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/adwaita-icon-theme-${ADWAITA_ICON_THEME_VERSION}/build"
+    rm -rf /usr/share/icons/Adwaita
+    ninja install
+}

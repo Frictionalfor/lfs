@@ -1,0 +1,21 @@
+PKG_NAME="openjpeg"
+PKG_VERSION="${OPENJPEG_VERSION}"
+PKG_TARBALL="${OPENJPEG_TARBALL}"
+PKG_SRCDIR="openjpeg-${OPENJPEG_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    cmake -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=/usr \
+          -DBUILD_STATIC_LIBS=OFF \
+          ..
+    make
+}
+
+pkg_install() {
+    cd "/sources/openjpeg-${OPENJPEG_VERSION}/build"
+    make install
+    cp -rv ../doc/man -T /usr/share/man 2>/dev/null || true
+}

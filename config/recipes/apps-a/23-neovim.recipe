@@ -1,0 +1,66 @@
+PKG_NAME="neovim"
+PKG_VERSION="${NEOVIM_VERSION}"
+PKG_TARBALL="${NEOVIM_TARBALL}"
+PKG_SRCDIR="neovim-${NEOVIM_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    # Rewrite external URLs in cmake.deps/deps.txt by matching SHA-256 to local /sources/nvim-deps files
+    python3 - <<'PYMAP'
+import hashlib, pathlib, re
+
+deps_dir = pathlib.Path("/sources/nvim-deps")
+by_sha = {}
+for p in deps_dir.iterdir():
+    if p.is_file():
+        by_sha[hashlib.sha256(p.read_bytes()).hexdigest()] = f"file://{p}"
+
+deps_txt = pathlib.Path("cmake.deps/deps.txt")
+lines = deps_txt.read_text().splitlines()
+shas = {}
+for line in lines:
+    m = re.match(r"^([A-Z0-9_]+)_SHA256\s+([0-9a-f]{64})$", line.strip())
+    if m:
+        shas[m.group(1)] = m.group(2)
+
+out = []
+for line in lines:
+    m = re.match(r"^([A-Z0-9_]+)_URL\s+(.+)$", line.strip())
+    if m and m.group(1) in shas and shas[m.group(1)] in by_sha:
+        out.append(f"{m.group(1)}_URL {by_sha[shas[m.group(1)]]}")
+    else:
+        out.append(line)
+deps_txt.write_text("\n".join(out) + "\n")
+PYMAP
+
+    cmake -S cmake.deps -B .deps \
+          -DUSE_BUNDLED=ON \
+          -DENABLE_WASMTIME=OFF \
+          -DCMAKE_BUILD_TYPE=Release
+    cmake --build .deps -j"$(nproc)"
+
+    cmake -B build \
+          -DCMAKE_INSTALL_PREFIX=/usr \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DENABLE_WASMTIME=OFF
+    cmake --build build -j"$(nproc)"
+}
+
+pkg_install() {
+    cd "/sources/neovim-${NEOVIM_VERSION}"
+    DESTDIR="${DESTDIR:-}" cmake --install build
+    install -d "${DESTDIR:-}/etc/xdg/nvim"
+    cat > "${DESTDIR:-}/etc/xdg/nvim/init.lua" << 'EOF'
+vim.opt.number = true
+vim.opt.relativenumber = false
+vim.opt.mouse = "a"
+vim.opt.clipboard = "unnamedplus"
+vim.opt.termguicolors = true
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 4
+vim.opt.tabstop = 4
+vim.opt.smartindent = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+EOF
+}

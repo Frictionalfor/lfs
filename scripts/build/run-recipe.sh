@@ -30,6 +30,15 @@ fi
 if [[ -f "${REPO_ROOT}/config/m9-versions.env" ]]; then
     source "${REPO_ROOT}/config/m9-versions.env"
 fi
+if [[ -f "${REPO_ROOT}/config/apps-a-versions.env" ]]; then
+    source "${REPO_ROOT}/config/apps-a-versions.env"
+fi
+if [[ -f "${REPO_ROOT}/config/apps-b1-versions.env" ]]; then
+    source "${REPO_ROOT}/config/apps-b1-versions.env"
+fi
+if [[ -f "${REPO_ROOT}/config/apps-b2-versions.env" ]]; then
+    source "${REPO_ROOT}/config/apps-b2-versions.env"
+fi
 set +a
 
 RUN_TESTS="${RUN_TESTS:-standard}"   # none | critical | standard | all

@@ -1,0 +1,16 @@
+PKG_NAME="intltool"
+PKG_VERSION="${INTLTOOL_VERSION}"
+PKG_TARBALL="${INTLTOOL_TARBALL}"
+PKG_SRCDIR="intltool-${INTLTOOL_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i 's:\\\${:\\\$\\{:' intltool-update.in
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_install() {
+    make install
+    install -v -m644 -D doc/I18N-HOWTO -t "/usr/share/doc/intltool-${INTLTOOL_VERSION}"
+}

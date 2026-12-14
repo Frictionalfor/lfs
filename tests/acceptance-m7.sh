@@ -166,19 +166,17 @@ try:
     serial_login_root()
     mon = QemuMonitor(mon_sock)
 
-    print("=== 2. Verifying Labwc, lfs-panel (M7.1), lfs-notifyd (M7.4), and foot startup ===")
+    print("=== 2. Verifying Labwc, lfs-panel (M7.1), and lfs-notifyd (M7.4) startup ===")
     run_serial(
         f"for i in $(seq 1 40); do "
         f"pgrep -u {blfs_user} -x labwc >/dev/null && "
         f"pgrep -u {blfs_user} -x lfs-panel >/dev/null && "
-        f"pgrep -u {blfs_user} -x lfs-notifyd >/dev/null && "
-        f"pgrep -u {blfs_user} -x foot >/dev/null && break; "
+        f"pgrep -u {blfs_user} -x lfs-notifyd >/dev/null && break; "
         f"sleep 0.5; "
         f"done; "
         f"pgrep -a -u {blfs_user} -x labwc && "
         f"pgrep -a -u {blfs_user} -x lfs-panel && "
-        f"pgrep -a -u {blfs_user} -x lfs-notifyd && "
-        f"pgrep -a -u {blfs_user} -x foot",
+        f"pgrep -a -u {blfs_user} -x lfs-notifyd",
         timeout=35,
     )
     time.sleep(1.0)

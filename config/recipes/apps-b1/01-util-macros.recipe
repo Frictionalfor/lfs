@@ -1,0 +1,13 @@
+PKG_NAME="util-macros"
+PKG_VERSION="${UTIL_MACROS_VERSION}"
+PKG_TARBALL="${UTIL_MACROS_TARBALL}"
+PKG_SRCDIR="util-macros-${UTIL_MACROS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+}
+
+pkg_install() {
+    make install
+}

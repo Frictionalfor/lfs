@@ -1,0 +1,15 @@
+PKG_NAME="wireplumber"
+PKG_VERSION="${WIREPLUMBER_VERSION}"
+PKG_TARBALL="${WIREPLUMBER_TARBALL}"
+PKG_SRCDIR="wireplumber-${WIREPLUMBER_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release -Dsystem-lua=true
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/wireplumber-${WIREPLUMBER_VERSION}/build"
+    ninja install
+}

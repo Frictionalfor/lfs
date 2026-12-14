@@ -1,0 +1,19 @@
+PKG_NAME="gsettings-desktop-schemas"
+PKG_VERSION="${GSETTINGS_DESKTOP_SCHEMAS_VERSION}"
+PKG_TARBALL="${GSETTINGS_DESKTOP_SCHEMAS_TARBALL}"
+PKG_SRCDIR="gsettings-desktop-schemas-${GSETTINGS_DESKTOP_SCHEMAS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i -r 's:"(/system):"/org/gnome\1:g' schemas/*.in
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release -Dintrospection=false ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/gsettings-desktop-schemas-${GSETTINGS_DESKTOP_SCHEMAS_VERSION}/build"
+    ninja install
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+}

@@ -1,0 +1,15 @@
+PKG_NAME="inih"
+PKG_VERSION="${INIH_VERSION}"
+PKG_TARBALL="${INIH_TARBALL}"
+PKG_SRCDIR="inih-${INIH_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release -Ddistro_install=true
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/inih-${INIH_VERSION}/build"
+    ninja install
+}

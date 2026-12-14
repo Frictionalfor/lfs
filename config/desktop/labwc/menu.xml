@@ -1,14 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <openbox_menu>
   <menu id="root-menu" label="LFS Distro">
-    <item label="Terminal (foot)">
-      <action name="Execute" command="foot"/>
-    </item>
     <item label="Application Launcher">
       <action name="Execute" command="lfs-open-launcher"/>
     </item>
-    <item label="Files (lfs-files)">
+    <item label="Web Browser (Firefox)">
+      <action name="Execute" command="lfs-open-app browser"/>
+    </item>
+    <item label="File Manager (lfs-files)">
       <action name="Execute" command="lfs-files"/>
+    </item>
+    <item label="Code Editor (NeoVim)">
+      <action name="Execute" command="lfs-open-app editor"/>
+    </item>
+    <item label="Terminal (foot)">
+      <action name="Execute" command="foot"/>
+    </item>
+    <item label="PDF Viewer">
+      <action name="Execute" command="lfs-open-app pdf"/>
+    </item>
+    <item label="System Monitor (htop)">
+      <action name="Execute" command="lfs-open-app monitor"/>
     </item>
     <item label="Settings (lfs-settings)">
       <action name="Execute" command="lfs-settings"/>
@@ -16,6 +28,12 @@
     <separator/>
     <item label="Reconfigure Labwc">
       <action name="Reconfigure"/>
+    </item>
+    <item label="Reboot">
+      <action name="Execute" command="systemctl reboot"/>
+    </item>
+    <item label="Power Off">
+      <action name="Execute" command="systemctl poweroff"/>
     </item>
     <item label="Exit Session">
       <action name="Exit"/>

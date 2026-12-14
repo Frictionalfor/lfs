@@ -1,0 +1,21 @@
+PKG_NAME="nspr"
+PKG_VERSION="${NSPR_VERSION}"
+PKG_TARBALL="${NSPR_TARBALL}"
+PKG_SRCDIR="nspr-${NSPR_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    cd nspr
+    sed -i '/^RELEASE/s|^|#|' pr/src/misc/Makefile.in
+    sed -i 's|$(LIBRARY) ||' config/rules.mk
+    ./configure --prefix=/usr \
+                --with-mozilla \
+                --with-pthreads \
+                --enable-64bit
+    make
+}
+
+pkg_install() {
+    cd "/sources/nspr-${NSPR_VERSION}/nspr"
+    make install
+}

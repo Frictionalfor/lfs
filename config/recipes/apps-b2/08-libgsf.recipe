@@ -1,0 +1,14 @@
+PKG_NAME="libgsf"
+PKG_VERSION="${LIBGSF_VERSION}"
+PKG_TARBALL="${LIBGSF_TARBALL}"
+PKG_SRCDIR="libgsf-${LIBGSF_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,15 @@
+PKG_NAME="libarchive"
+PKG_VERSION="${LIBARCHIVE_VERSION}"
+PKG_TARBALL="${LIBARCHIVE_TARBALL}"
+PKG_SRCDIR="libarchive-${LIBARCHIVE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+    ln -sfv bsdunzip /usr/bin/unzip
+}

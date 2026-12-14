@@ -1,0 +1,16 @@
+PKG_NAME="libxcb"
+PKG_VERSION="${LIBXCB_VERSION}"
+PKG_TARBALL="${LIBXCB_TARBALL}"
+PKG_SRCDIR="libxcb-${LIBXCB_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static \
+                --without-doxygen \
+                --docdir="/usr/share/doc/libxcb-${LIBXCB_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+}

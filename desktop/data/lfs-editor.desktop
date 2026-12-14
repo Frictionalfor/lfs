@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Code Editor
+Comment=Open code and text editor (NeoVim / nano)
+Exec=lfs-open-app editor
+Terminal=false
+Categories=Development;TextEditor;

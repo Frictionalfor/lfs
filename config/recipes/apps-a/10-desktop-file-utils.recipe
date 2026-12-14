@@ -1,0 +1,18 @@
+PKG_NAME="desktop-file-utils"
+PKG_VERSION="${DESKTOP_FILE_UTILS_VERSION}"
+PKG_TARBALL="${DESKTOP_FILE_UTILS_TARBALL}"
+PKG_SRCDIR="desktop-file-utils-${DESKTOP_FILE_UTILS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/desktop-file-utils-${DESKTOP_FILE_UTILS_VERSION}/build"
+    ninja install
+    if [[ -z "${DESTDIR:-}" && -d /usr/share/applications ]]; then
+        update-desktop-database /usr/share/applications || true
+    fi
+}

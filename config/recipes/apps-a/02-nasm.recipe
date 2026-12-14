@@ -1,0 +1,14 @@
+PKG_NAME="nasm"
+PKG_VERSION="${NASM_VERSION}"
+PKG_TARBALL="${NASM_TARBALL}"
+PKG_SRCDIR="nasm-${NASM_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

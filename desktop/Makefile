@@ -80,25 +80,29 @@ test: | $(PROTO_DIR)
 
 install-theme:
 	install -Dm755 theme/lfs-theme $(DESTDIR)$(BINDIR)/lfs-theme
-	install -d $(DESTDIR)$(DATADIR)/lfs-desktop/themes
+	install -d $(DESTDIR)$(DATADIR)/lfs-desktop/themes $(DESTDIR)$(DATADIR)/lfs-desktop/wallpapers
 	install -m644 theme/themes/*.conf $(DESTDIR)$(DATADIR)/lfs-desktop/themes/
+	python3 theme/make_wallpapers.py $(DESTDIR)$(DATADIR)/lfs-desktop/wallpapers
 
 uninstall-theme:
 	rm -f $(DESTDIR)$(BINDIR)/lfs-theme
-	rm -rf $(DESTDIR)$(DATADIR)/lfs-desktop/themes
+	rm -rf $(DESTDIR)$(DATADIR)/lfs-desktop/themes $(DESTDIR)$(DATADIR)/lfs-desktop/wallpapers
 
 install-panel: $(PROTO_DIR)/lfs-panel
 	install -Dm755 $(PROTO_DIR)/lfs-panel $(DESTDIR)$(BINDIR)/lfs-panel
+	install -Dm644 data/lfs-terminal.desktop $(DESTDIR)$(DATADIR)/applications/lfs-terminal.desktop
+	install -Dm644 data/lfs-editor.desktop $(DESTDIR)$(DATADIR)/applications/lfs-editor.desktop
 
 uninstall-panel:
-	rm -f $(DESTDIR)$(BINDIR)/lfs-panel
+	rm -f $(DESTDIR)$(BINDIR)/lfs-panel $(DESTDIR)$(DATADIR)/applications/lfs-terminal.desktop $(DESTDIR)$(DATADIR)/applications/lfs-editor.desktop
 
 install-launcher: $(PROTO_DIR)/lfs-launcher
 	install -Dm755 $(PROTO_DIR)/lfs-launcher $(DESTDIR)$(BINDIR)/lfs-launcher
 	install -Dm755 launcher/lfs-open-launcher $(DESTDIR)$(BINDIR)/lfs-open-launcher
+	install -Dm755 launcher/lfs-open-app $(DESTDIR)$(BINDIR)/lfs-open-app
 
 uninstall-launcher:
-	rm -f $(DESTDIR)$(BINDIR)/lfs-launcher
+	rm -f $(DESTDIR)$(BINDIR)/lfs-launcher $(DESTDIR)$(BINDIR)/lfs-open-app
 
 install-settings: $(PROTO_DIR)/lfs-settings
 	install -Dm755 $(PROTO_DIR)/lfs-settings $(DESTDIR)$(BINDIR)/lfs-settings

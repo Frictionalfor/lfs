@@ -1,0 +1,17 @@
+PKG_NAME="libepoxy"
+PKG_VERSION="${LIBEPOXY_VERSION}"
+PKG_TARBALL="${LIBEPOXY_TARBALL}"
+PKG_SRCDIR="libepoxy-${LIBEPOXY_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release -Dtests=false ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libepoxy-${LIBEPOXY_VERSION}/build"
+    ninja install
+}
