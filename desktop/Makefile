@@ -25,7 +25,8 @@ BINS := $(PROTO_DIR)/lfs-panel \
         $(PROTO_DIR)/lfs-settings \
         $(PROTO_DIR)/lfs-notifyd \
         $(PROTO_DIR)/lfs-notify-send \
-        $(PROTO_DIR)/lfs-files
+        $(PROTO_DIR)/lfs-files \
+        $(PROTO_DIR)/lfs-widgets
 ifeq ($(HAVE_DOCVIEW),1)
 BINS += $(PROTO_DIR)/lfs-docview
 endif
@@ -37,6 +38,7 @@ endif
         install-settings uninstall-settings \
         install-notify uninstall-notify \
         install-files uninstall-files \
+        install-widgets uninstall-widgets \
         install-docview uninstall-docview
 
 all: $(BINS)
@@ -79,17 +81,22 @@ $(PROTO_DIR)/lfs-files: files/main.c files/files_model.c $(COMMON_SRCS) $(PROTO_
 $(PROTO_DIR)/lfs-docview: docview/main.c docview/doc_parser.c | $(PROTO_DIR)
 	$(CC) $(CFLAGS) $(GTK_CFLAGS) -Idocview -o $@ docview/main.c docview/doc_parser.c $(GTK_LIBS)
 
+$(PROTO_DIR)/lfs-widgets: widgets/main.c widgets/widgets_data.c $(COMMON_SRCS) $(PROTO_HDRS) | $(PROTO_DIR)
+	$(CC) $(CFLAGS) $(WL_CFLAGS) -Iwidgets -o $@ widgets/main.c widgets/widgets_data.c $(COMMON_SRCS) $(WL_LIBS)
+
 test: | $(PROTO_DIR)
 	$(CC) -O2 -Wall -Wextra -Werror -Icommon -o $(PROTO_DIR)/test_theme tests/test_theme.c common/theme.c
 	$(CC) -O2 -Wall -Wextra -Werror -Icommon -o $(PROTO_DIR)/test_desktop_entry tests/test_desktop_entry.c common/desktop_entry.c
 	$(CC) -O2 -Wall -Wextra -Werror -Inotify -o $(PROTO_DIR)/test_notify_queue tests/test_notify_queue.c notify/notify_queue.c
 	$(CC) -O2 -Wall -Wextra -Werror -Ifiles -o $(PROTO_DIR)/test_files_model tests/test_files_model.c files/files_model.c
 	$(CC) -O2 -Wall -Wextra -Werror -Idocview -o $(PROTO_DIR)/test_doc_parser tests/test_doc_parser.c docview/doc_parser.c
+	$(CC) -O2 -Wall -Wextra -Werror -Iwidgets -o $(PROTO_DIR)/test_widgets_data tests/test_widgets_data.c widgets/widgets_data.c -lm
 	$(PROTO_DIR)/test_theme
 	$(PROTO_DIR)/test_desktop_entry
 	$(PROTO_DIR)/test_notify_queue
 	$(PROTO_DIR)/test_files_model
 	$(PROTO_DIR)/test_doc_parser
+	$(PROTO_DIR)/test_widgets_data
 	python3 tests/test_theme_cli.py
 
 install-theme:
@@ -156,9 +163,16 @@ endif
 uninstall-docview:
 	rm -f $(DESTDIR)$(BINDIR)/lfs-docview $(DESTDIR)$(DATADIR)/applications/lfs-docview.desktop
 
-install: install-theme install-panel install-launcher install-settings install-notify install-files install-docview
+install-widgets: $(PROTO_DIR)/lfs-widgets
+	install -Dm755 $(PROTO_DIR)/lfs-widgets $(DESTDIR)$(BINDIR)/lfs-widgets
+	install -Dm755 widgets/lfs-toggle-widgets $(DESTDIR)$(BINDIR)/lfs-toggle-widgets
 
-uninstall: uninstall-theme uninstall-panel uninstall-launcher uninstall-settings uninstall-notify uninstall-files uninstall-docview
+uninstall-widgets:
+	rm -f $(DESTDIR)$(BINDIR)/lfs-widgets $(DESTDIR)$(BINDIR)/lfs-toggle-widgets
+
+install: install-theme install-panel install-launcher install-settings install-notify install-files install-widgets install-docview
+
+uninstall: uninstall-theme uninstall-panel uninstall-launcher uninstall-settings uninstall-notify uninstall-files uninstall-widgets uninstall-docview
 
 clean:
 	rm -rf $(PROTO_DIR)

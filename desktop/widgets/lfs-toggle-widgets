@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if pgrep -x lfs-widgets >/dev/null 2>&1; then
+    pkill -x lfs-widgets
+else
+    exec lfs-widgets >/tmp/lfs-widgets.log 2>&1 &
+fi
