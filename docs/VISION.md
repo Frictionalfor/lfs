@@ -1,8 +1,8 @@
-# Vision
+# Inator — Vision
 
 ## What we are building
 
-A Linux distribution that we understand end to end. We start from LFS so every component is
+**Inator** is a Linux distribution that we understand end to end. We start from LFS so every component is
 compiled and configured by us. We then replace parts of it with our own code where that teaches
 us something or where we need a different design.
 
