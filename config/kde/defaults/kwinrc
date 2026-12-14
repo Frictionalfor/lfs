@@ -1,0 +1,10 @@
+[Desktops]
+Number=4
+Rows=1
+
+[Plugins]
+blurEnabled=true
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__Sweet-Dark-transparent-Custom
