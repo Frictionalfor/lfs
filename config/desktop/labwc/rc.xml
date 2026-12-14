@@ -51,6 +51,9 @@
     <keybind key="W-space">
       <action name="Execute" command="lfs-open-launcher"/>
     </keybind>
+    <keybind key="W-A-space">
+      <action name="Execute" command="lfs-settings"/>
+    </keybind>
     <keybind key="W-e">
       <action name="Execute" command="lfs-files"/>
     </keybind>
