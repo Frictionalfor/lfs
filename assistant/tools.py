@@ -111,6 +111,15 @@ class ToolExecutor:
             return {"ok": False, "error": "empty query"}
         return self._run_cmd(["inv", "search", query])
 
+    def _tool_inv_doctor(self, _args: dict[str, Any]) -> dict[str, Any]:
+        failed = self._run_cmd(["systemctl", "--failed", "--no-pager"])
+        inv_chk = self._run_cmd(["inv", "check"])
+        return {
+            "ok": True,
+            "systemd_failed": failed,
+            "inv_check": inv_chk,
+        }
+
     # --- Tier 1: Reversible writes with pre-write snapshots ---
 
     def _tool_mkdir_workspace(self, args: dict[str, Any]) -> dict[str, Any]:
