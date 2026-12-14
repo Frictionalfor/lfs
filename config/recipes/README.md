@@ -5,6 +5,8 @@ Declarative bash `.recipe` files sourced by [scripts/build/run-recipe.sh](../../
 - `config/recipes/blfs/*.recipe` — BLFS 13.1 console, TLS/PKI, networking, `sudo`, OpenSSH, and developer packages pinned in `config/blfs-versions.env` (`STAMP_DIR=/var/lib/lfs-build/blfs-stamps`, run by `09-blfs-system.sh`).
 - `config/recipes/m6/*.recipe` — M6 Wayland graphics stack, fonts, `seatd`, `libinput`, `Mesa`, `wlroots`, `Labwc`, `foot`, and `fuzzel` pinned in `config/m6-versions.env` (`STAMP_DIR=/var/lib/lfs-build/m6-stamps`, run by `11-graphical-env.sh`).
 - `config/recipes/m9/*.recipe` — M9 installer dependencies (`dosfstools`) pinned in `config/m9-versions.env` (`STAMP_DIR=/var/lib/lfs-build/m9-stamps`, run by `14-prepare-live-rootfs.sh`).
+- `config/recipes/apps-a/*.recipe`, `apps-b1/*.recipe`, `apps-b2/*.recipe` — Everyday BLFS applications (`Neovim`, `PipeWire`, `GTK3`, `Evince`, `ePDFView`, `Xarchiver`, `LLVM`, `Rust`, `Node.js`, `Firefox`, `Gnumeric`) pinned in `config/apps-{a,b1,b2}-versions.env`.
+- `config/kde-versions.env`, `config/kde-frameworks-6.29.0.md5`, `config/kde-plasma-6.7.4.md5` — Pinned `Qt 6.11.2`, `KF6 6.29.0`, `Plasma 6.7.4`, `SDDM 0.21.0`, `Konsole`, and `Dolphin` (`STAMP_DIR=/var/lib/lfs-build/kde-stamps`, run by `22-fetch-kde.sh` & `23-build-kde.sh`).
 
 ## Required variables
 - `PKG_NAME`: package name
