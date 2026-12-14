@@ -3,10 +3,47 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #define MAX_VISIBLE 8
+
+static void add_omarchy_actions(lfs_desktop_list_t *list) {
+    static const struct {
+        const char *name;
+        const char *cmd;
+    } actions[] = {
+        {"Theme: Inator Dark", "lfs-theme apply inator-dark"},
+        {"Theme: Tokyo Night", "lfs-theme apply tokyo-night"},
+        {"Theme: Catppuccin", "lfs-theme apply catppuccin"},
+        {"Theme: Gruvbox", "lfs-theme apply gruvbox"},
+        {"Theme: Nord", "lfs-theme apply nord"},
+        {"Theme: Rose Pine", "lfs-theme apply rose-pine"},
+        {"Theme: Kanagawa", "lfs-theme apply kanagawa"},
+        {"Theme: Everforest", "lfs-theme apply everforest"},
+        {"Widgets: Toggle Dashboard", "lfs-toggle-widgets"},
+        {"Wallpaper: Next", "lfs-theme wallpaper next"},
+        {"Power: Reboot", "systemctl reboot"},
+        {"Power: Shutdown", "systemctl poweroff"},
+    };
+    size_t n_act = sizeof(actions) / sizeof(actions[0]);
+    if (list->count + n_act > list->capacity) {
+        size_t new_cap = list->capacity ? list->capacity : 16;
+        while (new_cap < list->count + n_act) new_cap *= 2;
+        lfs_desktop_entry_t *tmp = realloc(list->items, new_cap * sizeof(*tmp));
+        if (!tmp) return;
+        list->items = tmp;
+        list->capacity = new_cap;
+    }
+    for (size_t i = 0; i < n_act; i++) {
+        lfs_desktop_entry_t *e = &list->items[list->count++];
+        memset(e, 0, sizeof(*e));
+        snprintf(e->name, sizeof(e->name), "%s", actions[i].name);
+        snprintf(e->exec_cmd, sizeof(e->exec_cmd), "%s", actions[i].cmd);
+        snprintf(e->comment, sizeof(e->comment), "Inator Omarchy Action");
+    }
+}
 
 typedef struct {
     lfs_desktop_list_t all;
@@ -143,6 +180,7 @@ int main(void) {
     memset(&st, 0, sizeof(st));
     lfs_desktop_list_init(&st.all);
     lfs_desktop_scan_default(&st.all);
+    add_omarchy_actions(&st.all);
     refilter(&st);
 
     wl_app_config_t cfg = {
