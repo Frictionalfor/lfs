@@ -31,18 +31,23 @@ jobs:
             bash -n "$f"
           done
 
-      - name: Validate pinned environment manifests
+      - name: Run shellcheck (errors) on scripts and tests
         run: |
           set -euo pipefail
-          for envfile in config/versions.env config/blfs-versions.env config/m6-versions.env config/m9-versions.env config/apps-a-versions.env config/apps-b1-versions.env config/apps-b2-versions.env; do
-            echo "Checking $envfile"
-            bash -euo pipefail -c 'source "$1"' _ "$envfile"
-          done
+          mapfile -d '' sh_files < <(find scripts tests -type f -name '*.sh' -print0 | sort -z)
+          shellcheck -S error "${sh_files[@]}"
 
-      - name: Compile-check Python packages (pkg and installer) and validate XML configs
-        run: |
-          python3 -m compileall -q pkg installer
-          python3 -c 'import glob, xml.etree.ElementTree as ET; [ET.parse(f) for f in glob.glob("config/desktop/**/*.xml", recursive=True)]'
+      - name: Validate pinned manifests, recipes, and secret guard
+        run: python3 tests/ci/test_recipes_and_manifests.py
+
+      - name: Validate documentation links and brand assets
+        run: python3 tests/ci/test_docs_and_assets.py
+
+      - name: Validate Labwc XML, .desktop entries, and theme palettes
+        run: python3 tests/ci/test_desktop_configs.py
+
+      - name: Compile-check Python packages (pkg and installer)
+        run: python3 -m compileall -q pkg installer
 
   component-tests:
     name: Build desktop and run unit tests (desktop, pkg, installer)
@@ -55,17 +60,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc make pkg-config openssl zstd tar \
+            gcc make pkg-config openssl zstd tar desktop-file-utils \
             libwayland-dev libwayland-bin wayland-protocols \
             libcairo2-dev libpango1.0-dev libxkbcommon-dev libdbus-1-dev
+
+      - name: Validate .desktop files with desktop-file-validate
+        run: desktop-file-validate desktop/data/*.desktop
 
       - name: Build M7 desktop components and run tests
         run: |
           make -C desktop all test
           make -C desktop clean
 
-      - name: Run M8 lfspkg unit tests
-        run: make -C pkg test
+      - name: Run M8 inv (lfspkg) unit and end-to-end CLI tests
+        run: |
+          make -C pkg test
+          bash tests/ci/test_inv_e2e.sh
 
       - name: Run M9 installer and recovery unit tests
         run: make -C installer test
