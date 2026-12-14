@@ -1,0 +1,56 @@
+# Inator AI Assistant Policy (reviewed like code — never writable by the assistant)
+
+[kill_switch]
+freeze_file = "kill.freeze"
+
+[rate_limits]
+tier2_burst_max = 3
+tier2_window_seconds = 60
+
+[scopes]
+# Read allowed inside user home and system logs; secret stores and /root are always denied.
+read_roots = ["~", "/var/log", "/etc/os-release"]
+write_roots = ["~/assistant-workspace", "~/.config/inator-assistant"]
+denied_paths = [
+  "/root",
+  "/etc/shadow",
+  "/etc/gshadow",
+  "/etc/sudoers",
+  "~/.ssh",
+  "~/.gnupg",
+  "~/.aws",
+  "~/.config/gh",
+]
+protected_repo_paths = ["assistant/policy", "assistant/audit.py", "assistant/broker.py"]
+
+[tiers]
+# Tier 0: Read-only (allow, logged)
+tier0_tools = [
+  "list_files",
+  "read_file",
+  "system_info",
+  "service_status",
+  "journal_tail",
+  "inv_list",
+  "inv_search",
+]
+
+# Tier 1: Reversible changes in declared write_roots (allow, logged, snapshot before write)
+tier1_tools = [
+  "write_workspace_file",
+  "mkdir_workspace",
+  "undo_last_edit",
+]
+
+# Tier 2: Privileged or wide-impact (confirm every single call with exact command)
+tier2_tools = [
+  "inv_install",
+  "service_restart",
+]
+
+# Tier 3: Destructive or security-relevant (always deny)
+tier3_tools = [
+  "delete_system_path",
+  "modify_policy",
+  "modify_audit",
+]

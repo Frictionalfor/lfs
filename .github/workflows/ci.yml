@@ -49,8 +49,11 @@ jobs:
       - name: Validate KDE Plasma 6 manifests, themes, and defaults
         run: python3 tests/ci/test_kde_configs.py
 
-      - name: Compile-check Python packages (pkg and installer)
-        run: python3 -m compileall -q pkg installer
+      - name: Validate Inator AI Assistant policy, broker, and audit chain
+        run: python3 tests/ci/test_ai_assistant.py
+
+      - name: Compile-check Python packages (pkg, installer, assistant)
+        run: python3 -m compileall -q pkg installer assistant
 
   component-tests:
     name: Build desktop and run unit tests (desktop, pkg, installer)

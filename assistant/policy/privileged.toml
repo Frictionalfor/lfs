@@ -1,0 +1,14 @@
+# Tier-2 Privileged Helper Allowlist (only these exact operations may be confirmed)
+
+[operations.inv_install]
+binary = "/usr/bin/inv"
+subcommand = "install"
+requires_confirm = true
+description = "Install an Ed25519-signed package via inv"
+
+[operations.service_restart]
+binary = "/usr/bin/systemctl"
+subcommand = "restart"
+allowed_units = ["sddm.service", "sshd.service", "systemd-journald.service", "NetworkManager.service"]
+requires_confirm = true
+description = "Restart an allowlisted systemd service"
