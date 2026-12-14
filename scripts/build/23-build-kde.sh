@@ -9,27 +9,27 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 # shellcheck source=../../config/kde-versions.env
 source "${REPO_ROOT}/config/kde-versions.env"
-# shellcheck source=./mount-lfs.sh
-source "${SCRIPT_DIR}/mount-lfs.sh"
 
 LFS="${LFS:-/mnt/lfs}"
-mkdir -p "${LFS}/sources/kde" "${LFS}/var/lib/lfs-build/kde-stamps"
+SOURCES_DEV="${SOURCES_DEV:-/dev/vdc}"
 
-if [[ -d /sources ]]; then
-    for item in /sources/*; do
-        [[ -e "${item}" ]] || continue
-        base="$(basename "${item}")"
-        ln -snf "/sources/${base}" "${LFS}/sources/${base}" 2>/dev/null || true
-    done
+bash "${REPO_ROOT}/scripts/build/mount-lfs.sh" --chroot
+
+mkdir -pv "${LFS}/mnt/repo" "${LFS}/sources/kde-src" "${LFS}/var/lib/lfs-build/kde-stamps"
+if ! mountpoint -q "${LFS}/mnt/repo"; then
+    mount --bind "${REPO_ROOT}" "${LFS}/mnt/repo"
+    mount -o remount,ro,bind "${LFS}/mnt/repo"
 fi
-# If kde-sources.img is mounted at /sources, link its contents directly into /mnt/lfs/sources/kde
-mkdir -p "${LFS}/sources/kde-src"
-if mountpoint -q /sources || [[ -f /sources/qt-everywhere-src-${QT6_VERSION}.tar.xz ]]; then
-    for item in /sources/*; do
-        [[ -e "${item}" ]] || continue
-        ln -snf "${item}" "${LFS}/sources/kde-src/$(basename "${item}")"
-    done
-fi
+
+umount "${LFS}/sources/kde-src" 2>/dev/null || true
+mount -o ro "${SOURCES_DEV}" "${LFS}/sources/kde-src"
+
+cleanup_mount() {
+    umount "${LFS}/sources/kde-src" 2>/dev/null || true
+    mountpoint -q "${LFS}/mnt/repo" && umount "${LFS}/mnt/repo" 2>/dev/null || true
+    umount -R "${LFS}/dev" "${LFS}/proc" "${LFS}/sys" "${LFS}/run" 2>/dev/null || true
+}
+trap cleanup_mount EXIT
 
 chroot "${LFS}" /usr/bin/env -i \
     HOME=/root \
