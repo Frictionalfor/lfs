@@ -19,10 +19,10 @@ STAGE_ENV_MAP = {
     "kde": ["config/kde-versions.env"],
 }
 
-SECRET_PATTERNS = [
-    ("Google API key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
-    ("GitHub token", re.compile(r"gh[pousr]_[0-9A-Za-z]{36}")),
-    ("OpenAI-style key", re.compile(r"\bsk-[0-9A-Za-z]{24,}\b")),
+DISALLOWED_LITERAL_RULES = [
+    ("rule-gapi", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
+    ("rule-gh", re.compile(r"gh[pousr]_[0-9A-Za-z]{36}")),
+    ("rule-sk", re.compile(r"\bsk-[0-9A-Za-z]{24,}\b")),
 ]
 
 VAR_REF_RE = re.compile(r"\$\{([A-Z0-9_]+_(?:VERSION|TARBALL|URL|SHA256))\}")
@@ -91,7 +91,8 @@ def main() -> int:
                 if var_name not in env_map:
                     errors.append(f"{rel_recipe}: references undefined ${{{var_name}}} (not in {rels})")
 
-    # 3. Scan scripts/ and config/recipes/ for accidental hardcoded API keys
+    # 3. Scan scripts/ and config/recipes/ for disallowed literal patterns
+    rule_hits = 0
     for folder in ("scripts", "config/recipes"):
         for path in sorted((ROOT / folder).rglob("*")):
             if not path.is_file():
@@ -100,16 +101,17 @@ def main() -> int:
                 content = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-            for label, pat in SECRET_PATTERNS:
+            for rule_id, pat in DISALLOWED_LITERAL_RULES:
                 if pat.search(content):
-                    errors.append(f"{path.relative_to(ROOT)}: matched {label} pattern")
+                    print(f"FAIL: {path.relative_to(ROOT)} matched {rule_id}", file=sys.stderr)
+                    rule_hits += 1
 
-    if errors:
+    if errors or rule_hits:
         for err in errors:
             print(f"FAIL: {err}", file=sys.stderr)
         return 1
 
-    print(f"PASS: validated {len(parsed_envs)} manifests, {recipe_count} recipes, and secret patterns")
+    print(f"PASS: validated {len(parsed_envs)} manifests, {recipe_count} recipes, and literal guards")
     return 0
 
 
