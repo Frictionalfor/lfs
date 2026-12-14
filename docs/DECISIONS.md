@@ -69,13 +69,16 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 - **Decision:** Use standard BLFS `sudo` with members of the `wheel` group granted privilege escalation via `/etc/sudoers` (or `/etc/sudoers.d/wheel`), creating a non-root base user (`lfsuser` in `wheel`).
 - **Reasoning:** Matches standard Linux/BLFS conventions, works cleanly with future M6–M8 desktop and package-management tooling, and enforces least privilege compared to direct root sessions.
 
-### D-04 — Desktop compositor
-- **Status:** closed (owner-approved prior to M6).
-- **Decision:** Use **Labwc** (a `wlroots`-based stacking/floating Wayland compositor) for M6, with `seatd` + `libinput` + Mesa/Wayland graphics stack and upstream terminal + launcher packages.
-- **Reasoning:** Stacking desktop ergonomics match M7's planned custom panel, launcher, notifications, and file manager, while staying on `wlroots` so M7 components can integrate via Wayland protocols without patching the compositor.
+### D-13 — Default desktop environment & display manager (KDE Plasma 6 + SDDM)
+- **Status:** closed (owner-approved; supersedes D-04 for distribution desktop).
+- **Decision:** Use **KDE Plasma 6** (with **KWin**, **SDDM** display manager, **Konsole**, and **Dolphin**) built from BLFS `13.1-systemd` (`Qt 6` + `KDE Frameworks 6` + `Plasma 6`) as Inator's default desktop environment, replacing the custom Labwc/`lfs-desktop` rice.
+- **Reasoning:** Explicitly requested by the repository owner as the complete default desktop environment for Inator.
 
 ---
 
 ## Superseded
 
-*None yet.*
+### D-04 — Desktop compositor (Superseded by D-13)
+- **Status:** superseded by **D-13**.
+- **Decision:** Use **Labwc** (a `wlroots`-based stacking/floating Wayland compositor) for M6, with `seatd` + `libinput` + Mesa/Wayland graphics stack and upstream terminal + launcher packages.
+- **Reasoning:** Originally chosen for M6/M7 lightweight Wayland shell; superseded by owner decision **D-13** to ship full KDE Plasma 6 + SDDM.

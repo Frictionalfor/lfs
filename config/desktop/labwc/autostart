@@ -1,10 +1,5 @@
 #!/bin/sh
-# Initialize default Omarchy-style Inator theme on first login.
-if [ ! -f "${HOME}/.config/lfs-desktop/theme.conf" ] && command -v lfs-theme >/dev/null 2>&1; then
-    lfs-theme apply inator-dark >/tmp/lfs-theme-init.log 2>&1 || true
-fi
-
-# Launch wallpaper, top panel, notification daemon, and Material You widgets.
+# Launch wallpaper, top panel, notification daemon, and welcome toast.
 WP=""
 if [ -f "${HOME}/.config/lfs-desktop/wallpaper" ]; then
     WP="$(cat "${HOME}/.config/lfs-desktop/wallpaper" 2>/dev/null || true)"
