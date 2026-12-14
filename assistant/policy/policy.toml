@@ -34,6 +34,7 @@ tier0_tools = [
   "inv_list",
   "inv_search",
   "inv_doctor",
+  "desktop_window_list",
 ]
 
 # Tier 1: Reversible changes in declared write_roots (allow, logged, snapshot before write)
@@ -41,6 +42,10 @@ tier1_tools = [
   "write_workspace_file",
   "mkdir_workspace",
   "undo_last_edit",
+  "desktop_open_app",
+  "desktop_open_url",
+  "desktop_set_wallpaper",
+  "desktop_notify",
 ]
 
 # Tier 2: Privileged or wide-impact (confirm every single call with exact command)

@@ -51,6 +51,18 @@ def offline_route(prompt: str) -> ProposedAction | None:
         return ProposedAction("inv_install", {"package": m.group(1)}, f"install package {m.group(1)}")
     if "doctor" in low or "health" in low or "failed service" in low:
         return ProposedAction("inv_doctor", {}, "run read-only system and package health check")
+    if m := re.search(r"(?:open|launch|start)\s+(dolphin|konsole|firefox|kate|okular|systemsettings)", low):
+        return ProposedAction("desktop_open_app", {"app": m.group(1)}, f"launch {m.group(1)}")
+    if m := re.search(r"(?:open|browse)\s+(https?://[^\s]+)", text, re.IGNORECASE):
+        return ProposedAction("desktop_open_url", {"url": m.group(1)}, "open URL in browser")
+    if "wallpaper" in low:
+        return ProposedAction(
+            "desktop_set_wallpaper",
+            {"path": "/usr/share/wallpapers/Inator/contents/images/2720x1530.png"},
+            "apply Inator desktop wallpaper",
+        )
+    if "windows" in low or "open apps" in low:
+        return ProposedAction("desktop_window_list", {}, "list open desktop windows")
     if "journal" in low or "logs" in low or "dmesg" in low:
         return ProposedAction("journal_tail", {"lines": 30}, "inspect recent systemd journal entries")
     if "undo" in low:

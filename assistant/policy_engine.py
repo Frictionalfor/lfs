@@ -160,6 +160,22 @@ class PolicyEngine:
         if tool == "undo_last_edit":
             return PolicyDecision("allow", 1, "tier-1 undo within write_roots")
 
+        if tool == "desktop_set_wallpaper":
+            raw_wp = str(args.get("path", "/usr/share/wallpapers/Inator/contents/images/2720x1530.png"))
+            wp_path = self._expand(raw_wp)
+            denied_msg = self._check_denied_path(wp_path)
+            if denied_msg:
+                return PolicyDecision("deny", 1, denied_msg)
+            if wp_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                return PolicyDecision("deny", 1, "wallpaper must be a .png, .jpg, .jpeg, or .webp image")
+            allowed_wp_roots = [self.home_dir, Path("/usr/share/wallpapers").resolve()]
+            if not any(self._is_within(wp_path, r) for r in allowed_wp_roots):
+                return PolicyDecision("deny", 1, f"wallpaper '{wp_path}' outside allowed wallpaper roots")
+            return PolicyDecision("allow", 1, "tier-1 desktop wallpaper update")
+
+        if tool in ("desktop_open_app", "desktop_open_url", "desktop_notify"):
+            return PolicyDecision("allow", 1, f"tier-1 typed desktop action '{tool}'")
+
         if tier == 2:
             now = time.monotonic()
             window = float(self.policy["rate_limits"]["tier2_window_seconds"])
