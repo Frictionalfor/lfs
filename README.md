@@ -9,7 +9,13 @@
 Ships with `Linux 7.1.8`, `systemd 261.2`, `GRUB 2.14`, **KDE Plasma 6 + SDDM** (`D-13`), the **`inv`** Ed25519-signed package manager, and a UEFI live/installer/recovery ISO.
 
 <p align="center">
-  <img src="assets/banners/inator-terminal.svg" alt="Inator terminal session" width="760">
+  <img src="assets/banners/inator-terminal.svg" alt="Inator split-pane workstation preview" width="860">
+</p>
+
+## Architecture
+
+<p align="center">
+  <img src="assets/banners/inator-architecture.svg" alt="Inator Boot to Desktop Animated Architecture" width="860">
 </p>
 
 ## Wallpaper
