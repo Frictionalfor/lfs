@@ -1,6 +1,6 @@
 # Inator User Guide
 
-**Inator** is an `x86_64` Linux distribution built from scratch on **Linux From Scratch (LFS)** and **Beyond Linux From Scratch (BLFS)**, featuring a **Labwc** Wayland desktop, **Material You** desktop widgets (`lfs-widgets`), and **Inventory (`inv`)**, an Ed25519-signed package manager.
+**Inator** is an `x86_64` Linux distribution built from scratch on **Linux From Scratch (LFS)** and **Beyond Linux From Scratch (BLFS)**, featuring **KDE Plasma 6** (`KWin` + `SDDM`, `D-13`) styled with `ROUNDED-COLOR-OPAQUE-CUSTOM` and `Sweet-Dark-transparent-Custom` alongside **Inator** branding, and **Inventory (`inv`)**, an Ed25519-signed package manager.
 
 ---
 
@@ -32,31 +32,16 @@ Launch the VM from the created disk and UEFI firmware:
 
 ---
 
-## 2. Desktop Environment & Keybindings
+## 2. Desktop Environment (KDE Plasma 6 + SDDM)
 
-Inator uses **Labwc** (a lightweight Wayland stacking compositor) with server-side decorations, rounded corners (`cornerRadius=8`), window shadows, and a 6px window gap (`config/desktop/labwc/rc.xml`).
+Per Decision `D-13`, Inator boots into **SDDM** (`sddm.service`) and launches **KDE Plasma 6.7.4** (`KWin`, `Konsole`, `Dolphin`) on `Qt 6.11.2` and `KDE Frameworks 6.29.0`:
 
-On session start (`config/desktop/labwc/autostart`), Labwc launches:
-- `swaybg` with the Inator default wallpaper (`/usr/share/lfs-desktop/wallpapers/inator-default.png`)
-- `lfs-panel` (top bar with `Apps` menu, active windows, RAM/IP/clock status pill)
-- `lfs-notifyd` (desktop notification daemon)
-- `lfs-widgets` (Material You floating dashboard cards: clock/vitals, activity heatmap, and spectrum bars)
-
-### Keyboard Shortcuts
-
-| Shortcut | Action | Command |
-| :--- | :--- | :--- |
-| `Super + Return` / `Alt + Return` | Open terminal | `foot` |
-| `Super + D` / `Alt + F2` | Open application launcher | `lfs-open-launcher` |
-| `Super + E` / `Super + F` | Open file manager | `lfs-files` |
-| `Super + B` | Open web browser (Firefox) | `lfs-open-app browser` |
-| `Super + S` | Open desktop settings | `lfs-settings` |
-| `Super + W` | Toggle Material You widgets | `lfs-toggle-widgets` |
-| `Print` | Take screenshot | `lfs-open-app screenshot` |
-| `Super + Left` / `Super + Right` | Snap window left / right | `SnapToEdge` |
-| `Super + Up` | Maximize / restore window | `ToggleMaximize` |
-| `Alt + Tab` / `Alt + Shift + Tab` | Cycle open windows | `NextWindow` / `PreviousWindow` |
-| `Alt + F4` | Close focused window | `Close` |
+- **Default Wallpaper & Logo:** `/usr/share/wallpapers/Inator/contents/images/2720x1530.png` (`InatorTuxDesktopWallpaper.png`) and `/usr/share/pixmaps/inator-logo.png` (`InatorTuxLogo.png`).
+- **Plasma Style & Window Decorations:** `ROUNDED-COLOR-OPAQUE-CUSTOM` + `Sweet-Dark-transparent-Custom` (Aurorae) with `BreezeDark` global scheme.
+- **Layout (`config/kde/defaults/plasma-org.kde.plasma.desktop-appletsrc`):**
+  - Top floating panel (`30px`): Application Launcher (Kickoff), Global Menu, Digital Clock, Pager (4 virtual desktops), System Tray.
+  - Bottom auto-hide floating dock (`60px`): Icons-Only Task Manager pinned to Firefox, Dolphin, Konsole, System Settings, Evince, and Gnumeric.
+- **Core KDE Shortcuts:** `Super` (Launcher), `Alt + Tab` (Window Switcher), `Alt + F4` (Close), `Ctrl + Alt + T` / `Konsole` (Terminal), `Super + E` (`Dolphin`).
 
 ---
 
@@ -171,6 +156,7 @@ The full build pipeline is split into milestone scripts under `scripts/build/`:
 | Apps A | `16-fetch-apps-a.sh` / `17-build-apps-a.sh` | CMake, Lua, PipeWire, WirePlumber, Neovim, Swaybg |
 | Apps B1 | `18-fetch-apps-b1.sh` / `19-build-apps-b1.sh` | Xorg libs, GTK3, Poppler, Evince, ePDFView, Xarchiver, imv |
 | Apps B2 | `20-fetch-apps-b2.sh` / `21-build-apps-b2.sh` | LLVM, Rust, Node.js, librsvg, Firefox, Gnumeric, `inv` |
+| KDE Plasma 6 | `22-fetch-kde.sh` / `23-build-kde.sh` | Qt 6.11.2, polkit, boost, vulkan, KF6 6.29.0, Plasma 6.7.4, SDDM, Konsole, Dolphin |
 
 Inside the builder VM, commands can be run safely with:
 
