@@ -8,23 +8,25 @@ with a task prompt, stop and ask the owner.
 
 ## 1. Project in one paragraph
 
-We are building a Linux distribution from scratch, starting from Linux From Scratch (LFS) and
-Beyond Linux From Scratch (BLFS), then replacing components with our own over time. The project
-includes a desktop environment, a package manager, an installer, and an AI assistant with
-controlled machine access. The project name is not decided. The target is x86_64, built and
-tested inside a QEMU/KVM virtual machine with UEFI (OVMF).
+We are building **Inator** (closed decision D-01), a Linux distribution from scratch, starting from
+Linux From Scratch (LFS) and Beyond Linux From Scratch (BLFS), then replacing components with
+our own over time. The project includes a Labwc Wayland desktop environment (`lfs-desktop`,
+Material You `lfs-widgets`), an Ed25519-signed package manager (`inv`, with `lfspkg` compatibility
+symlink), a live/recovery installer, and an AI assistant with controlled machine access. The target
+is `x86_64`, built and tested inside a QEMU/KVM virtual machine with UEFI (OVMF).
 
 ## 2. Read these before any work
 
 In this order:
 
 1. `README.md` — scope, layout, working rules.
-2. `docs/VISION.md` — goals and principles.
-3. `docs/MILESTONES.md` — the milestone you are working on and its acceptance criteria.
-4. `docs/DEV-ENVIRONMENT.md` — host and VM setup, file locations.
-5. `docs/DECISIONS.md` — settled and open decisions. Do not contradict a settled decision.
-6. `docs/JOURNAL.md` — what has already been done and what broke.
-7. `docs/AI-ASSISTANT.md` — design only; read for context. Do not implement it before its phase.
+2. `docs/USER-GUIDE.md` & `docs/TROUBLESHOOTING.md` — user workflows, `inv` CLI, shortcuts, and recovery steps.
+3. `docs/VISION.md` — goals and principles.
+4. `docs/MILESTONES.md` — the milestone you are working on and its acceptance criteria.
+5. `docs/DEV-ENVIRONMENT.md` — host and VM setup, file locations.
+6. `docs/DECISIONS.md` — settled and open decisions. Do not contradict a settled decision.
+7. `docs/JOURNAL.md` — what has already been done and what broke.
+8. `docs/AI-ASSISTANT.md` — design only; read for context. Do not implement it before its phase.
 
 ## 3. Authorship and attribution
 
@@ -73,18 +75,18 @@ If a task needs something on the host, stop and report it. Do not work around th
 
 ### Branches
 
-- Work on the branch for the current milestone: `m1-build-env`, `m2-toolchain`, `m3-base-system`,
-  and so on.
-- Do not commit directly to `main`.
+- Work on a dedicated feature/milestone branch (e.g., `m1-build-env`..`m9-*`, `docs-*`, `ci-*`).
+- Do not commit directly to `main`; always open a Pull Request and merge only after GitHub CI (`tests/ci/` + component tests) passes.
+- Keep `branding-inator` unmerged from `main` and strictly branding-only (no code, script, recipe, or config changes).
 - Merge a milestone branch into `main` only after every acceptance criterion for that milestone
   passes and the journal is up to date.
 
 ### Order of work
 
+- M1–M9 are complete (toolchain, base LFS, kernel/GRUB, BLFS, Labwc Wayland desktop, `inv` package manager, live ISO); Stage A/B1/B2 apps and Inator desktop polish are in progress.
 - Finish milestones in order. Do not start a later milestone while an earlier one is incomplete.
-- Do not implement the AI assistant before M5 is complete. Its phases are defined in
+- Do not implement the AI assistant before M5 is complete and approved. Its phases are defined in
   `docs/AI-ASSISTANT.md`.
-- Do not start M5 or later unless the owner has approved it.
 
 ### Scripts first
 
@@ -93,8 +95,9 @@ If a task needs something on the host, stop and report it. Do not work around th
 - Scripts must be idempotent where practical: running them twice must not corrupt state. If
   idempotence is not practical, say so in the script header and in the journal.
 - Scripts must fail loudly. Use `set -euo pipefail` in shell scripts.
-- Put versions and checksums in `config/versions.env`. Do not hard-code them in scripts.
-- Verify downloaded sources against the checksums in the LFS book for the pinned version.
+- Put versions and checksums in `config/*-versions.env` (`config/versions.env`, `blfs-versions.env`, `m6-versions.env`, `m9-versions.env`, `apps-a/b1/b2-versions.env`). Do not hard-code them in scripts.
+- Never edit scripts or recipes actively running over VirtFS (`9p`) inside a builder VM.
+- Verify downloaded sources against the checksums in the LFS/BLFS book for the pinned version.
 
 ### Following LFS
 
@@ -135,7 +138,7 @@ A milestone is done only when every acceptance item in `docs/MILESTONES.md` pass
 
 DO NOT COMMIT DIRECTLY TO THE MAIN BRANCH ALWAYS CREATE A NEW BRANCH AND MAKE A PR
 - Small commits, one logical change each.
-- Message format:
+- Message format (`M<n>:`, `Docs:`, `CI:`, or `Branding:`):
 
 ```
 M<n>: <short summary>
@@ -145,11 +148,12 @@ M<n>: <short summary>
 Acceptance: <item(s) addressed, e.g. "M1 VM boots under OVMF">
 ```
 
+- Run local validation (`make -C desktop test`, `make -C pkg test`, `make -C installer test`, and `tests/ci/*`) before pushing.
 - Do not commit large artifacts: disk images, ISOs, tarballs, build trees, logs over a few
   hundred lines. These belong under `~/lfs-work`. `.gitignore` covers common cases; do not
   rely on it alone.
-- Do not commit secrets: keys, tokens, passwords, or the owner's personal data. If you find one
-  in the repo, stop and tell the owner.
+- Do not commit secrets: keys, tokens, passwords, or upstream placeholder API keys (`AIza...`). If you find one
+  in the repo, stop and remove or report it.
 
 ## 10. Security and safety
 
