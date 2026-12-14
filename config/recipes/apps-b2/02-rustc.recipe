@@ -19,6 +19,7 @@ targets = "X86"
 [build]
 description = "for BLFS 13.1"
 vendor = true
+locked-deps = true
 docs = false
 tools = ["cargo", "clippy", "rustdoc", "rustfmt", "src"]
 [install]

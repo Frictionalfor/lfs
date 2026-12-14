@@ -5,7 +5,11 @@ PKG_SRCDIR="wireplumber-${WIREPLUMBER_VERSION}"
 PKG_TEST_LEVEL="none"
 
 pkg_build() {
-    meson setup build --prefix=/usr --buildtype=release -Dsystem-lua=true
+    meson setup build --prefix=/usr --buildtype=release \
+                -Dsystem-lua=true \
+                -Ddoc=disabled \
+                -Dintrospection=disabled \
+                -Dtests=false
     ninja -C build
 }
 

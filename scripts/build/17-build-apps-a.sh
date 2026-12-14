@@ -112,7 +112,7 @@ inode/directory=lfs-files.desktop
 EOF
 
 # Verify core Stage A binaries
-for cmd in cmake nasm lua htop 7z zip wl-copy wl-paste grim swaybg imv nvim xdg-open pipewire wireplumber; do
+for cmd in cmake nasm lua htop 7z zip wl-copy wl-paste grim swaybg nvim xdg-open pipewire wireplumber; do
     command -v "${cmd}" >/dev/null || { echo "ERROR: Missing Stage A binary: ${cmd}" >&2; exit 1; }
 done
 nvim --version | head -n 2

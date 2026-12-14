@@ -14,6 +14,8 @@ pkg_build() {
     PATH="/opt/rustc/bin:${PATH}" \
     meson setup --prefix=/usr --buildtype=release \
                 -Dintrospection=disabled \
+                -Dpixbuf-loader=enabled \
+                -Davif=disabled \
                 -Ddocs=disabled \
                 -Dvala=disabled \
                 -Dtests=false \

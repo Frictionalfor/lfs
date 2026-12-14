@@ -1,0 +1,14 @@
+PKG_NAME="File-ShareDir-Install"
+PKG_VERSION="${FILE_SHAREDIR_INSTALL_VERSION}"
+PKG_TARBALL="${FILE_SHAREDIR_INSTALL_TARBALL}"
+PKG_SRCDIR="File-ShareDir-Install-${FILE_SHAREDIR_INSTALL_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    perl Makefile.PL
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -11,6 +11,8 @@ pkg_build() {
                 -Dman=false \
                 -Dintrospection=false \
                 -Dbroadway_backend=true \
+                -Ddemos=false \
+                -Dexamples=false \
                 -Dtests=false \
                 ..
     ninja

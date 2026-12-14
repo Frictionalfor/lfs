@@ -6,6 +6,10 @@ PKG_TEST_LEVEL="none"
 
 pkg_build() {
     ./configure --prefix=/usr
+    for s in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource \
+             xdg-open xdg-email xdg-screensaver xdg-settings; do
+        : > "scripts/${s}.txt"
+    done
     make -C scripts scripts
 }
 

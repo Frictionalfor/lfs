@@ -1,0 +1,30 @@
+PKG_NAME="mesa-gl"
+PKG_VERSION="${MESA_VERSION}"
+PKG_TARBALL="${MESA_TARBALL}"
+PKG_SRCDIR="mesa-${MESA_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -Dplatforms=x11,wayland \
+          -Dgallium-drivers=softpipe,virgl \
+          -Dvulkan-drivers= \
+          -Dllvm=disabled \
+          -Dglvnd=disabled \
+          -Dglx=dri \
+          -Dopengl=true \
+          -Degl=enabled \
+          -Dgbm=enabled \
+          -Dgles2=enabled \
+          -Dvalgrind=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/mesa-${MESA_VERSION}/build"
+    ninja install
+}

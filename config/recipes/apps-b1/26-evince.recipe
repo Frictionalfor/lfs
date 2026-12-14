@@ -10,8 +10,11 @@ pkg_build() {
     CPPFLAGS="${CPPFLAGS:-} -DNO_DEBUG" \
     meson setup --prefix=/usr --buildtype=release \
                 -Dgtk_doc=false \
+                -Duser_doc=false \
                 -Dintrospection=false \
                 -Dgspell=disabled \
+                -Dkeyring=disabled \
+                -Dmultimedia=disabled \
                 -Dnautilus=false \
                 -Dcomics=disabled \
                 -Ddjvu=disabled \

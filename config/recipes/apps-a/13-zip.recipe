@@ -5,7 +5,7 @@ PKG_SRCDIR="zip30"
 PKG_TEST_LEVEL="none"
 
 pkg_build() {
-    make -f unix/Makefile generic_gcc CFLAGS="-O2 -std=gnu89"
+    make -f unix/Makefile generic CC="gcc -std=gnu89"
 }
 
 pkg_install() {

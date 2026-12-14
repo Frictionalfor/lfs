@@ -1,0 +1,23 @@
+PKG_NAME="cairo-xlib"
+PKG_VERSION="${CAIRO_VERSION}"
+PKG_TARBALL="${CAIRO_TARBALL}"
+PKG_SRCDIR="cairo-${CAIRO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir build
+    cd build
+    meson setup .. \
+          --prefix=/usr \
+          --buildtype=release \
+          -Dxlib=enabled \
+          -Dxcb=enabled \
+          -Dtee=enabled \
+          -Dtests=disabled
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/cairo-${CAIRO_VERSION}/build"
+    ninja install
+}

@@ -12,6 +12,10 @@ SRC_DIR="${LFS_WORK_DIR}/sources/apps-b1"
 OUT_IMG="${LFS_WORK_DIR}/vm/apps-b1-sources.img"
 
 # shellcheck disable=SC1091
+source "${REPO_ROOT}/config/m6-versions.env"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/config/apps-a-versions.env"
+# shellcheck disable=SC1091
 source "${REPO_ROOT}/config/apps-b1-versions.env"
 
 mkdir -p "${SRC_DIR}/xorg-lib7" "$(dirname "${OUT_IMG}")"
@@ -22,7 +26,7 @@ fetch_item() {
     local url="$3"
     if [[ ! -s "${dst}" ]] || [[ "${expected_md5}" != "-" && "$(md5sum "${dst}" | awk '{print $1}')" != "${expected_md5}" ]]; then
         echo "Fetching $(basename "${dst}")..."
-        curl --http1.1 -fL --retry 5 --retry-all-errors --connect-timeout 15 -C - -sS -o "${dst}.tmp" "${url}"
+        curl --http1.1 -fL --retry 5 --retry-all-errors --connect-timeout 30 --max-time 600 -C - -sS -o "${dst}.tmp" "${url}"
         mv -f "${dst}.tmp" "${dst}"
     fi
     if [[ "${expected_md5}" != "-" ]]; then
@@ -36,13 +40,28 @@ fetch_item() {
 }
 export -f fetch_item
 
-printf '%s\n' "${APPS_B1_DOWNLOADS[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c '
+# Include Mesa (gl.pc), Cairo (cairo-xlib.pc), and imv from prior stage caches
+if [[ -s "${LFS_WORK_DIR}/sources/m6/${MESA_TARBALL}" ]]; then
+    cp -f "${LFS_WORK_DIR}/sources/m6/${MESA_TARBALL}" "${SRC_DIR}/${MESA_TARBALL}"
+else
+    fetch_item "${MESA_MD5}" "${SRC_DIR}/${MESA_TARBALL}" "${MESA_URL}"
+fi
+if [[ -s "${LFS_WORK_DIR}/sources/m6/${CAIRO_TARBALL}" ]]; then
+    cp -f "${LFS_WORK_DIR}/sources/m6/${CAIRO_TARBALL}" "${SRC_DIR}/${CAIRO_TARBALL}"
+else
+    fetch_item "${CAIRO_MD5}" "${SRC_DIR}/${CAIRO_TARBALL}" "${CAIRO_URL}"
+fi
+if [[ -s "${LFS_WORK_DIR}/sources/apps-a/${IMV_TARBALL}" ]]; then
+    cp -f "${LFS_WORK_DIR}/sources/apps-a/${IMV_TARBALL}" "${SRC_DIR}/${IMV_TARBALL}"
+fi
+
+printf '%s\n' "${APPS_B1_DOWNLOADS[@]}" | xargs -P "${JOBS:-2}" -I{} bash -c '
     IFS="|" read -r expected_md5 filename url <<< "$1"
     fetch_item "${expected_md5}" "'"${SRC_DIR}"'/${filename}" "${url}"
 ' _ {}
 
 printf '%s\n' "${XORG_LIB7_MD5_ENTRIES[@]}" > "${SRC_DIR}/xorg-lib7/lib-7.md5"
-printf '%s\n' "${XORG_LIB7_MD5_ENTRIES[@]}" | xargs -P "${JOBS:-4}" -I{} bash -c '
+printf '%s\n' "${XORG_LIB7_MD5_ENTRIES[@]}" | xargs -P "${JOBS:-2}" -I{} bash -c '
     line="$1"
     expected_md5="${line%% *}"
     filename="${line##* }"
