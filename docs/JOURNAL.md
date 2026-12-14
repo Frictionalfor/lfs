@@ -175,3 +175,20 @@ Entry template:
 - Ran: local host CI checks (`bash -n` across 169 `.sh`/`.recipe` files, sourcing all 4 `.env` manifests, `python3 -m compileall -q pkg installer`, `make -C desktop test`, `make -C pkg test` 5/5 OK, `make -C installer test` 6/6 OK).
 - Decision or change: recorded target hardware profile (`Lenovo 82XQ`, `AMD Ryzen 5 7520U`, `Micron 2400 NVMe`, `Radeon 610M`) under `D-07` in [DECISIONS.md](DECISIONS.md#d-07--physical-hardware-targets-for-m9); checked off M9 acceptance items 2 and 3 in [MILESTONES.md](MILESTONES.md#m9--installer-and-bootable-iso-), keeping item 1 `[ ]` (`QEMU/OVMF` verified; physical USB boot on `Lenovo 82XQ` marked not yet verified awaiting owner bare-metal test).
 - Next: merge M9 + CI Pull Request on GitHub into `main`, verify bare-metal USB boot on `Lenovo 82XQ` (`D-07`), and confirm `D-01` / `D-05` before **M10** and **A1**.
+
+
+## 2026-12-14 — Branding — Name project Inator and track branding assets
+- Agent: Foder (`Antigravity`).
+- Ran: `git checkout -b branding-inator main && mv assests assets && ls -la assets/ && ls -laR assets/`
+- Result: branched `branding-inator` from `main` (`ddbcd82`); found owner-supplied PNG assets `InatorTuxLogo.png` (`1872x1840`, SHA-256 `decf85244745c89263211d50ff67eb2fa506f07cd3955413b29eb2b6bfaaeab6`) under `logos/` and `InatorTuxDesktopWallpaper.png` (`2720x1530`, SHA-256 `4beae2dbc090b6fea4161cb13f0247e437a7131a6cdc6b5511ffb47229f8cd0c`) under `wallpapers/` inside `assests/`, moved the directory cleanly into `assets/` without modifying either image, and tracked both via `git add assets/`.
+- Ran: `git ls-files assets/`
+- Result: exited `0`; confirmed `assets/logos/InatorTuxLogo.png` and `assets/wallpapers/InatorTuxDesktopWallpaper.png` are tracked cleanly.
+- Ran: updated [DECISIONS.md](DECISIONS.md), [README.md](../README.md), [VISION.md](VISION.md), and [DEV-ENVIRONMENT.md](DEV-ENVIRONMENT.md) across small `Branding:` commits (`532530f`, `4023b7e`, `07b9836`, `f7f5d7d`).
+- Result: closed `D-01` as **Inator** per owner approval; added centered 200 px logo (`assets/logos/InatorTuxLogo.png`, `alt="Inator logo"`), 600 px Wallpaper section (`assets/wallpapers/InatorTuxDesktopWallpaper.png`), and upstream References & Documentation section to `README.md`; updated project name in `VISION.md` and `DEV-ENVIRONMENT.md` without altering `MILESTONES.md` or any code/scripts/recipes/config.
+- Ran: Python image & rendered-check verification against `README.md` (`<img>` `src`/`alt`/`width` parsing + `git ls-files assets/` + PNG header validation)
+- Result: exited `0`:
+  - `OK assets/logos/InatorTuxLogo.png: alt='Inator logo', rendered_width=200px, natural=1872x1840, bytes=5109701`
+  - `OK assets/wallpapers/InatorTuxDesktopWallpaper.png: alt='Inator default desktop wallpaper', rendered_width=600px, natural=2720x1530, bytes=1517031`
+  - Every image path in `README.md` is relative, resolves cleanly to a tracked PNG under `assets/`, and contains zero broken links.
+- Decision or change: closed `D-01` (`Inator`) in [DECISIONS.md](DECISIONS.md#d-01--project-name).
+- Next: leave `branding-inator` unmerged from `main` as instructed, integrate `assets/` into the Inator desktop (`desktop-polish-and-apps`), and finish Stage A/B app builds.

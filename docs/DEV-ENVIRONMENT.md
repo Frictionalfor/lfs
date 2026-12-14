@@ -1,4 +1,4 @@
-# Development Environment
+# Inator Development Environment
 
 ## Host
 
@@ -20,7 +20,7 @@
 | Acceleration | KVM | |
 | Display | virtio-gpu, serial console for scripted tests | |
 
-The VM is the only place build artifacts are installed. The host stays clean.
+The VM is the only place Inator build artifacts are installed. The host stays clean.
 
 ## Layout
 
