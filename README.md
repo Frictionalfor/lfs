@@ -1,41 +1,69 @@
-# LFS Distro (working name)
+<p align="center">
+  <img src="assets/logos/InatorTuxLogo.png" alt="Inator logo" width="200">
+</p>
 
-A Linux distribution built from scratch on top of [Linux From Scratch](https://www.linuxfromscratch.org/)
+# Inator
+
+**Inator** is a Linux distribution built from scratch on top of [Linux From Scratch](https://www.linuxfromscratch.org/)
 (LFS) and [Beyond Linux From Scratch](https://www.linuxfromscratch.org/blfs/) (BLFS), with its own
-desktop, package management, and a built-in AI assistant with controlled machine access.
+Wayland desktop components, signed package manager, UEFI live installer/recovery system, and planned AI assistant
+with controlled machine access.
 
-**Status:** M9 ISO & installer built and verified in QEMU/OVMF — M1–M8 complete, plus UEFI bootable live/installer/recovery ISO (`~/lfs-work/iso/lfs-distro-m9.iso`), `lfs-install`, and `lfs-recover` verified against a blank 100 GB disk and broken-bootloader recovery under QEMU/OVMF (physical hardware USB boot on `Lenovo 82XQ` pending manual test in `D-07`). Open decisions (`D-01` project name, `D-05` assistant model, `D-07` physical boot verification) remain tracked in [docs/DECISIONS.md](docs/DECISIONS.md).
+**Status:** M9 ISO & installer built and verified in QEMU/OVMF — M1–M8 complete, plus UEFI bootable live/installer/recovery ISO (`~/lfs-work/iso/lfs-distro-m9.iso`), `lfs-install`, and `lfs-recover` verified against a blank 100 GB disk and broken-bootloader recovery under QEMU/OVMF (physical hardware USB boot on `Lenovo 82XQ` pending manual test in `D-07`). Decision `D-01` is now closed as **Inator**; remaining open decisions (`D-05` assistant model, `D-07` physical boot verification) are tracked in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Wallpaper
+
+<p align="center">
+  <img src="assets/wallpapers/InatorTuxDesktopWallpaper.png" alt="Inator default desktop wallpaper" width="600">
+</p>
+
+Default black desktop wallpaper featuring the Inator penguin mascot centered-left with the `INATOR` wordmark to its right.
 
 ## Goals
 
-1. Build a Linux system ourselves and boot it under QEMU/OVMF.
-2. Replace the parts we don't understand yet, one component at a time.
-3. Ship our own desktop, package manager, and installer.
-4. Provide an assistant that can operate the machine on the user's behalf, under an explicit,
+1. Build a Linux system from source and boot it under QEMU/OVMF UEFI.
+2. Replace upstream components with our own implementations one layer at a time as we understand them.
+3. Ship Inator's own Wayland desktop shell components, signed binary package manager, and live/recovery installer.
+4. Provide an assistant that can operate the machine on the user's behalf under an explicit,
    auditable permission model (see [docs/AI-ASSISTANT.md](docs/AI-ASSISTANT.md)).
 
-Non-goals for now: other architectures, other init systems, or competing with mainstream distros.
+Non-goals for now: other architectures beyond `x86_64`, non-systemd init systems, or competing with general mainstream distributions.
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
-| [docs/VISION.md](docs/VISION.md) | What we are building and why |
-| [docs/MILESTONES.md](docs/MILESTONES.md) | M0–M10 with acceptance criteria |
+| [AGENT.md](AGENT.md) | Repository workflow, attribution, safety, and branch rules for AI agents |
+| [docs/VISION.md](docs/VISION.md) | What Inator is building and why |
+| [docs/MILESTONES.md](docs/MILESTONES.md) | M0–M10 acceptance criteria |
 | [docs/AI-ASSISTANT.md](docs/AI-ASSISTANT.md) | Design of the assistant and its permission model |
 | [docs/DEV-ENVIRONMENT.md](docs/DEV-ENVIRONMENT.md) | Host and VM setup |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log, including open questions |
-| [docs/JOURNAL.md](docs/JOURNAL.md) | Dated log of what was actually run and what happened |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Settled and open architectural decisions |
+| [docs/JOURNAL.md](docs/JOURNAL.md) | Dated log of commands run, failures, fixes, and results |
+
+## References & Upstream Documentation Used
+
+Inator builds directly on the following upstream books, specifications, and references:
+
+| Reference | Scope in Inator | URL |
+|---|---|---|
+| Linux From Scratch (`13.1-systemd`) | Cross-toolchain, temporary tools, Chapter 8–9 base OS (`GCC 16.2.0`, `Glibc 2.44`, `Linux 7.1.8`, `systemd 261.2`, `GRUB 2.14`) | https://www.linuxfromscratch.org/lfs/view/13.1-systemd/ |
+| Beyond Linux From Scratch (`13.1-systemd`) | Networking/SSH/sudo (`curl`, `openssh`, `sudo`), Wayland/Mesa stack, desktop & application recipes | https://www.linuxfromscratch.org/blfs/view/13.1-systemd/ |
+| Wayland & `wlr-layer-shell` protocols | Custom Wayland clients (`lfs-panel`, `lfs-launcher`, `lfs-settings`, `lfs-notifyd`, `lfs-files`) on `wlroots` / `labwc` | https://wayland.freedesktop.org/docs/html/ |
+| Labwc Compositor Documentation | Window manager configuration, autostart, keybindings, and menu integration (`config/desktop/labwc/`) | https://labwc.github.io/ |
+| freedesktop.org Desktop & D-Bus Specs | `.desktop` entry parsing, `org.freedesktop.Notifications` D-Bus protocol, XDG base dirs & MIME associations | https://specifications.freedesktop.org/ |
+| TianoCore EDK2 / OVMF & QEMU | Isolated `x86_64` UEFI virtual machine firmware (`OVMF_CODE.4m.fd` / `OVMF_VARS.4m.fd`), `virtio-9p`, `virtio-gpu` | https://www.qemu.org/docs/master/ |
 
 ## Repository layout
 
 ```
+assets/        Inator brand assets (logos and default desktop wallpaper)
 docs/          design, decisions, milestones, and dated journal
 scripts/       reproducible host, VM, and build scripts
   host/        host package list (packages.txt) and check script (check.sh)
   vm/          QEMU/OVMF VM creation, launch, and builder automation
-  build/       LFS/BLFS stage scripts (01..09, kernel, bootloader, run-m2..m5)
-config/        versions.env, blfs-versions.env, m6-versions.env, services.md, kernel/, system/, desktop/, recipes/
+  build/       LFS/BLFS stage scripts (01..15, kernel, bootloader, run-m2..m9)
+config/        versions.env, blfs-versions.env, m6/m9 versions, services.md, kernel/, system/, desktop/, recipes/
 desktop/       custom M7 Wayland components (panel, launcher, settings, notifyd, files, theme) + tests
 pkg/           M8 signed binary package manager (lfspkg), repo tooling, and unit tests
 installer/     M9 live ISO installer (lfs-install), recovery tools (lfs-recover), and unit tests
