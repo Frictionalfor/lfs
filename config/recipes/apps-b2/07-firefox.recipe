@@ -9,7 +9,6 @@ pkg_build() {
 
     cat > mozconfig << 'EOF'
 ac_add_options --disable-necko-wifi
-ac_add_options --with-google-location-service-api-keyfile=$PWD/google-key
 ac_add_options --with-system-icu
 ac_add_options --with-system-libevent
 ac_add_options --with-system-libvpx
@@ -35,7 +34,10 @@ mk_add_options MOZ_MAKE_FLAGS="-j2"
 MOZ_APP_REMOTINGNAME=firefox
 EOF
 
-    echo "AIzaSyDxKL42zsPjbke5O8_rPVpVrLrJ8aeE9rQ" > google-key
+    if [[ -n "${FIREFOX_GOOGLE_API_KEY:-}" ]]; then
+        printf '%s\n' "${FIREFOX_GOOGLE_API_KEY}" > google-key
+        echo 'ac_add_options --with-google-location-service-api-keyfile=$PWD/google-key' >> mozconfig
+    fi
 
     export PATH="/opt/rustc/bin:${PATH}"
     export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none

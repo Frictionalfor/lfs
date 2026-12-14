@@ -12,6 +12,9 @@ typedef struct {
     char clock_buf[32];
     char host_buf[64];
     char ip_buf[96];
+    char mem_buf[32];
+    cairo_surface_t *logo_surf;
+    int logo_loaded;
     int btn_apps_x1, btn_apps_x2;
     int btn_files_x1, btn_files_x2;
     int btn_settings_x1, btn_settings_x2;
@@ -36,6 +39,24 @@ static void update_status(panel_state_t *st) {
     } else {
         snprintf(st->ip_buf, sizeof(st->ip_buf), "offline");
     }
+
+    FILE *mfp = fopen("/proc/meminfo", "r");
+    long total_kb = 0, avail_kb = 0;
+    if (mfp) {
+        char line[128];
+        while (fgets(line, sizeof(line), mfp)) {
+            if (sscanf(line, "MemTotal: %ld kB", &total_kb) == 1) continue;
+            if (sscanf(line, "MemAvailable: %ld kB", &avail_kb) == 1) break;
+        }
+        fclose(mfp);
+    }
+    if (total_kb > 0 && avail_kb >= 0) {
+        double used_gb = (double)(total_kb - avail_kb) / (1024.0 * 1024.0);
+        double tot_gb = (double)total_kb / (1024.0 * 1024.0);
+        snprintf(st->mem_buf, sizeof(st->mem_buf), "RAM %.1f/%.1fG", used_gb, tot_gb);
+    } else {
+        snprintf(st->mem_buf, sizeof(st->mem_buf), "RAM --");
+    }
 }
 
 static void spawn_cmd(const char *cmd) {
@@ -48,19 +69,53 @@ static void spawn_cmd(const char *cmd) {
 }
 
 static void draw_button(cairo_t *cr, wl_app_t *app, int x, int w, int h,
-                        const char *label, bool primary) {
+                        const char *label, bool primary, cairo_surface_t *icon) {
     lfs_rgba_t fill = primary ? app->theme.accent : app->theme.surface_alt;
     lfs_rgba_t fg = primary ? app->theme.accent_fg : app->theme.fg;
     wl_set_rgba(cr, fill);
-    wl_draw_rounded_rect(cr, x, 5, w, h - 10, 5.0);
+    wl_draw_rounded_rect(cr, x, 5, w, h - 10, 6.0);
     cairo_fill(cr);
-    wl_draw_text(cr, app->theme.font_ui, fg, x + 10, 0, w - 20, label, 1, h);
+    if (!primary) {
+        wl_set_rgba(cr, app->theme.border);
+        cairo_set_line_width(cr, 1.0);
+        wl_draw_rounded_rect(cr, x + 0.5, 5.5, w - 1, h - 11, 6.0);
+        cairo_stroke(cr);
+    }
+    int tx = x + 10;
+    int tw = w - 20;
+    if (icon) {
+        double iw = cairo_image_surface_get_width(icon);
+        double ih = cairo_image_surface_get_height(icon);
+        if (iw > 0 && ih > 0) {
+            double target = 16.0;
+            double scale = target / (iw > ih ? iw : ih);
+            cairo_save(cr);
+            cairo_translate(cr, x + 8.0, (h - target) * 0.5);
+            cairo_scale(cr, scale, scale);
+            cairo_set_source_surface(cr, icon, 0, 0);
+            cairo_paint(cr);
+            cairo_restore(cr);
+            tx = x + 28;
+            tw = w - 34;
+        }
+    }
+    wl_draw_text(cr, app->theme.font_ui, fg, tx, 0, tw, label, 1, h);
 }
 
 static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *userdata) {
     panel_state_t *st = userdata;
 
-    /* Bar background + bottom hairline border */
+    if (!st->logo_loaded) {
+        st->logo_loaded = 1;
+        cairo_surface_t *s = cairo_image_surface_create_from_png("/usr/share/lfs-desktop/inator-logo.png");
+        if (s && cairo_surface_status(s) == CAIRO_STATUS_SUCCESS) {
+            st->logo_surf = s;
+        } else if (s) {
+            cairo_surface_destroy(s);
+        }
+    }
+
+    /* Bar background + bottom accent/hairline border */
     wl_set_rgba(cr, app->theme.bg);
     cairo_rectangle(cr, 0, 0, width, height);
     cairo_fill(cr);
@@ -72,39 +127,55 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     /* Left clickable launcher/app buttons */
     st->btn_apps_x1 = 8;
     st->btn_apps_x2 = 88;
-    draw_button(cr, app, st->btn_apps_x1, st->btn_apps_x2 - st->btn_apps_x1, height, "Apps", true);
+    draw_button(cr, app, st->btn_apps_x1, st->btn_apps_x2 - st->btn_apps_x1, height, "Apps", true, st->logo_surf);
 
     st->btn_files_x1 = 96;
     st->btn_files_x2 = 166;
-    draw_button(cr, app, st->btn_files_x1, st->btn_files_x2 - st->btn_files_x1, height, "Files", false);
+    draw_button(cr, app, st->btn_files_x1, st->btn_files_x2 - st->btn_files_x1, height, "Files", false, NULL);
 
     st->btn_settings_x1 = 174;
     st->btn_settings_x2 = 264;
-    draw_button(cr, app, st->btn_settings_x1, st->btn_settings_x2 - st->btn_settings_x1, height, "Settings", false);
+    draw_button(cr, app, st->btn_settings_x1, st->btn_settings_x2 - st->btn_settings_x1, height, "Settings", false, NULL);
 
     st->btn_editor_x1 = 272;
     st->btn_editor_x2 = 342;
-    draw_button(cr, app, st->btn_editor_x1, st->btn_editor_x2 - st->btn_editor_x1, height, "Editor", false);
+    draw_button(cr, app, st->btn_editor_x1, st->btn_editor_x2 - st->btn_editor_x1, height, "Editor", false, NULL);
 
     st->btn_browser_x1 = 350;
     st->btn_browser_x2 = 430;
-    draw_button(cr, app, st->btn_browser_x1, st->btn_browser_x2 - st->btn_browser_x1, height, "Browser", false);
+    draw_button(cr, app, st->btn_browser_x1, st->btn_browser_x2 - st->btn_browser_x1, height, "Browser", false, NULL);
 
     st->btn_term_x1 = 438;
     st->btn_term_x2 = 502;
-    draw_button(cr, app, st->btn_term_x1, st->btn_term_x2 - st->btn_term_x1, height, "Term", false);
+    draw_button(cr, app, st->btn_term_x1, st->btn_term_x2 - st->btn_term_x1, height, "Term", false, NULL);
 
-    /* Center title */
+    /* Center title pill */
     char center[160];
     snprintf(center, sizeof(center), "Inator  |  %.48s  (%.48s)", st->host_buf, app->theme.name);
-    wl_draw_text(cr, app->theme.font_ui, app->theme.fg_muted,
-                 520, 0, width - 890, center, 1, height);
+    if (width > 1060) {
+        wl_set_rgba(cr, app->theme.surface);
+        wl_draw_rounded_rect(cr, 514, 5, width - 1030, height - 10, 6.0);
+        cairo_fill(cr);
+        wl_draw_text(cr, app->theme.font_ui, app->theme.fg_muted,
+                     524, 0, width - 1050, center, 1, height);
+    }
 
-    /* Right status pills: network + clock */
-    char right[160];
-    snprintf(right, sizeof(right), "%s   |   %s", st->ip_buf, st->clock_buf);
-    wl_draw_text(cr, app->theme.font_mono, app->theme.fg,
-                 width - 360, 0, 348, right, 1, height);
+    /* Right status pill: RAM | Network | Clock */
+    char right[200];
+    snprintf(right, sizeof(right), "%s  |  %s  |  %s", st->mem_buf, st->ip_buf, st->clock_buf);
+    int rpill_w = 492;
+    int rpill_x = width - rpill_w - 8;
+    if (rpill_x > 510) {
+        wl_set_rgba(cr, app->theme.surface_alt);
+        wl_draw_rounded_rect(cr, rpill_x, 5, rpill_w, height - 10, 6.0);
+        cairo_fill(cr);
+        wl_set_rgba(cr, app->theme.border);
+        cairo_set_line_width(cr, 1.0);
+        wl_draw_rounded_rect(cr, rpill_x + 0.5, 5.5, rpill_w - 1, height - 11, 6.0);
+        cairo_stroke(cr);
+        wl_draw_text(cr, app->theme.font_mono, app->theme.fg,
+                     rpill_x + 12, 0, rpill_w - 24, right, 1, height);
+    }
 }
 
 static void on_pointer(wl_app_t *app, int x, int y, uint32_t button, bool pressed, bool motion, void *userdata) {
