@@ -85,7 +85,7 @@ build_cmake_pkg() {
 }
 
 # 1. Core prerequisites
-run_stamped "01-duktape" bash -c '
+run_stamped "01-duktape" bash -euo pipefail -c '
     rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
     tar -xf "'"${SRC}/${DUKTAPE_TARBALL}"'" -C /tmp/kde-w
     cd /tmp/kde-w/duktape-*
@@ -95,7 +95,7 @@ run_stamped "01-duktape" bash -c '
     rm -rf /tmp/kde-w
 '
 
-run_stamped "02-polkit" bash -c '
+run_stamped "02-polkit" bash -euo pipefail -c '
     getent group polkitd >/dev/null || groupadd -fg 27 polkitd
     getent passwd polkitd >/dev/null || useradd -c "PolicyKit Daemon Owner" -d /etc/polkit-1 -u 27 -g polkitd -s /bin/false polkitd
     rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
@@ -109,7 +109,7 @@ run_stamped "02-polkit" bash -c '
 
 run_stamped "03-double-conversion" build_cmake_pkg "${SRC}/${DOUBLE_CONVERSION_TARBALL}" -D BUILD_SHARED_LIBS=ON
 
-run_stamped "04-boost" bash -c '
+run_stamped "04-boost" bash -euo pipefail -c '
     rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
     tar -xf "'"${SRC}/${BOOST_TARBALL}"'" -C /tmp/kde-w
     cd /tmp/kde-w/boost-*
@@ -124,7 +124,7 @@ run_stamped "06-vulkan-loader" build_cmake_pkg "${SRC}/${VULKAN_LOADER_TARBALL}"
 
 for xcb_pkg in "${XCB_UTIL_IMAGE_TARBALL}" "${XCB_UTIL_KEYSYMS_TARBALL}" "${XCB_UTIL_RENDERUTIL_TARBALL}" "${XCB_UTIL_WM_TARBALL}" "${XCB_UTIL_CURSOR_TARBALL}"; do
     base="${xcb_pkg%.tar.xz}"
-    run_stamped "07-${base}" bash -c '
+    run_stamped "07-${base}" bash -euo pipefail -c '
         rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
         tar -xf "'"${SRC}/${xcb_pkg}"'" -C /tmp/kde-w
         cd /tmp/kde-w/*
@@ -135,7 +135,8 @@ for xcb_pkg in "${XCB_UTIL_IMAGE_TARBALL}" "${XCB_UTIL_KEYSYMS_TARBALL}" "${XCB_
 done
 
 # 2. Qt 6.11.2 -> /opt/qt6
-run_stamped "08-qt6" bash -c '
+[[ -f /opt/qt6/lib/cmake/Qt6/Qt6Config.cmake ]] || rm -f "${STAMP_DIR}/08-qt6"
+run_stamped "08-qt6" bash -euo pipefail -c '
     rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
     tar -xf "'"${SRC}/${QT6_TARBALL}"'" -C /tmp/kde-w
     cd /tmp/kde-w/qt-everywhere-src-*
@@ -150,7 +151,12 @@ run_stamped "08-qt6" bash -c '
         -no-rpath \
         -nomake examples \
         -nomake tests \
-        -skip qtwebengine
+        -skip qtwebengine \
+        -skip qtopcua \
+        -skip qtquick3dphysics \
+        -skip qtdatavis3d \
+        -skip qtcharts \
+        -skip qtgraphs
     ninja -j'"${JOBS}"'
     ninja install
     find /opt/qt6/ -name "*.prl" -exec sed -i -e "/^QMAKE_PRL_BUILD_DIR/d" {} \;
@@ -186,7 +192,7 @@ while read -r _md5 tarball; do
 done < /mnt/repo/config/kde-plasma-6.7.4.md5
 
 # 6. SDDM, Konsole, Dolphin
-run_stamped "20-sddm" bash -c '
+run_stamped "20-sddm" bash -euo pipefail -c '
     getent group sddm >/dev/null || groupadd -g 64 sddm
     getent passwd sddm >/dev/null || useradd -c "SDDM Daemon" -d /var/lib/sddm -u 64 -g sddm -s /bin/false sddm
     rm -rf /tmp/kde-w && mkdir -p /tmp/kde-w
