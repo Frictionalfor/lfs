@@ -279,17 +279,18 @@ class LfsPkgTests(unittest.TestCase):
             httpd.server_close()
 
     def test_cli_entrypoint_smoke(self) -> None:
-        cli = PKG_ROOT / "bin/lfspkg"
+        cli_inv = PKG_ROOT / "bin/inv"
+        cli_compat = PKG_ROOT / "bin/lfspkg"
         pkg = self._make_pkg("cliapp", "1.2", release=1, sign=True)
         res = subprocess.run(
-            [sys.executable, str(cli), "install", "--root", str(self.root), str(pkg)],
+            [sys.executable, str(cli_inv), "install", "--root", str(self.root), str(pkg)],
             capture_output=True,
             text=True,
             check=False,
         )
         self.assertEqual(res.returncode, 0, res.stderr)
         res_chk = subprocess.run(
-            [sys.executable, str(cli), "check", "--root", str(self.root)],
+            [sys.executable, str(cli_compat), "check", "--root", str(self.root)],
             capture_output=True,
             text=True,
             check=False,
