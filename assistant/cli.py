@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     p_ask = sub.add_parser("ask", help="Send a natural-language request")
     p_ask.add_argument("prompt", nargs="+")
 
+    sub.add_parser("chat", help="Interactive Inator AI Assistant REPL")
+
     p_run = sub.add_parser("run", help="Invoke a typed tool directly")
     p_run.add_argument("tool")
     p_run.add_argument("--args", default="{}", help="JSON object of tool arguments")
@@ -125,6 +127,45 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return 0 if res.ok else 1
+
+    if ns.cmd == "chat":
+        print("Inator AI Assistant (type /help, /status, /audit, /kill, or /exit)")
+        while True:
+            try:
+                line = input("inator-ai> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                break
+            if not line:
+                continue
+            if line in ("/exit", "/quit", "exit", "quit"):
+                break
+            if line == "/help":
+                print("Commands: /status, /audit, /kill, /unkill, /exit | Or ask in plain English.")
+                continue
+            if line == "/status":
+                ok, msg = broker.audit.verify_chain()
+                print(json.dumps({"killed": broker.policy.is_killed(), "audit_valid": ok, "audit_info": msg}))
+                continue
+            if line == "/audit":
+                print(json.dumps(broker.audit.read_all()[-5:], indent=2))
+                continue
+            if line == "/kill":
+                broker.policy.activate_kill_switch("chat /kill")
+                print("KILL SWITCH ACTIVE")
+                continue
+            if line == "/unkill":
+                broker.policy.clear_kill_switch()
+                print("Kill switch cleared.")
+                continue
+
+            proposed, backend = propose_action(line)
+            if proposed is None:
+                print(f"[{backend}] No matching typed tool. Try: 'system info', 'inv doctor', 'status of sddm'.")
+                continue
+            res = broker.call(request=line, reason=proposed.reason, tool=proposed.tool, args=proposed.args)
+            print(json.dumps({"tool": proposed.tool, "decision": res.decision, "ok": res.ok, "output": res.output}, indent=2))
+        return 0
 
     return 2
 

@@ -33,6 +33,7 @@ tier0_tools = [
   "journal_tail",
   "inv_list",
   "inv_search",
+  "inv_doctor",
 ]
 
 # Tier 1: Reversible changes in declared write_roots (allow, logged, snapshot before write)

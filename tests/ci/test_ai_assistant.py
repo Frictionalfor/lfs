@@ -152,6 +152,15 @@ class AIAssistantTests(unittest.TestCase):
         # Audit entry count matches total broker calls (2)
         self.assertEqual(len(self.audit.read_all()), 2)
 
+    def test_offline_routes_doctor_and_journal(self) -> None:
+        doc = offline_route("run system health doctor")
+        assert doc is not None
+        self.assertEqual(doc.tool, "inv_doctor")
+
+        jrn = offline_route("show recent journal logs")
+        assert jrn is not None
+        self.assertEqual(jrn.tool, "journal_tail")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

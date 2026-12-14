@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Inator AI Assistant
+GenericName=Policy-Gated System Assistant
+Comment=Inspect system health, packages, and logs with audited tool access
+Exec=konsole -e inator-ai chat
+Icon=inator-logo
+Terminal=false
+Categories=System;
+Keywords=ai;assistant;inv;systemd;inator;

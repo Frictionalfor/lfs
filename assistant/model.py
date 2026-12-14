@@ -49,6 +49,10 @@ def offline_route(prompt: str) -> ProposedAction | None:
         return ProposedAction("inv_search", {"query": m.group(1)}, f"search inv packages for {m.group(1)}")
     if m := re.search(r"(?:install\s+package|inv\s+install)\s+([a-z0-9._+-]+)", low):
         return ProposedAction("inv_install", {"package": m.group(1)}, f"install package {m.group(1)}")
+    if "doctor" in low or "health" in low or "failed service" in low:
+        return ProposedAction("inv_doctor", {}, "run read-only system and package health check")
+    if "journal" in low or "logs" in low or "dmesg" in low:
+        return ProposedAction("journal_tail", {"lines": 30}, "inspect recent systemd journal entries")
     if "undo" in low:
         return ProposedAction("undo_last_edit", {}, "undo last workspace file edit")
     return None
@@ -57,15 +61,16 @@ def offline_route(prompt: str) -> ProposedAction | None:
 def propose_action(prompt: str) -> tuple[ProposedAction | None, str]:
     """Ask configured backend (Ollama or OpenAI-compatible) or fall back to offline_route."""
     backend = os.environ.get("INATOR_AI_BACKEND", "offline").lower()
+    system_prompt = (
+        "Return ONLY a JSON object with keys tool, args, reason. "
+        "Valid tools: list_files, read_file, system_info, service_status, journal_tail, "
+        "inv_list, inv_search, inv_doctor, write_workspace_file, mkdir_workspace, undo_last_edit, "
+        "inv_install, service_restart."
+    )
+
     if backend == "ollama":
         url = os.environ.get("INATOR_OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
         model = os.environ.get("INATOR_AI_MODEL", "llama3.2")
-        system_prompt = (
-            "Return ONLY a JSON object with keys tool, args, reason. "
-            "Valid tools: list_files, read_file, system_info, service_status, journal_tail, "
-            "inv_list, inv_search, write_workspace_file, mkdir_workspace, undo_last_edit, "
-            "inv_install, service_restart."
-        )
         body = json.dumps({"model": model, "prompt": f"{system_prompt}\nRequest: {prompt}", "stream": False}).encode()
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
         try:
@@ -81,6 +86,39 @@ def propose_action(prompt: str) -> tuple[ProposedAction | None, str]:
                 f"ollama:{model}",
             )
         except (urllib.error.URLError, json.JSONDecodeError, KeyError, TimeoutError):
+            pass
+
+    if backend == "openai":
+        url = os.environ.get("INATOR_OPENAI_URL", "https://api.openai.com/v1/chat/completions")
+        model = os.environ.get("INATOR_AI_MODEL", "gpt-4o-mini")
+        api_key = os.environ.get("INATOR_OPENAI_API_KEY", "")
+        headers = {"Content-Type": "application/json"}
+        if api_key:
+            # Key stays in executor/provider boundary and never enters model context or audit log
+            headers["Authorization"] = f"Bearer {api_key}"
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": 0,
+        }
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            content = data["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            return (
+                ProposedAction(
+                    tool=str(parsed["tool"]),
+                    args=dict(parsed.get("args", {})),
+                    reason=str(parsed.get("reason", "model proposal")),
+                ),
+                f"openai:{model}",
+            )
+        except (urllib.error.URLError, json.JSONDecodeError, KeyError, IndexError, TimeoutError):
             pass
 
     return offline_route(prompt), "offline"
