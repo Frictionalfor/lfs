@@ -70,7 +70,7 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
                      24, y, width - 210, e->name, 1, row_h - 4);
         wl_draw_text(cr, app->theme.font_mono,
                      is_sel ? app->theme.accent_fg : app->theme.fg_muted,
-                     width - 180, y, 156, e->exec, 1, row_h - 4);
+                     width - 180, y, 156, e->exec_cmd, 1, row_h - 4);
     }
 
     if (st->filtered_count == 0) {
