@@ -120,7 +120,53 @@ class ToolExecutor:
             "inv_check": inv_chk,
         }
 
-    # --- Tier 1: Reversible writes with pre-write snapshots ---
+    def _tool_desktop_window_list(self, _args: dict[str, Any]) -> dict[str, Any]:
+        if self.dry_run:
+            return {"ok": True, "dry_run": True, "windows": ["konsole", "dolphin"]}
+        return self._run_cmd(["qdbus6", "org.kde.KWin", "/WindowsRunner", "org.kde.krunner1.Match", ""])
+
+    # --- Tier 1: Reversible writes & typed desktop actions ---
+
+    ALLOWED_APPS = {
+        "dolphin": ["dolphin"],
+        "konsole": ["konsole"],
+        "firefox": ["firefox"],
+        "kate": ["kate"],
+        "okular": ["okular"],
+        "systemsettings": ["systemsettings"],
+    }
+
+    def _tool_desktop_open_app(self, args: dict[str, Any]) -> dict[str, Any]:
+        app = str(args.get("app", "")).strip().lower()
+        argv = self.ALLOWED_APPS.get(app)
+        if not argv:
+            return {"ok": False, "error": f"app '{app}' not in allowlist: {sorted(self.ALLOWED_APPS)}"}
+        if self.dry_run:
+            return {"ok": True, "dry_run": True, "launched": argv}
+        subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return {"ok": True, "launched": app}
+
+    def _tool_desktop_open_url(self, args: dict[str, Any]) -> dict[str, Any]:
+        url = str(args.get("url", "")).strip()
+        if not (url.startswith("https://") or url.startswith("http://")):
+            return {"ok": False, "error": "only http:// and https:// URLs are allowed"}
+        if self.dry_run:
+            return {"ok": True, "dry_run": True, "url": url}
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return {"ok": True, "url": url}
+
+    def _tool_desktop_set_wallpaper(self, args: dict[str, Any]) -> dict[str, Any]:
+        path = str(args.get("path", "/usr/share/wallpapers/Inator/contents/images/2720x1530.png")).strip()
+        if self.dry_run:
+            return {"ok": True, "dry_run": True, "wallpaper": path}
+        return self._run_cmd(["plasma-apply-wallpaperimage", path])
+
+    def _tool_desktop_notify(self, args: dict[str, Any]) -> dict[str, Any]:
+        title = str(args.get("title", "Inator Assistant"))[:80]
+        body = str(args.get("body", ""))[:240]
+        if self.dry_run:
+            return {"ok": True, "dry_run": True, "title": title, "body": body}
+        return self._run_cmd(["notify-send", title, body])
 
     def _tool_mkdir_workspace(self, args: dict[str, Any]) -> dict[str, Any]:
         target = self._resolve_user_path(str(args.get("path", "")))

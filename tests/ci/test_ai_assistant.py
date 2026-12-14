@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from assistant.audit import AuditLog
 from assistant.broker import ToolBroker
+from assistant.gui import AgenticSession
 from assistant.model import offline_route
 from assistant.policy_engine import PolicyEngine
 from assistant.tools import ToolExecutor
@@ -160,6 +161,35 @@ class AIAssistantTests(unittest.TestCase):
         jrn = offline_route("show recent journal logs")
         assert jrn is not None
         self.assertEqual(jrn.tool, "journal_tail")
+
+    def test_desktop_actions_and_agentic_session(self) -> None:
+        broker = ToolBroker(policy=self.policy, audit=self.audit, executor=self.executor)
+        session = AgenticSession(broker=broker)
+        self.assertEqual(session.mode, "desktop")
+        self.assertEqual(session.toggle_mode(), "agentic")
+
+        r_app = session.submit("open dolphin")
+        assert r_app is not None
+        self.assertTrue(r_app.ok)
+        self.assertEqual(session.steps[-1].status, "done")
+
+        r_wp = broker.call(
+            request="wp",
+            reason="set wp",
+            tool="desktop_set_wallpaper",
+            args={"path": "/usr/share/wallpapers/Inator/contents/images/2720x1530.png"},
+        )
+        self.assertTrue(r_wp.ok)
+
+        # Denied wallpaper path inside .ssh
+        r_bad_wp = broker.call(
+            request="bad wp",
+            reason="leak",
+            tool="desktop_set_wallpaper",
+            args={"path": str(self.home / ".ssh" / "id_ed25519.png")},
+        )
+        self.assertFalse(r_bad_wp.ok)
+        self.assertEqual(r_bad_wp.decision, "deny")
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ def default_state_dir() -> Path:
     return Path.home() / ".local" / "state" / "inator-assistant"
 
 
-def build_broker(*, state_dir: Path, dry_run: bool = False, yes_prompt: bool = True) -> ToolBroker:
+def build_broker(*, state_dir: Path, dry_run: bool = False, yes_prompt: bool = True, confirm_fn: Any = None) -> ToolBroker:
     pkg_dir = Path(__file__).resolve().parent
     policy = PolicyEngine(
         pkg_dir / "policy" / "policy.toml",
@@ -40,7 +40,7 @@ def build_broker(*, state_dir: Path, dry_run: bool = False, yes_prompt: bool = T
         ans = input(f"[Tier-2 CONFIRM] {tool}: `{command_preview}` — proceed? [y/N]: ").strip().lower()
         return ans in ("y", "yes")
 
-    return ToolBroker(policy=policy, audit=audit, executor=executor, confirm_fn=confirm_prompt)
+    return ToolBroker(policy=policy, audit=audit, executor=executor, confirm_fn=confirm_fn or confirm_prompt)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ask.add_argument("prompt", nargs="+")
 
     sub.add_parser("chat", help="Interactive Inator AI Assistant REPL")
+    sub.add_parser("gui", help="Launch Veda-style Desktop/Agentic Mode Qt 6 shell")
 
     p_run = sub.add_parser("run", help="Invoke a typed tool directly")
     p_run.add_argument("tool")
@@ -166,6 +167,11 @@ def main(argv: list[str] | None = None) -> int:
             res = broker.call(request=line, reason=proposed.reason, tool=proposed.tool, args=proposed.args)
             print(json.dumps({"tool": proposed.tool, "decision": res.decision, "ok": res.ok, "output": res.output}, indent=2))
         return 0
+
+    if ns.cmd == "gui":
+        from assistant.gui import launch_gui
+
+        return launch_gui(lambda confirm_fn=None: build_broker(state_dir=ns.state_dir, dry_run=ns.dry_run, confirm_fn=confirm_fn))
 
     return 2
 
