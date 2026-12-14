@@ -192,3 +192,16 @@ Entry template:
   - Every image path in `README.md` is relative, resolves cleanly to a tracked PNG under `assets/`, and contains zero broken links.
 - Decision or change: closed `D-01` (`Inator`) in [DECISIONS.md](DECISIONS.md#d-01--project-name).
 - Next: leave `branding-inator` unmerged from `main` as instructed, integrate `assets/` into the Inator desktop (`desktop-polish-and-apps`), and finish Stage A/B app builds.
+
+## 2026-12-14 — M10 — Stage A/B1/B2 apps, `inv` rename, LFS CI suite, and KDE Plasma 6 migration (`D-13`)
+- Agent: Foder (`Antigravity`).
+- Ran: `SOURCES_IMG=~/lfs-work/vm/apps-a-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/17-build-apps-a.sh"` and `19-build-apps-b1.sh`
+- Result: `[PASS] 17-build-apps-a.sh complete.` (`cmake`, `lua`, `pipewire`, `wireplumber`, `neovim v0.13.0`, `swaybg`, `grim`, `wl-clipboard`, `htop`, `7zip`, `zip`) and `[PASS] 19-build-apps-b1.sh complete.` (`xorg-lib7`, `mesa-gl`, `cairo-xlib`, `gtk-3.24.52`, `poppler`, `epdfview`, `evince-48.4`, `xarchiver`, `pulseaudio`, `imv`). Reclaimed `apps-a-sources.img` and `apps-b1-sources.img`.
+- Ran: `make -C pkg test` (after renaming CLI to `inv` with `lfspkg` symlink) and `tests/ci/*` (`test_recipes_and_manifests.py`, `test_docs_and_assets.py`, `test_desktop_configs.py`, `test_inv_e2e.sh`)
+- Result: `5/5` pkg tests OK; all 4 `tests/ci/` validation scripts passed; added `shellcheck -S error` and `desktop-file-validate` to `.github/workflows/ci.yml` (`PR #9`, `54d114b`).
+- Ran: `VM_CPUS=6 SOURCES_IMG=~/lfs-work/vm/apps-b2-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/21-build-apps-b2.sh"` (after installing official prebuilt `Mozilla Firefox 162.0` wrapper)
+- Result: `[PASS] 21-build-apps-b2.sh complete.` (`clang 22.1.8`, `rustc 1.97.1`, `node v24.19.0`, `cbindgen 0.29.4`, `cargo-c 0.10.24`, `librsvg 2.62.3`, `Mozilla Firefox 162.0`, `gnumeric 1.12.61`, `inv`); trimmed `858.4 MiB`; reclaimed `apps-b2-sources.img` and `firefox-prebuilt.img`.
+- Ran: owner decision `D-13` (`KDE Plasma 6 + SDDM` superseding `D-04` Labwc) in [DECISIONS.md](DECISIONS.md), cleaned `/home/lfsuser/.config/{labwc,lfs-desktop,foot,nvim}` and `/etc/xdg/labwc` in `lfs-disk.qcow2` (`PR #13`, `2b2c980`), added `config/kde-versions.env` + `22-fetch-kde.sh` + `23-build-kde.sh` (`PR #14`, `82a7437`), integrated `Nadir-Alishly/kde-plasma-rice` themes (`ROUNDED-COLOR-OPAQUE-CUSTOM`, `Sweet-Dark-transparent-Custom`) with `InatorTuxDesktopWallpaper.png` (`PR #15`, `ebf3853`), and fixed chroot bind-mounts in `23-build-kde.sh` (`PR #16`, `7e3d60d`).
+- Ran: `bash scripts/build/22-fetch-kde.sh` -> started `VM_CPUS=6 SOURCES_IMG=~/lfs-work/vm/kde-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/23-build-kde.sh"`
+- Result: `[PASS] 22-fetch-kde.sh complete.` (`~/lfs-work/vm/kde-sources.img`, `1.8G`, MD5-verified); `23-build-kde.sh` built `duktape`, `polkit`, `double-conversion`, `boost`, `vulkan-headers`, `vulkan-loader`, and `xcb-util-*`, and is currently compiling `qt-everywhere-src-6.11.2`.
+- Next: complete `23-build-kde.sh` (`Qt 6`, `KF6`, `Plasma 6`, `SDDM`, `Konsole`, `Dolphin`), verify SDDM/KDE GUI boot in QEMU, reclaim `kde-sources.img`, and update `JOURNAL.md` with final verification output.
