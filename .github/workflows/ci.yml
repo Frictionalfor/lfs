@@ -49,11 +49,8 @@ jobs:
       - name: Validate KDE Plasma 6 manifests, themes, and defaults
         run: python3 tests/ci/test_kde_configs.py
 
-      - name: Validate Inator AI Assistant policy, broker, and audit chain
-        run: python3 tests/ci/test_ai_assistant.py
-
-      - name: Compile-check Python packages (pkg, installer, assistant)
-        run: python3 -m compileall -q pkg installer assistant
+      - name: Compile-check Python packages (pkg and installer)
+        run: python3 -m compileall -q pkg installer
 
   component-tests:
     name: Build desktop and run unit tests (desktop, pkg, installer)
@@ -66,7 +63,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc make pkg-config openssl zstd tar desktop-file-utils \
+            gcc g++ make pkg-config openssl libssl-dev zstd tar desktop-file-utils \
             libwayland-dev libwayland-bin wayland-protocols \
             libcairo2-dev libpango1.0-dev libxkbcommon-dev libdbus-1-dev
 
@@ -85,3 +82,8 @@ jobs:
 
       - name: Run M9 installer and recovery unit tests
         run: make -C installer test
+
+      - name: Build C++20 Inator AI Assistant and run acceptance tests
+        run: |
+          make -C assistant test
+          make -C assistant clean
