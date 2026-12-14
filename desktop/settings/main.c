@@ -18,7 +18,13 @@ typedef struct {
     int logo_loaded;
 } settings_state_t;
 
-static const char *THEMES[] = {"midnight", "daylight", "amber"};
+static const char *THEMES[] = {
+    "inator-dark", "tokyo-night", "catppuccin",
+    "gruvbox", "nord", "rose-pine",
+    "kanagawa", "everforest", "midnight",
+    "daylight", "amber",
+};
+#define NUM_THEMES ((int)(sizeof(THEMES) / sizeof(THEMES[0])))
 static const char *SVCS[] = {
     "seatd.service",
     "sshd.service",
@@ -102,28 +108,37 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     int body_y = 74;
     if (st->active_tab == 0) {
         char hdr[160];
-        snprintf(hdr, sizeof(hdr), "Active Theme: %s  (click a theme or press m / d / a)", app->theme.name);
+        snprintf(hdr, sizeof(hdr), "Active Theme: %s  (click any preset or press w / g)", app->theme.name);
         wl_draw_text(cr, app->theme.font_ui, app->theme.fg, 22, body_y, width - 44, hdr, 0, 24);
 
-        for (int i = 0; i < 3; i++) {
-            int y = body_y + 42 + i * 58;
+        for (int i = 0; i < NUM_THEMES; i++) {
+            int col = i % 3;
+            int row = i / 3;
+            int bx = 22 + col * 202;
+            int by = body_y + 34 + row * 50;
             bool cur = (strcmp(app->theme.name, THEMES[i]) == 0);
             wl_set_rgba(cr, cur ? app->theme.accent : app->theme.surface_alt);
-            wl_draw_rounded_rect(cr, 22, y, width - 44, 46, 6.0);
+            wl_draw_rounded_rect(cr, bx, by, 192, 42, 8.0);
             cairo_fill(cr);
 
             char label[96];
-            snprintf(label, sizeof(label), "%s%s", THEMES[i], cur ? "   [active]" : "");
+            snprintf(label, sizeof(label), "%s%s", THEMES[i], cur ? " *" : "");
             wl_draw_text(cr, app->theme.font_ui, cur ? app->theme.accent_fg : app->theme.fg,
-                         38, y, width - 76, label, 1, 46);
+                         bx + 14, by, 164, label, 1, 42);
         }
 
-        int wp_y = body_y + 224;
+        int act_y = body_y + 244;
         wl_set_rgba(cr, app->theme.bg);
-        wl_draw_rounded_rect(cr, 22, wp_y, width - 44, 44, 6.0);
+        wl_draw_rounded_rect(cr, 22, act_y, 290, 42, 8.0);
         cairo_fill(cr);
         wl_draw_text(cr, app->theme.font_ui, app->theme.accent,
-                     38, wp_y, width - 76, "Cycle Wallpaper (click here or press w)", 1, 44);
+                     36, act_y, 262, "Cycle Wallpaper (w)", 1, 42);
+
+        wl_set_rgba(cr, app->theme.bg);
+        wl_draw_rounded_rect(cr, 326, act_y, 292, 42, 8.0);
+        cairo_fill(cr);
+        wl_draw_text(cr, app->theme.font_ui, app->theme.accent,
+                     340, act_y, 264, "Toggle Widgets (g / Super+W)", 1, 42);
     } else if (st->active_tab == 1) {
         if (!st->logo_loaded) {
             st->logo_loaded = 1;
@@ -199,8 +214,15 @@ static void on_key(wl_app_t *app, xkb_keysym_t sym, const char *utf8, uint32_t m
         apply_theme(app, "daylight");
     } else if (sym == XKB_KEY_a) {
         apply_theme(app, "amber");
+    } else if (sym == XKB_KEY_i) {
+        apply_theme(app, "inator-dark");
+    } else if (sym == XKB_KEY_t) {
+        apply_theme(app, "tokyo-night");
     } else if (sym == XKB_KEY_w) {
         cycle_wallpaper(app);
+    } else if (sym == XKB_KEY_g) {
+        int rc = system("lfs-toggle-widgets >/dev/null 2>&1");
+        (void)rc;
     }
 }
 
@@ -218,17 +240,27 @@ static void on_pointer(wl_app_t *app, int x, int y, uint32_t button, bool presse
             }
         }
     }
-    if (st->active_tab == 0 && x >= 22 && x <= app->width - 22) {
-        for (int i = 0; i < 3; i++) {
-            int ty = 116 + i * 58;
-            if (y >= ty && y <= ty + 46) {
+    if (st->active_tab == 0) {
+        for (int i = 0; i < NUM_THEMES; i++) {
+            int col = i % 3;
+            int row = i / 3;
+            int bx = 22 + col * 202;
+            int by = 108 + row * 50;
+            if (x >= bx && x <= bx + 192 && y >= by && y <= by + 42) {
                 apply_theme(app, THEMES[i]);
                 return;
             }
         }
-        if (y >= 298 && y <= 342) {
-            cycle_wallpaper(app);
-            return;
+        if (y >= 318 && y <= 360) {
+            if (x >= 22 && x <= 312) {
+                cycle_wallpaper(app);
+                return;
+            }
+            if (x >= 326 && x <= 618) {
+                int rc = system("lfs-toggle-widgets >/dev/null 2>&1");
+                (void)rc;
+                return;
+            }
         }
     }
 }
@@ -241,7 +273,7 @@ int main(void) {
     wl_app_config_t cfg = {
         .mode = WL_APP_XDG,
         .app_id = "lfs-settings",
-        .title = "LFS Distro Settings",
+        .title = "Inator Settings",
         .width = 640,
         .height = 420,
         .tick_ms = 0,

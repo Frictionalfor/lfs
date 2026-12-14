@@ -21,6 +21,8 @@ typedef struct {
     int btn_editor_x1, btn_editor_x2;
     int btn_browser_x1, btn_browser_x2;
     int btn_term_x1, btn_term_x2;
+    int btn_widgets_x1, btn_widgets_x2;
+    int btn_theme_x1, btn_theme_x2;
 } panel_state_t;
 
 static void update_status(panel_state_t *st) {
@@ -149,32 +151,48 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     st->btn_term_x2 = 502;
     draw_button(cr, app, st->btn_term_x1, st->btn_term_x2 - st->btn_term_x1, height, "Term", false, NULL);
 
-    /* Center title pill */
+    /* Center Omarchy status pill: host + active theme */
     char center[160];
-    snprintf(center, sizeof(center), "Inator  |  %.48s  (%.48s)", st->host_buf, app->theme.name);
-    if (width > 1060) {
+    snprintf(center, sizeof(center), "Inator  |  %.48s  [%.48s]", st->host_buf, app->theme.name);
+    int rpill_w = 456;
+    int widgets_w = 72;
+    int theme_w = 68;
+    int rpill_x = width - rpill_w - widgets_w - theme_w - 24;
+    if (rpill_x > 520) {
         wl_set_rgba(cr, app->theme.surface);
-        wl_draw_rounded_rect(cr, 514, 5, width - 1030, height - 10, 6.0);
+        wl_draw_rounded_rect(cr, 514, 5, rpill_x - 522, height - 10, 6.0);
         cairo_fill(cr);
         wl_draw_text(cr, app->theme.font_ui, app->theme.fg_muted,
-                     524, 0, width - 1050, center, 1, height);
+                     524, 0, rpill_x - 542, center, 1, height);
+    }
+
+    /* Right quick-toggle pills: Widgets + Theme + Status */
+    st->btn_widgets_x1 = width - rpill_w - widgets_w - theme_w - 16;
+    st->btn_widgets_x2 = st->btn_widgets_x1 + widgets_w;
+    if (st->btn_widgets_x1 > 510) {
+        draw_button(cr, app, st->btn_widgets_x1, widgets_w, height, "Widgets", false, NULL);
+    }
+
+    st->btn_theme_x1 = width - rpill_w - theme_w - 12;
+    st->btn_theme_x2 = st->btn_theme_x1 + theme_w;
+    if (st->btn_theme_x1 > 510) {
+        draw_button(cr, app, st->btn_theme_x1, theme_w, height, "Theme", false, NULL);
     }
 
     /* Right status pill: RAM | Network | Clock */
     char right[200];
     snprintf(right, sizeof(right), "%s  |  %s  |  %s", st->mem_buf, st->ip_buf, st->clock_buf);
-    int rpill_w = 492;
-    int rpill_x = width - rpill_w - 8;
-    if (rpill_x > 510) {
+    int stat_x = width - rpill_w - 8;
+    if (stat_x > 510) {
         wl_set_rgba(cr, app->theme.surface_alt);
-        wl_draw_rounded_rect(cr, rpill_x, 5, rpill_w, height - 10, 6.0);
+        wl_draw_rounded_rect(cr, stat_x, 5, rpill_w, height - 10, 6.0);
         cairo_fill(cr);
         wl_set_rgba(cr, app->theme.border);
         cairo_set_line_width(cr, 1.0);
-        wl_draw_rounded_rect(cr, rpill_x + 0.5, 5.5, rpill_w - 1, height - 11, 6.0);
+        wl_draw_rounded_rect(cr, stat_x + 0.5, 5.5, rpill_w - 1, height - 11, 6.0);
         cairo_stroke(cr);
         wl_draw_text(cr, app->theme.font_mono, app->theme.fg,
-                     rpill_x + 12, 0, rpill_w - 24, right, 1, height);
+                     stat_x + 12, 0, rpill_w - 24, right, 1, height);
     }
 }
 
@@ -195,6 +213,10 @@ static void on_pointer(wl_app_t *app, int x, int y, uint32_t button, bool presse
         spawn_cmd("lfs-open-app browser");
     } else if (x >= st->btn_term_x1 && x <= st->btn_term_x2) {
         spawn_cmd("foot");
+    } else if (x >= st->btn_widgets_x1 && x <= st->btn_widgets_x2) {
+        spawn_cmd("lfs-toggle-widgets");
+    } else if (x >= st->btn_theme_x1 && x <= st->btn_theme_x2) {
+        spawn_cmd("lfs-settings");
     }
 }
 
