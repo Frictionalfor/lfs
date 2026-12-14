@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QConicalGradient>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QKeySequence>
@@ -11,11 +12,14 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPen>
 #include <QPushButton>
 #include <QShortcut>
 #include <QSplitter>
 #include <QTabWidget>
 #include <QTextEdit>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -23,6 +27,43 @@
 #include <filesystem>
 
 namespace {
+
+class InatorRingWidget : public QWidget {
+public:
+    explicit InatorRingWidget(QWidget* parent = nullptr) : QWidget(parent) {
+        setFixedSize(48, 48);
+        auto* timer = new QTimer(this);
+        connect(timer, &QTimer::timeout, this, [this]() {
+            angle_ = (angle_ + 6) % 360;
+            update();
+        });
+        timer->start(33);
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        QRectF r(6, 6, width() - 12, height() - 12);
+        QConicalGradient grad(r.center(), static_cast<qreal>(angle_));
+        grad.setColorAt(0.0, QColor("#22d3ee"));
+        grad.setColorAt(0.35, QColor("#818cf8"));
+        grad.setColorAt(0.7, QColor("#c084fc"));
+        grad.setColorAt(1.0, QColor("#22d3ee"));
+        QPen pen(QBrush(grad), 4.0, Qt::SolidLine, Qt::RoundCap);
+        p.setPen(pen);
+        p.drawEllipse(r);
+
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor("#0d121d"));
+        p.drawEllipse(r.adjusted(6, 6, -6, -6));
+        p.setBrush(QColor("#22d3ee"));
+        p.drawEllipse(r.center(), 4.0, 4.0);
+    }
+
+private:
+    int angle_ = 0;
+};
 
 std::filesystem::path default_state_dir() {
     if (const char* env = std::getenv("INATOR_AI_STATE_DIR")) return std::filesystem::path(env);
@@ -52,8 +93,8 @@ int main(int argc, char** argv) {
     inator::SettingsStore store;
 
     QMainWindow win;
-    win.setWindowTitle("Inator AI Assistant — Desktop & Agentic Mode");
-    win.resize(540, 680);
+    win.setWindowTitle("Inator AI — Desktop & Agentic Mode (Super+A)");
+    win.resize(560, 700);
     win.setStyleSheet(
         "QMainWindow, QWidget { background: #090c12; color: #e2e8f0; font-family: monospace; }"
         "QTabWidget::pane { border: 1px solid #232a3b; border-radius: 8px; }"
@@ -83,16 +124,18 @@ int main(int argc, char** argv) {
     auto* tabs = new QTabWidget(&win);
     win.setCentralWidget(tabs);
 
-    // --- Tab 1: Assistant (Desktop Mode <-> Agentic Mode) ---
+    // --- Tab 1: Assistant (Veda-inspired Desktop Mode <-> Agentic Mode) ---
     auto* agent_tab = new QWidget();
     auto* outer = new QVBoxLayout(agent_tab);
 
     auto* top_bar = new QHBoxLayout();
-    auto* ring_label = new QLabel("◉ INATOR AI  [Desktop Mode]");
+    auto* ring = new InatorRingWidget();
+    auto* ring_label = new QLabel("INATOR AI  [Desktop Mode]");
     ring_label->setStyleSheet("color: #22d3ee; font-weight: bold; font-size: 14px;");
     auto* mode_btn = new QPushButton("Agentic Mode (Ctrl+Shift+A)");
     auto* kill_btn = new QPushButton("Kill Switch");
     kill_btn->setStyleSheet("background: #7f1d1d; border-color: #ef4444; color: #fecaca;");
+    top_bar->addWidget(ring);
     top_bar->addWidget(ring_label);
     top_bar->addStretch();
     top_bar->addWidget(mode_btn);
@@ -101,12 +144,32 @@ int main(int argc, char** argv) {
 
     auto* splitter = new QSplitter(Qt::Horizontal);
     auto* steps_list = new QListWidget();
+
+    auto* stage_pane = new QWidget();
+    auto* stage_layout = new QVBoxLayout(stage_pane);
+    stage_layout->setContentsMargins(0, 0, 0, 0);
     auto* stage_box = new QTextEdit();
     stage_box->setReadOnly(true);
     stage_box->setPlainText("Ask Inator to check system health, open apps, inspect logs, or manage inv packages.");
-    stage_box->hide();
+    stage_layout->addWidget(stage_box, 1);
+
+    // Veda-inspired App Shelf at the foot of the Stage
+    auto* shelf_bar = new QHBoxLayout();
+    for (const char* app_name : {"dolphin", "konsole", "firefox", "kate", "systemsettings"}) {
+        auto* btn = new QPushButton(QString("Launch %1").arg(app_name));
+        QObject::connect(btn, &QPushButton::clicked, [&, app_name]() {
+            auto res = session.submit(std::string("open ") + app_name);
+            const auto& last = session.steps().back();
+            steps_list->addItem((last.status == "done" ? "✔ " : "✖ ") + QString::fromStdString(last.title));
+            if (res) stage_box->setPlainText(QString::fromStdString(res->output.json_text));
+        });
+        shelf_bar->addWidget(btn);
+    }
+    stage_layout->addLayout(shelf_bar);
+    stage_pane->hide();
+
     splitter->addWidget(steps_list);
-    splitter->addWidget(stage_box);
+    splitter->addWidget(stage_pane);
     outer->addWidget(splitter, 1);
 
     auto* input_bar = new QHBoxLayout();
@@ -120,16 +183,16 @@ int main(int argc, char** argv) {
     auto toggle_mode = [&]() {
         std::string m = session.toggle_mode();
         if (m == "agentic") {
-            ring_label->setText("◉ INATOR AI  [Agentic Mode]");
+            ring_label->setText("INATOR AI  [Agentic Mode]");
             mode_btn->setText("Desktop Mode (Ctrl+Shift+A)");
-            stage_box->show();
+            stage_pane->show();
             win.showFullScreen();
         } else {
-            ring_label->setText("◉ INATOR AI  [Desktop Mode]");
+            ring_label->setText("INATOR AI  [Desktop Mode]");
             mode_btn->setText("Agentic Mode (Ctrl+Shift+A)");
-            stage_box->hide();
+            stage_pane->hide();
             win.showNormal();
-            win.resize(540, 680);
+            win.resize(560, 700);
         }
     };
     QObject::connect(mode_btn, &QPushButton::clicked, toggle_mode);
