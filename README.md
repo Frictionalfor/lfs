@@ -33,6 +33,8 @@ Non-goals for now: other architectures beyond `x86_64`, non-systemd init systems
 
 | Document | Purpose |
 |---|---|
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Complete Inator user guide: booting, desktop shortcuts, themes, widgets, apps, and `inv` package manager |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | What can fail (host, VM, build recipes, `inv`, Wayland desktop, CI) and how to fix it |
 | [AGENT.md](AGENT.md) | Repository workflow, attribution, safety, and branch rules for AI agents |
 | [docs/VISION.md](docs/VISION.md) | What Inator is building and why |
 | [docs/MILESTONES.md](docs/MILESTONES.md) | M0–M10 acceptance criteria |
