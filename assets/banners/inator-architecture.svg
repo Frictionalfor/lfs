@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" width="860" height="220" role="img" aria-label="Inator Boot to Desktop Animated Architecture">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#121620"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <path id="track1" d="M 155 110 L 205 110"/>
+    <path id="track2" d="M 325 110 L 375 110"/>
+    <path id="track3" d="M 495 110 L 545 110"/>
+    <path id="track4" d="M 665 110 L 715 110"/>
+    <path id="subtrack" d="M 435 148 L 435 174 L 775 174 L 775 148"/>
+  </defs>
+
+  <rect width="860" height="220" rx="10" fill="url(#archBg)" stroke="#232936" stroke-width="1"/>
+  <text x="24" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#7d8590" letter-spacing="1.5">INATOR // BOOT-TO-DESKTOP PIPELINE</text>
+
+  <!-- Connecting circuit lines -->
+  <g stroke="#2a3244" stroke-width="2" fill="none">
+    <use href="#track1"/>
+    <use href="#track2"/>
+    <use href="#track3"/>
+    <use href="#track4"/>
+    <use href="#subtrack" stroke-dasharray="4 4"/>
+  </g>
+
+  <!-- Animated signal pulses along circuit traces -->
+  <circle r="3.5" fill="#38bdf8" filter="url(#glow)">
+    <animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#track1"/></animateMotion>
+  </circle>
+  <circle r="3.5" fill="#818cf8" filter="url(#glow)">
+    <animateMotion dur="1.4s" begin="0.35s" repeatCount="indefinite"><mpath href="#track2"/></animateMotion>
+  </circle>
+  <circle r="3.5" fill="#c084fc" filter="url(#glow)">
+    <animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite"><mpath href="#track3"/></animateMotion>
+  </circle>
+  <circle r="3.5" fill="#34d399" filter="url(#glow)">
+    <animateMotion dur="1.4s" begin="1.05s" repeatCount="indefinite"><mpath href="#track4"/></animateMotion>
+  </circle>
+  <circle r="3" fill="#f59e0b" filter="url(#glow)">
+    <animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#subtrack"/></animateMotion>
+  </circle>
+
+  <!-- Node 1: OVMF + GRUB -->
+  <g transform="translate(35, 72)">
+    <rect width="120" height="76" rx="8" fill="#141923" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e6edf3">UEFI / OVMF</text>
+    <text x="60" y="50" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7d8590">GRUB 2.14</text>
+  </g>
+
+  <!-- Node 2: Kernel -->
+  <g transform="translate(205, 72)">
+    <rect width="120" height="76" rx="8" fill="#141923" stroke="#818cf8" stroke-width="1.2"/>
+    <text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e6edf3">Linux 7.1.8</text>
+    <text x="60" y="50" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7d8590">x86_64 KVM</text>
+  </g>
+
+  <!-- Node 3: systemd + inv -->
+  <g transform="translate(375, 72)">
+    <rect width="120" height="76" rx="8" fill="#141923" stroke="#c084fc" stroke-width="1.2"/>
+    <text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e6edf3">systemd 261</text>
+    <text x="60" y="50" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7d8590">Glibc 2.44</text>
+  </g>
+
+  <!-- Node 4: SDDM -->
+  <g transform="translate(545, 72)">
+    <rect width="120" height="76" rx="8" fill="#141923" stroke="#34d399" stroke-width="1.2"/>
+    <text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e6edf3">SDDM 0.21</text>
+    <text x="60" y="50" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7d8590">Qt 6.11.2</text>
+  </g>
+
+  <!-- Node 5: KDE Plasma 6 -->
+  <g transform="translate(715, 72)">
+    <rect width="120" height="76" rx="8" fill="#141923" stroke="#38bdf8" stroke-width="1.5">
+      <animate attributeName="stroke" values="#38bdf8;#34d399;#38bdf8" dur="3s" repeatCount="indefinite"/>
+    </rect>
+    <text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e6edf3">Plasma 6.7</text>
+    <text x="60" y="50" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#7d8590">KWin + Rice</text>
+  </g>
+
+  <!-- Bottom label for inv + ISO -->
+  <rect x="520" y="162" width="170" height="24" rx="5" fill="#141923" stroke="#f59e0b" stroke-width="1"/>
+  <text x="605" y="178" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#fbbf24">inv (Ed25519) + Live ISO</text>
+</svg>
