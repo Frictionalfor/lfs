@@ -2,7 +2,7 @@ CXX ?= g++
 CXXFLAGS ?= -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude
 LDFLAGS ?= -lcrypto
 
-SRCS := src/audit.cpp src/policy_engine.cpp src/tools.cpp src/broker.cpp src/model_voice.cpp
+SRCS := src/audit.cpp src/policy_engine.cpp src/tools.cpp src/broker.cpp src/model_voice.cpp src/config.cpp
 OBJS := $(SRCS:src/%.cpp=build/%.o)
 
 .PHONY: all test clean

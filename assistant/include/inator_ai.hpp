@@ -175,4 +175,29 @@ std::string json_escape(const std::string& s);
 std::string args_to_json(const std::unordered_map<std::string, std::string>& args);
 std::unordered_map<std::string, std::string> parse_flat_json_obj(const std::string& text);
 
+struct AssistantSettings {
+    std::string backend = "offline"; // offline | ollama | openai | anthropic
+    std::string model = "llama3.2";
+    std::string endpoint_url = "http://127.0.0.1:11434";
+    std::string wake_word = "hey inator";
+    bool voice_tts = false;
+    std::string api_key; // stored separately in 0600 secrets.env, never readable by model tools
+};
+
+class SettingsStore {
+public:
+    explicit SettingsStore(std::filesystem::path config_dir = {});
+
+    AssistantSettings load() const;
+    bool save(const AssistantSettings& s) const;
+    const std::filesystem::path& config_path() const { return config_path_; }
+    const std::filesystem::path& secrets_path() const { return secrets_path_; }
+    static std::string mask_secret(const std::string& key);
+
+private:
+    std::filesystem::path config_dir_;
+    std::filesystem::path config_path_;
+    std::filesystem::path secrets_path_;
+};
+
 } // namespace inator
