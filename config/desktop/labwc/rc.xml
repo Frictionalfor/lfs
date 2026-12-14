@@ -2,9 +2,14 @@
 <labwc_config>
   <core>
     <decoration>server</decoration>
-    <gap>0</gap>
+    <gap>6</gap>
     <adaptiveSync>no</adaptiveSync>
   </core>
+
+  <theme>
+    <cornerRadius>8</cornerRadius>
+    <dropShadows>yes</dropShadows>
+  </theme>
 
   <focus>
     <followMouse>no</followMouse>
@@ -38,6 +43,21 @@
     </keybind>
     <keybind key="W-b">
       <action name="Execute" command="lfs-open-app browser"/>
+    </keybind>
+    <keybind key="W-f">
+      <action name="Execute" command="lfs-files"/>
+    </keybind>
+    <keybind key="W-s">
+      <action name="Execute" command="lfs-settings"/>
+    </keybind>
+    <keybind key="W-Left">
+      <action name="SnapToEdge" direction="left"/>
+    </keybind>
+    <keybind key="W-Right">
+      <action name="SnapToEdge" direction="right"/>
+    </keybind>
+    <keybind key="W-Up">
+      <action name="ToggleMaximize"/>
     </keybind>
     <keybind key="Print">
       <action name="Execute" command="lfs-open-app screenshot"/>

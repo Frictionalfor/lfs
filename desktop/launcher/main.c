@@ -40,9 +40,13 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     wl_set_rgba(cr, app->theme.bg);
     wl_draw_rounded_rect(cr, 14, 14, width - 28, 38, 6.0);
     cairo_fill(cr);
+    wl_set_rgba(cr, app->theme.border);
+    cairo_set_line_width(cr, 1.0);
+    wl_draw_rounded_rect(cr, 14.5, 14.5, width - 29, 37, 6.0);
+    cairo_stroke(cr);
 
     char prompt[160];
-    snprintf(prompt, sizeof(prompt), "> %.128s_", st->query);
+    snprintf(prompt, sizeof(prompt), "Inator > %.116s_", st->query);
     wl_draw_text(cr, app->theme.font_mono, app->theme.fg,
                  24, 14, width - 48, prompt, 1, 38);
 
@@ -58,12 +62,15 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
 
         if (is_sel) {
             wl_set_rgba(cr, app->theme.accent);
-            wl_draw_rounded_rect(cr, 14, y, width - 28, row_h - 4, 5.0);
+            wl_draw_rounded_rect(cr, 14, y, width - 28, row_h - 4, 6.0);
             cairo_fill(cr);
         }
         wl_draw_text(cr, app->theme.font_ui,
                      is_sel ? app->theme.accent_fg : app->theme.fg,
-                     24, y, width - 48, e->name, 1, row_h - 4);
+                     24, y, width - 210, e->name, 1, row_h - 4);
+        wl_draw_text(cr, app->theme.font_mono,
+                     is_sel ? app->theme.accent_fg : app->theme.fg_muted,
+                     width - 180, y, 156, e->exec, 1, row_h - 4);
     }
 
     if (st->filtered_count == 0) {
