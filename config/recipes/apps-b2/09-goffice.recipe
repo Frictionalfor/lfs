@@ -1,0 +1,14 @@
+PKG_NAME="goffice"
+PKG_VERSION="${GOFFICE_VERSION}"
+PKG_TARBALL="${GOFFICE_TARBALL}"
+PKG_SRCDIR="goffice-${GOFFICE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-introspection
+    make
+}
+
+pkg_install() {
+    make install
+}

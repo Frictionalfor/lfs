@@ -1,0 +1,15 @@
+PKG_NAME="libXdmcp"
+PKG_VERSION="${LIBXDMCP_VERSION}"
+PKG_TARBALL="${LIBXDMCP_TARBALL}"
+PKG_SRCDIR="libXdmcp-${LIBXDMCP_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static \
+                --docdir="/usr/share/doc/libXdmcp-${LIBXDMCP_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+}

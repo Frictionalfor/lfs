@@ -43,7 +43,25 @@ int main(void) {
     assert(lfs_files_model_up(&m) == 0);
     assert(strcmp(m.cwd, root) == 0);
 
-    m.selected = 2; /* notes.txt (after .secret and subdir) -> find notes.txt */
+    /* File/folder creation, rename, and recursive delete */
+    assert(lfs_files_model_mkdir(&m, "bad/name") == -1);
+    assert(lfs_files_model_mkdir(&m, "docs") == 0);
+    assert(strcmp(m.items[m.selected].name, "docs") == 0);
+    assert(lfs_files_model_rename(&m, "documents") == 0);
+    assert(strcmp(m.items[m.selected].name, "documents") == 0);
+
+    assert(lfs_files_model_touch(&m, "draft.md") == 0);
+    assert(strcmp(m.items[m.selected].name, "draft.md") == 0);
+    assert(lfs_files_model_delete(&m) == 0);
+
+    for (size_t i = 0; i < m.count; i++) {
+        if (strcmp(m.items[i].name, "documents") == 0) {
+            m.selected = i;
+            break;
+        }
+    }
+    assert(lfs_files_model_delete(&m) == 0);
+
     for (size_t i = 0; i < m.count; i++) {
         if (strcmp(m.items[i].name, "notes.txt") == 0) {
             m.selected = i;

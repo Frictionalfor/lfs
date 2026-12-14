@@ -34,13 +34,15 @@ jobs:
       - name: Validate pinned environment manifests
         run: |
           set -euo pipefail
-          for envfile in config/versions.env config/blfs-versions.env config/m6-versions.env config/m9-versions.env; do
+          for envfile in config/versions.env config/blfs-versions.env config/m6-versions.env config/m9-versions.env config/apps-a-versions.env config/apps-b1-versions.env config/apps-b2-versions.env; do
             echo "Checking $envfile"
             bash -euo pipefail -c 'source "$1"' _ "$envfile"
           done
 
-      - name: Compile-check Python packages (pkg and installer)
-        run: python3 -m compileall -q pkg installer
+      - name: Compile-check Python packages (pkg and installer) and validate XML configs
+        run: |
+          python3 -m compileall -q pkg installer
+          python3 -c 'import glob, xml.etree.ElementTree as ET; [ET.parse(f) for f in glob.glob("config/desktop/**/*.xml", recursive=True)]'
 
   component-tests:
     name: Build desktop and run unit tests (desktop, pkg, installer)

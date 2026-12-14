@@ -15,6 +15,9 @@ typedef struct {
     int btn_apps_x1, btn_apps_x2;
     int btn_files_x1, btn_files_x2;
     int btn_settings_x1, btn_settings_x2;
+    int btn_editor_x1, btn_editor_x2;
+    int btn_browser_x1, btn_browser_x2;
+    int btn_term_x1, btn_term_x2;
 } panel_state_t;
 
 static void update_status(panel_state_t *st) {
@@ -24,7 +27,7 @@ static void update_status(panel_state_t *st) {
     strftime(st->clock_buf, sizeof(st->clock_buf), "%Y-%m-%d %H:%M:%S", &tm_now);
 
     if (gethostname(st->host_buf, sizeof(st->host_buf)) != 0) {
-        snprintf(st->host_buf, sizeof(st->host_buf), "lfs-distro");
+        snprintf(st->host_buf, sizeof(st->host_buf), "inator");
     }
 
     char ifname[32], addr[48];
@@ -79,11 +82,23 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     st->btn_settings_x2 = 264;
     draw_button(cr, app, st->btn_settings_x1, st->btn_settings_x2 - st->btn_settings_x1, height, "Settings", false);
 
+    st->btn_editor_x1 = 272;
+    st->btn_editor_x2 = 342;
+    draw_button(cr, app, st->btn_editor_x1, st->btn_editor_x2 - st->btn_editor_x1, height, "Editor", false);
+
+    st->btn_browser_x1 = 350;
+    st->btn_browser_x2 = 430;
+    draw_button(cr, app, st->btn_browser_x1, st->btn_browser_x2 - st->btn_browser_x1, height, "Browser", false);
+
+    st->btn_term_x1 = 438;
+    st->btn_term_x2 = 502;
+    draw_button(cr, app, st->btn_term_x1, st->btn_term_x2 - st->btn_term_x1, height, "Term", false);
+
     /* Center title */
     char center[160];
-    snprintf(center, sizeof(center), "%.60s  (%.60s)", st->host_buf, app->theme.name);
+    snprintf(center, sizeof(center), "Inator  |  %.48s  (%.48s)", st->host_buf, app->theme.name);
     wl_draw_text(cr, app->theme.font_ui, app->theme.fg_muted,
-                 width / 2 - 120, 0, 240, center, 1, height);
+                 520, 0, width - 890, center, 1, height);
 
     /* Right status pills: network + clock */
     char right[160];
@@ -103,6 +118,12 @@ static void on_pointer(wl_app_t *app, int x, int y, uint32_t button, bool presse
         spawn_cmd("lfs-files");
     } else if (x >= st->btn_settings_x1 && x <= st->btn_settings_x2) {
         spawn_cmd("lfs-settings");
+    } else if (x >= st->btn_editor_x1 && x <= st->btn_editor_x2) {
+        spawn_cmd("lfs-open-app editor");
+    } else if (x >= st->btn_browser_x1 && x <= st->btn_browser_x2) {
+        spawn_cmd("lfs-open-app browser");
+    } else if (x >= st->btn_term_x1 && x <= st->btn_term_x2) {
+        spawn_cmd("foot");
     }
 }
 

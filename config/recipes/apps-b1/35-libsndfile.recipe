@@ -1,0 +1,17 @@
+PKG_NAME="libsndfile"
+PKG_VERSION="${LIBSNDFILE_VERSION}"
+PKG_TARBALL="${LIBSNDFILE_TARBALL}"
+PKG_SRCDIR="libsndfile-${LIBSNDFILE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i '/typedef enum/,/bool ;/d' src/ALAC/alac_{en,de}coder.c
+    ./configure --prefix=/usr \
+                --disable-static \
+                --docdir="/usr/share/doc/libsndfile-${LIBSNDFILE_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+}

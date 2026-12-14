@@ -1,0 +1,30 @@
+PKG_NAME="librsvg"
+PKG_VERSION="${LIBRSVG_VERSION}"
+PKG_TARBALL="${LIBRSVG_TARBALL}"
+PKG_SRCDIR="librsvg-${LIBRSVG_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    tar -xf "/sources/librsvg-${LIBRSVG_VERSION}-vendor.tar.gz"
+    sed -e "/OUTDIR/s|,| / 'librsvg-${LIBRSVG_VERSION}', '--no-namespace-dir',|" \
+        -e "/output/s|Rsvg-2.0|librsvg-${LIBRSVG_VERSION}|" \
+        -i doc/meson.build 2>/dev/null || true
+    mkdir -p build
+    cd build
+    PATH="/opt/rustc/bin:${PATH}" \
+    meson setup --prefix=/usr --buildtype=release \
+                -Dintrospection=disabled \
+                -Dpixbuf-loader=enabled \
+                -Davif=disabled \
+                -Ddocs=disabled \
+                -Dvala=disabled \
+                -Dtests=false \
+                ..
+    PATH="/opt/rustc/bin:${PATH}" ninja
+}
+
+pkg_install() {
+    cd "/sources/librsvg-${LIBRSVG_VERSION}/build"
+    PATH="/opt/rustc/bin:${PATH}" ninja install
+    gdk-pixbuf-query-loaders --update-cache 2>/dev/null || true
+}

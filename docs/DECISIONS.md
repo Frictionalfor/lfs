@@ -7,10 +7,6 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 
 ## Open
 
-### D-01 — Project name
-- **Status:** open
-- **Needed by:** before the first public release (M10). Working name is a placeholder.
-
 ### D-05 — Assistant model: local or remote
 - **Status:** open. Needed by A1 (after M5).
 - **Trade-offs:** privacy and offline use vs. capability and cost. The policy layer is designed to
@@ -24,6 +20,11 @@ it must be closed. Closed decisions are never deleted; superseded ones are marke
 ---
 
 ## Closed
+
+### D-01 — Project name
+- **Status:** closed (owner-approved).
+- **Decision:** Name the distribution **Inator**, with official mascot logo (`assets/logos/InatorTuxLogo.png`) and default desktop wallpaper (`assets/wallpapers/InatorTuxDesktopWallpaper.png`).
+- **Reasoning:** Approved by the repository owner prior to M10 to establish final distribution branding across docs and desktop integration.
 
 ### D-02 — Package manager design (source-based vs. binary)
 - **Status:** closed (owner-approved prior to M3).

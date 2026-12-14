@@ -18,6 +18,11 @@ DEFAULT_THEMES_DIRS = [
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "themes"),
 ]
 
+DEFAULT_WALLPAPERS_DIRS = [
+    os.environ.get("LFS_WALLPAPERS_DIR", ""),
+    "/usr/share/lfs-desktop/wallpapers",
+]
+
 
 def find_themes_dir():
     for d in DEFAULT_THEMES_DIRS:
@@ -98,6 +103,45 @@ def write_labwc_themerc(cfg_dir, theme):
         fp.write(content)
 
 
+def find_wallpapers_dir():
+    for d in DEFAULT_WALLPAPERS_DIRS:
+        if d and os.path.isdir(d):
+            return d
+    return None
+
+
+def list_wallpapers():
+    wdir = find_wallpapers_dir()
+    if not wdir:
+        return []
+    out = []
+    for entry in sorted(os.listdir(wdir)):
+        if entry.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+            out.append(os.path.join(wdir, entry))
+    return out
+
+
+def apply_wallpaper_live(wp_path):
+    if not wp_path or not os.path.isfile(wp_path):
+        return
+    if os.environ.get("WAYLAND_DISPLAY") and shutil.which("swaybg"):
+        subprocess.run(["pkill", "-x", "swaybg"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(
+            ["swaybg", "-i", wp_path, "-m", "fill"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+
+def set_wallpaper_config(cfg_dir, wp_path):
+    lfs_dir = os.path.join(cfg_dir, "lfs-desktop")
+    os.makedirs(lfs_dir, exist_ok=True)
+    with open(os.path.join(lfs_dir, "wallpaper"), "w", encoding="utf-8") as fp:
+        fp.write(wp_path.strip() + "\n")
+    apply_wallpaper_live(wp_path.strip())
+
+
 def reload_compositor():
     if os.environ.get("WAYLAND_DISPLAY") and shutil.which("labwc"):
         subprocess.run(["labwc", "--reconfigure"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -133,6 +177,13 @@ def cmd_apply(name):
     shutil.copyfile(src, os.path.join(lfs_dir, "theme.conf"))
     write_foot_ini(cfg_dir, theme)
     write_labwc_themerc(cfg_dir, theme)
+    wdir = find_wallpapers_dir()
+    if wdir:
+        candidate = os.path.join(wdir, f"{name}.png")
+        if name == "midnight" and os.path.isfile(os.path.join(wdir, "inator-default.png")):
+            candidate = os.path.join(wdir, "inator-default.png")
+        if os.path.isfile(candidate):
+            set_wallpaper_config(cfg_dir, candidate)
     reload_compositor()
     print(f"Applied theme: {name}")
     return 0
@@ -142,6 +193,7 @@ def cmd_reset():
     cfg_dir = config_home()
     for p in (
         os.path.join(cfg_dir, "lfs-desktop", "theme.conf"),
+        os.path.join(cfg_dir, "lfs-desktop", "wallpaper"),
         os.path.join(cfg_dir, "labwc", "themerc"),
     ):
         if os.path.exists(p):
@@ -165,6 +217,8 @@ def main():
     p_apply = sub.add_parser("apply")
     p_apply.add_argument("name")
     sub.add_parser("reset")
+    p_wp = sub.add_parser("wallpaper")
+    p_wp.add_argument("target", nargs="?", help="Wallpaper file path, 'list', or 'next'")
 
     args = parser.parse_args()
     if args.action == "list":
@@ -177,6 +231,32 @@ def main():
         return cmd_apply(args.name)
     if args.action == "reset":
         return cmd_reset()
+    if args.action == "wallpaper":
+        wps = list_wallpapers()
+        cfg_dir = config_home()
+        wp_conf = os.path.join(cfg_dir, "lfs-desktop", "wallpaper")
+        cur = open(wp_conf, encoding="utf-8").read().strip() if os.path.isfile(wp_conf) else ""
+        if args.target == "list":
+            for w in wps:
+                print(w)
+            return 0
+        if not args.target:
+            print(cur or (wps[0] if wps else ""))
+            return 0
+        if args.target == "next":
+            if not wps:
+                print("No wallpapers installed", file=sys.stderr)
+                return 1
+            nxt = wps[(wps.index(cur) + 1) % len(wps)] if cur in wps else wps[0]
+            set_wallpaper_config(cfg_dir, nxt)
+            print(f"Wallpaper set: {nxt}")
+            return 0
+        if not os.path.isfile(args.target):
+            print(f"Wallpaper not found: {args.target}", file=sys.stderr)
+            return 1
+        set_wallpaper_config(cfg_dir, os.path.abspath(args.target))
+        print(f"Wallpaper set: {args.target}")
+        return 0
     return 1
 
 

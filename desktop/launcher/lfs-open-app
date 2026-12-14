@@ -1,0 +1,82 @@
+#!/bin/sh
+set -eu
+
+role="${1:-}"
+shift || true
+
+case "${role}" in
+    browser)
+        if command -v firefox >/dev/null 2>&1; then
+            export MOZ_ENABLE_WAYLAND=1
+            exec firefox "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Web Browser" "Firefox is not installed yet"
+        fi
+        ;;
+    editor)
+        if command -v nvim >/dev/null 2>&1; then
+            exec foot -e nvim "$@"
+        elif command -v nano >/dev/null 2>&1; then
+            exec foot -e nano "$@"
+        else
+            exec foot -e vi "$@"
+        fi
+        ;;
+    pdf)
+        if command -v evince >/dev/null 2>&1; then
+            exec evince "$@"
+        elif command -v epdfview >/dev/null 2>&1; then
+            exec epdfview "$@"
+        elif command -v zathura >/dev/null 2>&1; then
+            exec zathura "$@"
+        elif command -v mupdf >/dev/null 2>&1; then
+            exec mupdf "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "PDF Viewer" "PDF viewer is not installed yet"
+        fi
+        ;;
+    doc)
+        if command -v lfs-docview >/dev/null 2>&1; then
+            exec lfs-docview "$@"
+        elif command -v nvim >/dev/null 2>&1; then
+            exec foot -e nvim "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Document Viewer" "Document viewer is not installed yet"
+        fi
+        ;;
+    sheet)
+        if command -v gnumeric >/dev/null 2>&1; then
+            exec gnumeric "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Spreadsheets" "Gnumeric is not installed yet"
+        fi
+        ;;
+    archive)
+        if command -v xarchiver >/dev/null 2>&1; then
+            exec xarchiver "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Archive Manager" "Xarchiver is not installed yet"
+        fi
+        ;;
+    monitor)
+        if command -v htop >/dev/null 2>&1; then
+            exec foot -e htop
+        else
+            exec foot -e top
+        fi
+        ;;
+    screenshot)
+        if command -v grim >/dev/null 2>&1; then
+            mkdir -p "${HOME}/Pictures"
+            out="${HOME}/Pictures/shot-$(date +%Y%m%d-%H%M%S).png"
+            grim "${out}"
+            command -v lfs-notify-send >/dev/null 2>&1 && lfs-notify-send "Screenshot" "Saved ${out}" >/dev/null 2>&1 || true
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Screenshot" "grim is not installed yet"
+        fi
+        ;;
+    *)
+        echo "Usage: $(basename "$0") {browser|editor|pdf|doc|sheet|archive|monitor|screenshot} [args...]" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,13 @@
+PKG_NAME="lxml"
+PKG_VERSION="${LXML_VERSION}"
+PKG_TARBALL="${LXML_TARBALL}"
+PKG_SRCDIR="lxml-${LXML_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+}
+
+pkg_install() {
+    pip3 install --no-index --find-links dist --no-cache-dir --no-user lxml
+}

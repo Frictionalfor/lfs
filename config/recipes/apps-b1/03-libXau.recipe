@@ -1,0 +1,14 @@
+PKG_NAME="libXau"
+PKG_VERSION="${LIBXAU_VERSION}"
+PKG_TARBALL="${LIBXAU_TARBALL}"
+PKG_SRCDIR="libXau-${LIBXAU_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+}

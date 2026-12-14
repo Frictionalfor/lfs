@@ -1,0 +1,17 @@
+PKG_NAME="xorgproto"
+PKG_VERSION="${XORGPROTO_VERSION}"
+PKG_TARBALL="${XORGPROTO_TARBALL}"
+PKG_SRCDIR="xorgproto-${XORGPROTO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/xorgproto-${XORGPROTO_VERSION}/build"
+    ninja install
+}

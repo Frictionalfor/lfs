@@ -1,0 +1,21 @@
+PKG_NAME="cargo-c"
+PKG_VERSION="${CARGO_C_VERSION}"
+PKG_TARBALL="${CARGO_C_TARBALL}"
+PKG_SRCDIR="cargo-c-${CARGO_C_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    tar -xf "/sources/cargo-c-${CARGO_C_VERSION}-vendor.tar.gz"
+    cp -f "/sources/cargo-c-${CARGO_C_VERSION}-Cargo.lock" Cargo.lock
+    export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    PATH="/opt/rustc/bin:${PATH}" cargo build --release --offline
+}
+
+pkg_install() {
+    cd "/sources/cargo-c-${CARGO_C_VERSION}"
+    for bin in target/release/cargo-c*; do
+        if [[ -f "${bin}" && -x "${bin}" ]]; then
+            install -Dm755 "${bin}" "/usr/bin/$(basename "${bin}")"
+        fi
+    done
+}

@@ -1,0 +1,15 @@
+PKG_NAME="libevent"
+PKG_VERSION="${LIBEVENT_VERSION}"
+PKG_TARBALL="${LIBEVENT_TARBALL}"
+PKG_SRCDIR="libevent-${LIBEVENT_VERSION}-stable"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    sed -i 's/python/&3/' event_rpcgen.py
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -11,8 +11,8 @@ VM_DIR="${LFS_WORK_DIR}/vm"
 
 BUILDER_DISK="${VM_DIR}/builder.qcow2"
 BUILDER_VARS="${VM_DIR}/builder-OVMF_VARS.4m.fd"
-TARGET_DISK="${VM_DIR}/lfs-disk.qcow2"
-SOURCES_IMG="${VM_DIR}/sources.img"
+TARGET_DISK="${TARGET_DISK:-${VM_DIR}/lfs-disk.qcow2}"
+SOURCES_IMG="${SOURCES_IMG:-${VM_DIR}/sources.img}"
 
 if [[ $# -lt 1 ]]; then
     echo "Usage: $(basename "$0") <shell-command-to-run-in-builder>" >&2

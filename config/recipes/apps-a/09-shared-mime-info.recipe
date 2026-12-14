@@ -1,0 +1,20 @@
+PKG_NAME="shared-mime-info"
+PKG_VERSION="${SHARED_MIME_INFO_VERSION}"
+PKG_TARBALL="${SHARED_MIME_INFO_TARBALL}"
+PKG_SRCDIR="shared-mime-info-${SHARED_MIME_INFO_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build \
+          --prefix=/usr \
+          --buildtype=release \
+          -Dupdate-mimedb=true \
+          -Dbuild-tests=false \
+          -Dbuild-spec=false
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/shared-mime-info-${SHARED_MIME_INFO_VERSION}/build"
+    ninja install
+}

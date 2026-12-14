@@ -1,0 +1,42 @@
+PKG_NAME="llvm"
+PKG_VERSION="${LLVM_VERSION}"
+PKG_TARBALL="${LLVM_TARBALL}"
+PKG_SRCDIR="llvm-project-${LLVM_VERSION}.src"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    patch -Np1 -i "/sources/${LLVM_PATCH}"
+    grep -rl '#!.*python$' | xargs -r sed -i '1s/python$/python3/'
+    sed 's/utility/tool/' -i llvm/utils/FileCheck/CMakeLists.txt
+
+    mkdir -pv /etc/clang
+    for i in clang clang++; do
+        echo -fstack-protector-strong > "/etc/clang/${i}.cfg"
+    done
+
+    mkdir -v llvm/build
+    cd llvm/build
+    CC=gcc CXX=g++ \
+    cmake -DCMAKE_INSTALL_PREFIX=/usr \
+          -DCMAKE_SKIP_INSTALL_RPATH=ON \
+          -DLLVM_ENABLE_FFI=ON \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DLLVM_BUILD_LLVM_DYLIB=ON \
+          -DLLVM_LINK_LLVM_DYLIB=ON \
+          -DLLVM_ENABLE_RTTI=ON \
+          -DLLVM_TARGETS_TO_BUILD="host;AMDGPU" \
+          -DLLVM_ENABLE_PROJECTS=clang \
+          -DLLVM_ENABLE_RUNTIMES=compiler-rt \
+          -DLLVM_BINUTILS_INCDIR=/usr/include \
+          -DLLVM_INCLUDE_BENCHMARKS=OFF \
+          -DLLVM_PARALLEL_LINK_JOBS=1 \
+          -DCLANG_DEFAULT_PIE_ON_LINUX=ON \
+          -DCLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang \
+          -Wno-dev -G Ninja ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/llvm-project-${LLVM_VERSION}.src/llvm/build"
+    ninja install
+}

@@ -1,0 +1,20 @@
+PKG_NAME="libwebp"
+PKG_VERSION="${LIBWEBP_VERSION}"
+PKG_TARBALL="${LIBWEBP_TARBALL}"
+PKG_SRCDIR="libwebp-${LIBWEBP_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --enable-libwebpmux \
+                --enable-libwebpdemux \
+                --enable-libwebpdecoder \
+                --enable-libwebpextras \
+                --enable-swap-16bit-csp \
+                --disable-static
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

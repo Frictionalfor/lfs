@@ -1,0 +1,14 @@
+PKG_NAME="htop"
+PKG_VERSION="${HTOP_VERSION}"
+PKG_TARBALL="${HTOP_TARBALL}"
+PKG_SRCDIR="htop-${HTOP_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

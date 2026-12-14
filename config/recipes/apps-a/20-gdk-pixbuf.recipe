@@ -1,0 +1,26 @@
+PKG_NAME="gdk-pixbuf"
+PKG_VERSION="${GDK_PIXBUF_VERSION}"
+PKG_TARBALL="${GDK_PIXBUF_TARBALL}"
+PKG_SRCDIR="gdk-pixbuf-${GDK_PIXBUF_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build \
+          --prefix=/usr \
+          --buildtype=release \
+          -Dpng=enabled \
+          -Djpeg=enabled \
+          -Dtiff=enabled \
+          -Dgif=enabled \
+          -Dglycin=disabled \
+          -Dman=false \
+          -Dtests=false \
+          -Dinstalled_tests=false \
+          --wrap-mode=nofallback
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/gdk-pixbuf-${GDK_PIXBUF_VERSION}/build"
+    ninja install
+}

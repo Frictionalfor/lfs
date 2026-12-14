@@ -12,7 +12,11 @@ with tempfile.TemporaryDirectory(prefix="lfs-theme-test-") as tmp:
     env = os.environ.copy()
     env["XDG_CONFIG_HOME"] = tmp
     env["LFS_THEMES_DIR"] = themes_dir
+    env["LFS_WALLPAPERS_DIR"] = os.path.join(tmp, "wallpapers")
     env.pop("WAYLAND_DISPLAY", None)
+
+    subprocess.run(["python3", os.path.join(repo_root, "theme", "make_wallpapers.py"), env["LFS_WALLPAPERS_DIR"]], check=True)
+    assert os.path.isfile(os.path.join(env["LFS_WALLPAPERS_DIR"], "midnight.png"))
 
     out = subprocess.check_output([cli, "list"], env=env, text=True).splitlines()
     assert set(["midnight", "daylight", "amber"]).issubset(set(out)), out
@@ -22,6 +26,10 @@ with tempfile.TemporaryDirectory(prefix="lfs-theme-test-") as tmp:
     assert cur == "daylight", cur
     assert "eff1f5" in open(os.path.join(tmp, "labwc", "themerc")).read()
     assert "background=e6e9ef" in open(os.path.join(tmp, "foot", "foot.ini")).read()
+    assert open(os.path.join(tmp, "lfs-desktop", "wallpaper")).read().strip().endswith("daylight.png")
+
+    subprocess.run([cli, "wallpaper", "next"], env=env, check=True)
+    assert open(os.path.join(tmp, "lfs-desktop", "wallpaper")).read().strip().endswith("midnight.png")
 
     subprocess.run([cli, "reset"], env=env, check=True)
     assert not os.path.exists(os.path.join(tmp, "lfs-desktop", "theme.conf"))

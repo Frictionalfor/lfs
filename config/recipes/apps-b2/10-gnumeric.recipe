@@ -1,0 +1,16 @@
+PKG_NAME="gnumeric"
+PKG_VERSION="${GNUMERIC_VERSION}"
+PKG_TARBALL="${GNUMERIC_TARBALL}"
+PKG_SRCDIR="gnumeric-${GNUMERIC_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-introspection
+    make
+}
+
+pkg_install() {
+    make install
+    update-desktop-database -q 2>/dev/null || true
+    glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+}

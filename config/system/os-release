@@ -1,6 +1,6 @@
-NAME="LFS Distro"
+NAME="Inator"
 VERSION="13.1-systemd"
-ID=lfs
+ID=inator
 VERSION_ID="13.1"
-PRETTY_NAME="LFS Distro 13.1 (systemd)"
+PRETTY_NAME="Inator 13.1 (systemd)"
 HOME_URL="https://www.linuxfromscratch.org/lfs/"

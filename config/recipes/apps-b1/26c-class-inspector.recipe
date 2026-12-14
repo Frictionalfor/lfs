@@ -1,0 +1,14 @@
+PKG_NAME="Class-Inspector"
+PKG_VERSION="${CLASS_INSPECTOR_VERSION}"
+PKG_TARBALL="${CLASS_INSPECTOR_TARBALL}"
+PKG_SRCDIR="Class-Inspector-${CLASS_INSPECTOR_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    perl Makefile.PL
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,14 @@
+PKG_NAME="alsa-lib"
+PKG_VERSION="${ALSA_LIB_VERSION}"
+PKG_TARBALL="${ALSA_LIB_TARBALL}"
+PKG_SRCDIR="alsa-lib-${ALSA_LIB_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr --disable-static
+    make
+}
+
+pkg_install() {
+    make DESTDIR="${DESTDIR:-}" install
+}

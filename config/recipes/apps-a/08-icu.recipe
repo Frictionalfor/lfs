@@ -1,0 +1,16 @@
+PKG_NAME="icu"
+PKG_VERSION="${ICU_VERSION}"
+PKG_TARBALL="${ICU_TARBALL}"
+PKG_SRCDIR="icu"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    cd source
+    ./configure --prefix=/usr
+    make
+}
+
+pkg_install() {
+    cd /sources/icu/source
+    make DESTDIR="${DESTDIR:-}" install
+}

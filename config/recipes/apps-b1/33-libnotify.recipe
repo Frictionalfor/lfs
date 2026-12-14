@@ -1,0 +1,26 @@
+PKG_NAME="libnotify"
+PKG_VERSION="${LIBNOTIFY_VERSION}"
+PKG_TARBALL="${LIBNOTIFY_TARBALL}"
+PKG_SRCDIR="libnotify-${LIBNOTIFY_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release \
+                -Dgtk_doc=false \
+                -Dman=false \
+                -Dintrospection=disabled \
+                -Dtests=false \
+                ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/libnotify-${LIBNOTIFY_VERSION}/build"
+    ninja install
+    if [[ -e /usr/share/doc/libnotify ]]; then
+        rm -rf "/usr/share/doc/libnotify-${LIBNOTIFY_VERSION}"
+        mv -v /usr/share/doc/libnotify{,"-${LIBNOTIFY_VERSION}"}
+    fi
+}

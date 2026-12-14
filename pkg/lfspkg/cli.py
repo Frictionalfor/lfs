@@ -202,7 +202,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="lfspkg", description="LFS signed package manager")
+    parser = argparse.ArgumentParser(prog="inv", description="Inator Inventory (inv) signed package manager")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("keygen", help="Generate Ed25519 signing keypair")

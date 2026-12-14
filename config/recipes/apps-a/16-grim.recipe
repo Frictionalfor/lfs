@@ -1,0 +1,15 @@
+PKG_NAME="grim"
+PKG_VERSION="${GRIM_VERSION}"
+PKG_TARBALL="${GRIM_TARBALL}"
+PKG_SRCDIR="grim-${GRIM_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release -Dman-pages=disabled
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/grim-${GRIM_VERSION}/build"
+    ninja install
+}

@@ -33,6 +33,15 @@
     <keybind key="W-d">
       <action name="Execute" command="lfs-open-launcher"/>
     </keybind>
+    <keybind key="W-e">
+      <action name="Execute" command="lfs-files"/>
+    </keybind>
+    <keybind key="W-b">
+      <action name="Execute" command="lfs-open-app browser"/>
+    </keybind>
+    <keybind key="Print">
+      <action name="Execute" command="lfs-open-app screenshot"/>
+    </keybind>
     <keybind key="A-Tab">
       <action name="NextWindow"/>
     </keybind>

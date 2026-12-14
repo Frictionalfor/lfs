@@ -1,0 +1,17 @@
+PKG_NAME="at-spi2-core"
+PKG_VERSION="${AT_SPI2_CORE_VERSION}"
+PKG_TARBALL="${AT_SPI2_CORE_TARBALL}"
+PKG_SRCDIR="at-spi2-core-${AT_SPI2_CORE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release -Dgtk2_atk_adaptor=false -Dintrospection=disabled ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/at-spi2-core-${AT_SPI2_CORE_VERSION}/build"
+    ninja install
+}

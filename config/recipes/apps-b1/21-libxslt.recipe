@@ -1,0 +1,17 @@
+PKG_NAME="libxslt"
+PKG_VERSION="${LIBXSLT_VERSION}"
+PKG_TARBALL="${LIBXSLT_TARBALL}"
+PKG_SRCDIR="libxslt-${LIBXSLT_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --disable-static \
+                --without-python \
+                --docdir="/usr/share/doc/libxslt-${LIBXSLT_VERSION}"
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,17 @@
+PKG_NAME="hicolor-icon-theme"
+PKG_VERSION="${HICOLOR_ICON_THEME_VERSION}"
+PKG_TARBALL="${HICOLOR_ICON_THEME_TARBALL}"
+PKG_SRCDIR="hicolor-icon-theme-${HICOLOR_ICON_THEME_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/hicolor-icon-theme-${HICOLOR_ICON_THEME_VERSION}/build"
+    ninja install
+}

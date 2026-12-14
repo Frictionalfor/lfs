@@ -1,0 +1,14 @@
+PKG_NAME="XML-Parser"
+PKG_VERSION="${XML_PARSER_VERSION}"
+PKG_TARBALL="${XML_PARSER_TARBALL}"
+PKG_SRCDIR="XML-Parser-${XML_PARSER_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    perl Makefile.PL
+    make
+}
+
+pkg_install() {
+    make install
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Inator Document Viewer
+Comment=Read .docx, .odt, .doc, .rtf, and Markdown documents
+Exec=lfs-docview %f
+Icon=inator-logo
+Terminal=false
+Categories=Office;WordProcessor;Viewer;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;application/msword;application/rtf;text/rtf;text/markdown;

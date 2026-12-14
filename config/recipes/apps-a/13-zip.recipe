@@ -1,0 +1,15 @@
+PKG_NAME="zip"
+PKG_VERSION="${ZIP_VERSION}"
+PKG_TARBALL="${ZIP_TARBALL}"
+PKG_SRCDIR="zip30"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    make -f unix/Makefile generic CC="gcc -std=gnu89"
+}
+
+pkg_install() {
+    make prefix="${DESTDIR:-}/usr" \
+         MANDIR="${DESTDIR:-}/usr/share/man/man1" \
+         -f unix/Makefile install
+}

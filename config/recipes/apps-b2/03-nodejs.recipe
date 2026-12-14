@@ -1,0 +1,18 @@
+PKG_NAME="nodejs"
+PKG_VERSION="${NODEJS_VERSION}"
+PKG_TARBALL="${NODEJS_TARBALL}"
+PKG_SRCDIR="node-v${NODEJS_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    ./configure --prefix=/usr \
+                --shared-openssl \
+                --shared-zlib \
+                --with-intl=system-icu
+    make
+}
+
+pkg_install() {
+    make install
+    ln -sf node "/usr/share/doc/node-${NODEJS_VERSION}"
+}

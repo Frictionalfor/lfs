@@ -1,0 +1,53 @@
+PKG_NAME="rustc"
+PKG_VERSION="${RUSTC_VERSION}"
+PKG_TARBALL="${RUSTC_TARBALL}"
+PKG_SRCDIR="rustc-${RUSTC_VERSION}-src"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -pv "/opt/rustc-${RUSTC_VERSION}"
+    ln -svfn "rustc-${RUSTC_VERSION}" /opt/rustc
+
+    mkdir -pv "build/cache/${RUSTC_STAGE0_DATE}"
+    cp -vf /sources/rust-stage0/*.tar.xz "build/cache/${RUSTC_STAGE0_DATE}/"
+
+    cat > bootstrap.toml << EOF
+change-id = 154587
+[llvm]
+link-shared = true
+targets = "X86"
+[build]
+description = "for BLFS 13.1"
+vendor = true
+locked-deps = true
+docs = false
+tools = ["cargo", "clippy", "rustdoc", "rustfmt", "src"]
+[install]
+prefix = "/opt/rustc-${RUSTC_VERSION}"
+docdir = "share/doc/rustc-${RUSTC_VERSION}"
+[rust]
+channel = "stable"
+lto = "thin"
+codegen-units = 1
+llvm-bitcode-linker = false
+[target.x86_64-unknown-linux-gnu]
+llvm-config = "/usr/bin/llvm-config"
+[target.i686-unknown-linux-gnu]
+llvm-config = "/usr/bin/llvm-config"
+EOF
+
+    export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    python3 ./x.py build
+}
+
+pkg_install() {
+    cd "/sources/rustc-${RUSTC_VERSION}-src"
+    export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    python3 ./x.py install
+    install -d /etc/profile.d /etc/ld.so.conf.d
+    cat > /etc/profile.d/rustc.sh << 'EOF'
+export PATH="/opt/rustc/bin:${PATH}"
+EOF
+    echo "/opt/rustc/lib" > /etc/ld.so.conf.d/rustc.conf
+    /sbin/ldconfig
+}

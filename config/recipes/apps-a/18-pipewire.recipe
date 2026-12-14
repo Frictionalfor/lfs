@@ -1,0 +1,15 @@
+PKG_NAME="pipewire"
+PKG_VERSION="${PIPEWIRE_VERSION}"
+PKG_TARBALL="${PIPEWIRE_TARBALL}"
+PKG_SRCDIR="pipewire-${PIPEWIRE_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    meson setup build --prefix=/usr --buildtype=release -Dsession-managers="[]"
+    ninja -C build
+}
+
+pkg_install() {
+    cd "/sources/pipewire-${PIPEWIRE_VERSION}/build"
+    ninja install
+}

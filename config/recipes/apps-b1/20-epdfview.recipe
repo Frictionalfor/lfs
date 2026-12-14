@@ -1,0 +1,19 @@
+PKG_NAME="epdfview-gtk3"
+PKG_VERSION="${EPDFVIEW_VERSION}"
+PKG_TARBALL="${EPDFVIEW_TARBALL}"
+PKG_SRCDIR="epdfview-gtk3-${EPDFVIEW_VERSION}"
+PKG_TEST_LEVEL="none"
+
+pkg_build() {
+    mkdir -p build
+    cd build
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja
+}
+
+pkg_install() {
+    cd "/sources/epdfview-gtk3-${EPDFVIEW_VERSION}/build"
+    ninja install
+    update-desktop-database -q 2>/dev/null || true
+    gtk-update-icon-cache -qtf /usr/share/icons/hicolor 2>/dev/null || true
+}
