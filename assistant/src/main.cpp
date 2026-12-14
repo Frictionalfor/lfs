@@ -35,7 +35,7 @@ bool terminal_confirm(const std::string& tool, const std::unordered_map<std::str
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: inator-ai [--dry-run] <ask|chat|run|status|kill|unkill|audit|voice> ...\n";
+        std::cerr << "Usage: inator-ai [--dry-run] <ask|chat|gui|settings|run|status|kill|unkill|audit|voice> ...\n";
         return 2;
     }
 
@@ -163,6 +163,55 @@ int main(int argc, char** argv) {
                 std::cout << res->output.json_text << "\n";
             }
         }
+        return 0;
+    }
+
+    if (cmd == "gui") {
+        if (std::filesystem::exists("/usr/bin/inator-ai-gui")) {
+            char* const gui_argv[] = {const_cast<char*>("/usr/bin/inator-ai-gui"), nullptr};
+            ::execv("/usr/bin/inator-ai-gui", gui_argv);
+        }
+        std::cerr << "Qt6 GUI binary (/usr/bin/inator-ai-gui) not built yet; opening terminal settings/chat.\n";
+        return 2;
+    }
+    if (cmd == "settings") {
+        inator::SettingsStore store;
+        inator::AssistantSettings s = store.load();
+        bool changed = false;
+        bool show_only = false;
+        for (int i = argi; i < argc; ++i) {
+            std::string flag = argv[i];
+            if (flag == "--show") show_only = true;
+            else if (flag == "--set-backend" && i + 1 < argc) { s.backend = argv[++i]; changed = true; }
+            else if (flag == "--set-model" && i + 1 < argc) { s.model = argv[++i]; changed = true; }
+            else if (flag == "--set-endpoint" && i + 1 < argc) { s.endpoint_url = argv[++i]; changed = true; }
+            else if (flag == "--set-wake-word" && i + 1 < argc) { s.wake_word = argv[++i]; changed = true; }
+            else if (flag == "--set-api-key" && i + 1 < argc) { s.api_key = argv[++i]; changed = true; }
+        }
+        if (!changed && !show_only && ::isatty(STDIN_FILENO)) {
+            auto ask_field = [](const std::string& label, const std::string& cur, bool secret = false) {
+                std::cout << label << " [" << (secret ? inator::SettingsStore::mask_secret(cur) : cur) << "]: " << std::flush;
+                std::string val;
+                if (std::getline(std::cin, val) && !val.empty()) return val;
+                return cur;
+            };
+            s.backend = ask_field("Backend (offline/ollama/openai/anthropic)", s.backend);
+            s.model = ask_field("Model", s.model);
+            s.endpoint_url = ask_field("Endpoint URL", s.endpoint_url);
+            s.wake_word = ask_field("Wake word", s.wake_word);
+            s.api_key = ask_field("API Key", s.api_key, true);
+            changed = true;
+        }
+        if (changed && !store.save(s)) {
+            std::cerr << "Failed to save settings.\n";
+            return 1;
+        }
+        std::cout << "{\"backend\":\"" << inator::json_escape(s.backend)
+                  << "\",\"model\":\"" << inator::json_escape(s.model)
+                  << "\",\"endpoint_url\":\"" << inator::json_escape(s.endpoint_url)
+                  << "\",\"wake_word\":\"" << inator::json_escape(s.wake_word)
+                  << "\",\"api_key\":\"" << inator::json_escape(inator::SettingsStore::mask_secret(s.api_key))
+                  << "\",\"config_path\":\"" << inator::json_escape(store.config_path().string()) << "\"}\n";
         return 0;
     }
 

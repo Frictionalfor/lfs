@@ -20,6 +20,7 @@ denied_paths = [
   "~/.gnupg",
   "~/.aws",
   "~/.config/gh",
+  "~/.config/inator-assistant/secrets.env",
 ]
 protected_repo_paths = ["assistant/policy", "assistant/audit.py", "assistant/broker.py"]
 

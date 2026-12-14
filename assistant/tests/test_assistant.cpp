@@ -168,7 +168,37 @@ int main() {
         assert(inator::strip_wake_word("Hey Inator, open dolphin") == "open dolphin");
     }
 
+    // 8. SettingsStore persistence, 0600 secrets.env, masking, and model read block
+    {
+        inator::SettingsStore store(home / ".config" / "inator-assistant");
+        inator::AssistantSettings cfg;
+        cfg.backend = "openai";
+        cfg.model = "gpt-4o-mini";
+        cfg.endpoint_url = "https://api.openai.com/v1/chat/completions";
+        cfg.wake_word = "hey inator";
+        cfg.voice_tts = true;
+        cfg.api_key = "sk-test-1234567890abcd";
+        assert(store.save(cfg));
+
+        inator::AssistantSettings loaded = store.load();
+        assert(loaded.backend == "openai");
+        assert(loaded.model == "gpt-4o-mini");
+        assert(loaded.voice_tts == true);
+        assert(loaded.api_key == "sk-test-1234567890abcd");
+        assert(inator::SettingsStore::mask_secret(loaded.api_key) == "sk-t...abcd");
+
+        auto perms = fs::status(store.secrets_path()).permissions();
+        assert((perms & (fs::perms::group_all | fs::perms::others_all)) == fs::perms::none);
+
+        inator::PolicyEngine pol(pol_path, priv_path, state / "t8", home, root);
+        inator::AuditLog aud(state / "t8" / "audit.jsonl");
+        inator::ToolExecutor exe(state / "t8", home, true);
+        inator::ToolBroker brk(pol, aud, exe);
+        auto sec_read = brk.call("read key", "leak", "read_file", {{"path", store.secrets_path().string()}});
+        assert(!sec_read.ok && sec_read.decision == "deny");
+    }
+
     fs::remove_all(tmp);
-    std::cout << "PASS: all 7 C++20 Inator AI Assistant acceptance test suites passed\n";
+    std::cout << "PASS: all 8 C++20 Inator AI Assistant acceptance test suites passed\n";
     return 0;
 }
