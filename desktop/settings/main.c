@@ -14,6 +14,8 @@ typedef struct {
     char kernel[96];
     char ip_addr[96];
     char svc_status[5][48];
+    cairo_surface_t *logo_surf;
+    int logo_loaded;
 } settings_state_t;
 
 static const char *THEMES[] = {"midnight", "daylight", "amber"};
@@ -83,7 +85,7 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
     wl_set_rgba(cr, app->theme.bg);
     cairo_rectangle(cr, 0, 0, width, 54);
     cairo_fill(cr);
-    wl_draw_text(cr, app->theme.font_ui, app->theme.fg, 18, 0, 260, "LFS Distro Settings", 1, 54);
+    wl_draw_text(cr, app->theme.font_ui, app->theme.fg, 18, 0, 200, "Inator Settings", 1, 54);
 
     /* Tab buttons */
     const char *tabs[3] = {"1. Appearance", "2. System & Net", "3. Services"};
@@ -123,17 +125,42 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
         wl_draw_text(cr, app->theme.font_ui, app->theme.accent,
                      38, wp_y, width - 76, "Cycle Wallpaper (click here or press w)", 1, 44);
     } else if (st->active_tab == 1) {
-        char lines[4][160];
-        snprintf(lines[0], sizeof(lines[0]), "Hostname:    %s", st->hostname);
-        snprintf(lines[1], sizeof(lines[1]), "Kernel:      %s", st->kernel);
-        snprintf(lines[2], sizeof(lines[2]), "Network IP:  %s", st->ip_addr);
-        snprintf(lines[3], sizeof(lines[3]), "Compositor:  Labwc (wlroots Wayland)");
-        for (int i = 0; i < 4; i++) {
-            int y = body_y + i * 48;
+        if (!st->logo_loaded) {
+            st->logo_loaded = 1;
+            cairo_surface_t *s = cairo_image_surface_create_from_png("/usr/share/lfs-desktop/inator-logo.png");
+            if (s && cairo_surface_status(s) == CAIRO_STATUS_SUCCESS) {
+                st->logo_surf = s;
+            } else if (s) {
+                cairo_surface_destroy(s);
+            }
+        }
+        char lines[5][160];
+        snprintf(lines[0], sizeof(lines[0]), "OS:          Inator 13.1 (systemd x86_64)");
+        snprintf(lines[1], sizeof(lines[1]), "Hostname:    %s", st->hostname);
+        snprintf(lines[2], sizeof(lines[2]), "Kernel:      %s", st->kernel);
+        snprintf(lines[3], sizeof(lines[3]), "Network IP:  %s", st->ip_addr);
+        snprintf(lines[4], sizeof(lines[4]), "Compositor:  Labwc (wlroots Wayland)");
+        int text_w = st->logo_surf ? width - 160 : width - 44;
+        for (int i = 0; i < 5; i++) {
+            int y = body_y + i * 44;
             wl_set_rgba(cr, app->theme.bg);
-            wl_draw_rounded_rect(cr, 22, y, width - 44, 38, 6.0);
+            wl_draw_rounded_rect(cr, 22, y, text_w, 36, 6.0);
             cairo_fill(cr);
-            wl_draw_text(cr, app->theme.font_mono, app->theme.fg, 34, y, width - 68, lines[i], 1, 38);
+            wl_draw_text(cr, app->theme.font_mono, app->theme.fg, 34, y, text_w - 24, lines[i], 1, 36);
+        }
+        if (st->logo_surf) {
+            double lw = cairo_image_surface_get_width(st->logo_surf);
+            double lh = cairo_image_surface_get_height(st->logo_surf);
+            if (lw > 0 && lh > 0) {
+                double target = 96.0;
+                double scale = target / (lw > lh ? lw : lh);
+                cairo_save(cr);
+                cairo_translate(cr, width - 122.0, body_y + 20.0);
+                cairo_scale(cr, scale, scale);
+                cairo_set_source_surface(cr, st->logo_surf, 0, 0);
+                cairo_paint(cr);
+                cairo_restore(cr);
+            }
         }
     } else {
         for (int i = 0; i < 5; i++) {

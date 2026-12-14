@@ -25,12 +25,37 @@ case "${role}" in
     pdf)
         if command -v evince >/dev/null 2>&1; then
             exec evince "$@"
+        elif command -v epdfview >/dev/null 2>&1; then
+            exec epdfview "$@"
         elif command -v zathura >/dev/null 2>&1; then
             exec zathura "$@"
         elif command -v mupdf >/dev/null 2>&1; then
             exec mupdf "$@"
         elif command -v lfs-notify-send >/dev/null 2>&1; then
             exec lfs-notify-send "PDF Viewer" "PDF viewer is not installed yet"
+        fi
+        ;;
+    doc)
+        if command -v lfs-docview >/dev/null 2>&1; then
+            exec lfs-docview "$@"
+        elif command -v nvim >/dev/null 2>&1; then
+            exec foot -e nvim "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Document Viewer" "Document viewer is not installed yet"
+        fi
+        ;;
+    sheet)
+        if command -v gnumeric >/dev/null 2>&1; then
+            exec gnumeric "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Spreadsheets" "Gnumeric is not installed yet"
+        fi
+        ;;
+    archive)
+        if command -v xarchiver >/dev/null 2>&1; then
+            exec xarchiver "$@"
+        elif command -v lfs-notify-send >/dev/null 2>&1; then
+            exec lfs-notify-send "Archive Manager" "Xarchiver is not installed yet"
         fi
         ;;
     monitor)
@@ -51,7 +76,7 @@ case "${role}" in
         fi
         ;;
     *)
-        echo "Usage: $(basename "$0") {browser|editor|pdf|monitor|screenshot} [args...]" >&2
+        echo "Usage: $(basename "$0") {browser|editor|pdf|doc|sheet|archive|monitor|screenshot} [args...]" >&2
         exit 1
         ;;
 esac

@@ -180,6 +180,8 @@ def cmd_apply(name):
     wdir = find_wallpapers_dir()
     if wdir:
         candidate = os.path.join(wdir, f"{name}.png")
+        if name == "midnight" and os.path.isfile(os.path.join(wdir, "inator-default.png")):
+            candidate = os.path.join(wdir, "inator-default.png")
         if os.path.isfile(candidate):
             set_wallpaper_config(cfg_dir, candidate)
     reload_compositor()

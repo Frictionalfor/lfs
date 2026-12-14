@@ -27,7 +27,7 @@ static void update_status(panel_state_t *st) {
     strftime(st->clock_buf, sizeof(st->clock_buf), "%Y-%m-%d %H:%M:%S", &tm_now);
 
     if (gethostname(st->host_buf, sizeof(st->host_buf)) != 0) {
-        snprintf(st->host_buf, sizeof(st->host_buf), "lfs-distro");
+        snprintf(st->host_buf, sizeof(st->host_buf), "inator");
     }
 
     char ifname[32], addr[48];
@@ -96,7 +96,7 @@ static void on_draw(wl_app_t *app, cairo_t *cr, int width, int height, void *use
 
     /* Center title */
     char center[160];
-    snprintf(center, sizeof(center), "%.60s  (%.60s)", st->host_buf, app->theme.name);
+    snprintf(center, sizeof(center), "Inator  |  %.48s  (%.48s)", st->host_buf, app->theme.name);
     wl_draw_text(cr, app->theme.font_ui, app->theme.fg_muted,
                  520, 0, width - 890, center, 1, height);
 

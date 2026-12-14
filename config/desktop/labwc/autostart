@@ -5,7 +5,11 @@ if [ -f "${HOME}/.config/lfs-desktop/wallpaper" ]; then
     WP="$(cat "${HOME}/.config/lfs-desktop/wallpaper" 2>/dev/null || true)"
 fi
 if [ -z "${WP}" ] || [ ! -f "${WP}" ]; then
-    WP="/usr/share/lfs-desktop/wallpapers/midnight.png"
+    if [ -f "/usr/share/lfs-desktop/wallpapers/inator-default.png" ]; then
+        WP="/usr/share/lfs-desktop/wallpapers/inator-default.png"
+    else
+        WP="/usr/share/lfs-desktop/wallpapers/midnight.png"
+    fi
 fi
 if command -v swaybg >/dev/null 2>&1 && [ -f "${WP}" ]; then
     swaybg -i "${WP}" -m fill >/tmp/swaybg.log 2>&1 &

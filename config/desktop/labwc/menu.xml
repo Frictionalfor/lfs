@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <openbox_menu>
-  <menu id="root-menu" label="LFS Distro">
+  <menu id="root-menu" label="Inator">
     <item label="Application Launcher">
       <action name="Execute" command="lfs-open-launcher"/>
     </item>
@@ -12,6 +12,15 @@
     </item>
     <item label="Code Editor (NeoVim)">
       <action name="Execute" command="lfs-open-app editor"/>
+    </item>
+    <item label="Document Viewer (lfs-docview)">
+      <action name="Execute" command="lfs-open-app doc"/>
+    </item>
+    <item label="Spreadsheets (Gnumeric)">
+      <action name="Execute" command="lfs-open-app sheet"/>
+    </item>
+    <item label="Archive Manager (Xarchiver)">
+      <action name="Execute" command="lfs-open-app archive"/>
     </item>
     <item label="Terminal (foot)">
       <action name="Execute" command="foot"/>
