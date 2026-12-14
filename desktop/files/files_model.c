@@ -2,6 +2,7 @@
 #include "files_model.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,29 +34,30 @@ static int join_cwd_name(const char *cwd, const char *name, char *out, size_t ou
     return (n < 0 || (size_t)n >= out_sz) ? -1 : 0;
 }
 
-static int remove_recursive(const char *path) {
-    struct stat st;
-    if (lstat(path, &st) != 0) return -1;
-    if (!S_ISDIR(st.st_mode)) {
-        return unlink(path);
+static int remove_at(int parent_fd, const char *name) {
+    if (unlinkat(parent_fd, name, 0) == 0) {
+        return 0;
     }
-    DIR *dp = opendir(path);
-    if (!dp) return -1;
+    if (errno != EISDIR && errno != EPERM) {
+        return -1;
+    }
+    int fd = openat(parent_fd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    if (fd < 0) return -1;
+    DIR *dp = fdopendir(fd);
+    if (!dp) {
+        close(fd);
+        return -1;
+    }
     struct dirent *de;
     while ((de = readdir(dp)) != NULL) {
         if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
-        char child[1024];
-        if (join_cwd_name(path, de->d_name, child, sizeof(child)) != 0) {
-            closedir(dp);
-            return -1;
-        }
-        if (remove_recursive(child) != 0) {
+        if (remove_at(fd, de->d_name) != 0) {
             closedir(dp);
             return -1;
         }
     }
     closedir(dp);
-    return rmdir(path);
+    return unlinkat(parent_fd, name, AT_REMOVEDIR);
 }
 
 void lfs_files_model_init(lfs_files_model_t *m, const char *start_dir) {
@@ -217,6 +219,6 @@ int lfs_files_model_rename(lfs_files_model_t *m, const char *new_name) {
 int lfs_files_model_delete(lfs_files_model_t *m) {
     char target[768];
     if (lfs_files_model_selected_path(m, target, sizeof(target)) != 0) return -1;
-    if (remove_recursive(target) != 0) return -1;
+    if (remove_at(AT_FDCWD, target) != 0) return -1;
     return lfs_files_model_refresh(m);
 }
