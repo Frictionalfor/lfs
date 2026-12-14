@@ -9,6 +9,10 @@
 Ships with `Linux 7.1.8`, `systemd 261.2`, `GRUB 2.14`, **KDE Plasma 6 + SDDM** (`D-13`), the **`inv`** Ed25519-signed package manager, and a UEFI live/installer/recovery ISO.
 
 <p align="center">
+  <img src="assets/banners/inator-ascii-fall.svg" alt="Inator colorful falling ASCII penguin logo" width="860">
+</p>
+
+<p align="center">
   <img src="assets/banners/inator-terminal.svg" alt="Inator split-pane workstation preview" width="860">
 </p>
 
