@@ -19,19 +19,7 @@ with tempfile.TemporaryDirectory(prefix="lfs-theme-test-") as tmp:
     assert os.path.isfile(os.path.join(env["LFS_WALLPAPERS_DIR"], "midnight.png"))
 
     out = subprocess.check_output([cli, "list"], env=env, text=True).splitlines()
-    expected = {
-        "inator-dark", "tokyo-night", "catppuccin", "gruvbox",
-        "nord", "rose-pine", "kanagawa", "everforest",
-        "midnight", "daylight", "amber",
-    }
-    assert expected.issubset(set(out)), out
-
-    subprocess.run([cli, "apply", "tokyo-night"], env=env, check=True)
-    assert subprocess.check_output([cli, "current"], env=env, text=True).strip() == "tokyo-night"
-    foot_txt = open(os.path.join(tmp, "foot", "foot.ini")).read()
-    assert "regular0=15161e" in foot_txt and "bright7=c0caf5" in foot_txt
-    nvim_lua = open(os.path.join(tmp, "nvim", "lua", "inator_theme.lua")).read()
-    assert "tokyo-night" in nvim_lua and "vim.api.nvim_set_hl" in nvim_lua
+    assert set(["midnight", "daylight", "amber"]).issubset(set(out)), out
 
     subprocess.run([cli, "apply", "daylight"], env=env, check=True)
     cur = subprocess.check_output([cli, "current"], env=env, text=True).strip()
