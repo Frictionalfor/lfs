@@ -9,10 +9,8 @@ us something or where we need a different design.
 Three layers:
 
 1. **Core system** — LFS base: toolchain, glibc, core utilities, kernel, init, bootloader, networking.
-2. **Desktop** — initially an existing Wayland compositor (sway or another wlroots-based compositor)
-   so we have a working session early. Our own shell, panel, launcher, and settings come later and
-   replace those pieces one at a time.
-3. **Ecosystem** — package manager, repository, update mechanism, installer, bootable ISO, recovery tools.
+2. **Desktop** — M6–M7 validated a custom `wlroots`/`Labwc` Wayland shell; per Decision `D-13`, the default distribution desktop is **KDE Plasma 6 + SDDM** styled with `ROUNDED-COLOR-OPAQUE-CUSTOM` and `Sweet-Dark-transparent-Custom` alongside Inator branding.
+3. **Ecosystem** — `inv` (`lfspkg`) signed binary package manager, repository, update mechanism, installer, bootable ISO, recovery tools.
 
 ## Cross-cutting feature: the assistant
 
