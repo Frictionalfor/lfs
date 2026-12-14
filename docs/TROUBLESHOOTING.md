@@ -115,6 +115,25 @@ This guide documents what can fail in **Inator** (host setup, QEMU VM, LFS/BLFS 
 
 ---
 
+## 4b. KDE Plasma 6, Qt 6 & SDDM Issues
+
+### SDDM fails to start or shows a blank screen
+- **Symptom:** `sddm.service` is active/failed or GUI boot stays on `tty1`.
+- **Fix:**
+  1. Check `journalctl -u sddm -b` and `/var/log/sddm.log`.
+  2. Verify `/opt/qt6/lib` is listed in `/etc/ld.so.conf` and `/sbin/ldconfig` has been run.
+  3. Verify `sddm` user/group (`uid=64`, `gid=64`) and `/var/lib/sddm` ownership (`chown -R sddm:sddm /var/lib/sddm`).
+
+### Resuming an interrupted KDE build (`23-build-kde.sh`)
+- **Symptom:** Qt 6, KF6, or Plasma 6 fails partway through.
+- **Fix:** `23-build-kde.sh` records per-package stamps in `/var/lib/lfs-build/kde-stamps/`. Fix the issue and re-run `23-build-kde.sh`; already-stamped packages are skipped automatically. Remove a single stamp file to force rebuilding that package.
+
+### KDE Plasma theme or wallpaper not applied for existing user
+- **Symptom:** Default Breeze theme appears instead of `ROUNDED-COLOR-OPAQUE-CUSTOM` / `InatorTuxDesktopWallpaper.png`.
+- **Fix:** Ensure `/etc/xdg/{kdeglobals,plasmarc,kwinrc,kscreenlockerrc,plasma-org.kde.plasma.desktop-appletsrc}` are copied to `~/.config/` and `ROUNDED-COLOR-OPAQUE-CUSTOM` + `Sweet-Dark-transparent-Custom` exist in `/usr/share/plasma/desktoptheme/` and `/usr/share/aurorae/themes/`.
+
+---
+
 ## 5. GitHub & CI Failures
 
 ### `CI/Build desktop and run tests` fails on Wayland protocol enums

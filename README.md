@@ -51,8 +51,9 @@ Inator builds directly on the following upstream books, specifications, and refe
 |---|---|---|
 | Linux From Scratch (`13.1-systemd`) | Cross-toolchain, temporary tools, Chapter 8–9 base OS (`GCC 16.2.0`, `Glibc 2.44`, `Linux 7.1.8`, `systemd 261.2`, `GRUB 2.14`) | https://www.linuxfromscratch.org/lfs/view/13.1-systemd/ |
 | Beyond Linux From Scratch (`13.1-systemd`) | Networking/SSH/sudo (`curl`, `openssh`, `sudo`), Wayland/Mesa stack, desktop & application recipes | https://www.linuxfromscratch.org/blfs/view/13.1-systemd/ |
-| Wayland & `wlr-layer-shell` protocols | Custom Wayland clients (`lfs-panel`, `lfs-launcher`, `lfs-settings`, `lfs-notifyd`, `lfs-files`) on `wlroots` / `labwc` | https://wayland.freedesktop.org/docs/html/ |
-| Labwc Compositor Documentation | Window manager configuration, autostart, keybindings, and menu integration (`config/desktop/labwc/`) | https://labwc.github.io/ |
+| Wayland & `wlr-layer-shell` protocols | M6/M7 Wayland components and protocols | https://wayland.freedesktop.org/docs/html/ |
+| KDE Plasma 6, KF6, Qt 6 & SDDM (BLFS) | Default desktop environment (`D-13`: `Qt 6.11.2`, `KF6 6.29.0`, `Plasma 6.7.4`, `SDDM 0.21.0`) | https://www.linuxfromscratch.org/blfs/view/13.1-systemd/kde/kde.html |
+| `Nadir-Alishly/kde-plasma-rice` | Custom Plasma style (`ROUNDED-COLOR-OPAQUE-CUSTOM`) & Aurorae decoration (`Sweet-Dark-transparent-Custom`) | https://github.com/Nadir-Alishly/kde-plasma-rice |
 | freedesktop.org Desktop & D-Bus Specs | `.desktop` entry parsing, `org.freedesktop.Notifications` D-Bus protocol, XDG base dirs & MIME associations | https://specifications.freedesktop.org/ |
 | TianoCore EDK2 / OVMF & QEMU | Isolated `x86_64` UEFI virtual machine firmware (`OVMF_CODE.4m.fd` / `OVMF_VARS.4m.fd`), `virtio-9p`, `virtio-gpu` | https://www.qemu.org/docs/master/ |
 

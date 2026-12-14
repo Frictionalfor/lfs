@@ -16,6 +16,7 @@ STAGE_ENV_MAP = {
     "apps-a": ["config/versions.env", "config/apps-a-versions.env"],
     "apps-b1": ["config/versions.env", "config/m6-versions.env", "config/apps-a-versions.env", "config/apps-b1-versions.env"],
     "apps-b2": ["config/versions.env", "config/m6-versions.env", "config/apps-a-versions.env", "config/apps-b1-versions.env", "config/apps-b2-versions.env"],
+    "kde": ["config/kde-versions.env"],
 }
 
 SECRET_PATTERNS = [
