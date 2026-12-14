@@ -12,7 +12,7 @@
 
 | Setting | Value | Notes |
 |---|---|---|
-| CPU | 4 vCPUs | Adjust in `scripts/vm/create.sh` if the host has fewer cores |
+| CPU | 4 vCPUs | Default; override with `VM_CPUS=6` on 8-thread hosts for heavy builds (`nodejs`, `qt6`, `kde`) |
 | RAM | 6 GB | |
 | Disk | 100 GB, dynamically allocated (qcow2) | |
 | Firmware | UEFI, OVMF | Required for the GRUB and boot path we target |
