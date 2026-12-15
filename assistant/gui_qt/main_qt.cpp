@@ -133,11 +133,18 @@ int main(int argc, char** argv) {
     auto* ring_label = new QLabel("INATOR AI  [Desktop Mode]");
     ring_label->setStyleSheet("color: #22d3ee; font-weight: bold; font-size: 14px;");
     auto* mode_btn = new QPushButton("Agentic Mode (Ctrl+Shift+A)");
+    auto* clear_btn = new QPushButton("Clear");
     auto* kill_btn = new QPushButton("Kill Switch");
     kill_btn->setStyleSheet("background: #7f1d1d; border-color: #ef4444; color: #fecaca;");
+    auto [audit_ok, audit_msg] = audit.verify_chain();
+    auto* audit_lbl = new QLabel(audit_ok ? "Audit: OK" : "Audit: FAIL");
+    audit_lbl->setStyleSheet(audit_ok ? "color: #34d399; font-size: 11px;" : "color: #ef4444; font-size: 11px;");
+    audit_lbl->setToolTip(QString::fromStdString(audit_msg));
     top_bar->addWidget(ring);
     top_bar->addWidget(ring_label);
+    top_bar->addWidget(audit_lbl);
     top_bar->addStretch();
+    top_bar->addWidget(clear_btn);
     top_bar->addWidget(mode_btn);
     top_bar->addWidget(kill_btn);
     outer->addLayout(top_bar);
@@ -196,6 +203,10 @@ int main(int argc, char** argv) {
         }
     };
     QObject::connect(mode_btn, &QPushButton::clicked, toggle_mode);
+    QObject::connect(clear_btn, &QPushButton::clicked, [&]() {
+        steps_list->clear();
+        stage_box->setPlainText("Stage cleared.");
+    });
     auto* shortcut = new QShortcut(QKeySequence("Ctrl+Shift+A"), &win);
     QObject::connect(shortcut, &QShortcut::activated, toggle_mode);
 
