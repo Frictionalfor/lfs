@@ -4,6 +4,9 @@
 
 # Inator
 
+[![CI](https://github.com/Frictionalfor/lfs/actions/workflows/ci.yml/badge.svg)](https://github.com/Frictionalfor/lfs/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Frictionalfor/lfs/actions/workflows/codeql.yml/badge.svg)](https://github.com/Frictionalfor/lfs/actions/workflows/codeql.yml)
+
 `x86_64` Linux distribution built from source on [Linux From Scratch 13.1 (systemd)](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/) and [Beyond Linux From Scratch 13.1](https://www.linuxfromscratch.org/blfs/view/13.1-systemd/).
 
 Ships with `Linux 7.1.8`, `systemd 261.2`, `GRUB 2.14`, **KDE Plasma 6 + SDDM** (`D-13`), the **`inv`** Ed25519-signed package manager, and a UEFI live/installer/recovery ISO.
@@ -58,12 +61,13 @@ Default black desktop wallpaper featuring the Inator penguin mascot centered-lef
 ## Quick Start & Repository Layout
 
 ```text
-assets/        brand assets (logo, default wallpaper, terminal SVG)
+assets/        brand assets (logo, default wallpaper, animated SVG banners)
+assistant/     native C++20 Inator AI Assistant (policy engine, SHA-256 audit, Qt 6 GUI, Meta+A)
 config/        pinned versions (*-versions.env), recipes, kernel fragment, KDE themes & defaults
 docs/          user guide, troubleshooting, design, decisions, milestones, journal
 pkg/           inv (lfspkg) Ed25519-signed package manager
 installer/     M9 live/recovery installer (lfs-install, lfs-recover)
-scripts/       reproducible host, VM, and build scripts (01..23, run-m2..m9)
+scripts/       reproducible host, VM, and build scripts (01..24, run-m2..m9)
 tests/         automated acceptance (m1..m9) and CI validation suite (tests/ci/)
 .github/       GitHub Actions CI and CodeQL workflows
 ```
