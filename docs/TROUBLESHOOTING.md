@@ -149,3 +149,15 @@ This guide documents what can fail in **Inator** (host setup, QEMU VM, LFS/BLFS 
 
 ### Direct commits to `main`
 - **Rule:** Per `AGENT.md`, always work on a feature/fix branch, open a Pull Request, wait for GitHub CI to pass, and merge via PR.
+
+---
+
+## 7. Qt 6 (`qtopcua`) & Inator AI Assistant Recovery
+
+### Qt 6.11.2 `qtopcua` OpenSSL 4.x Error
+- **Symptom:** `invalid use of incomplete type 'const ASN1_TIME'` in `qtopcua/src/opcua/x509/openssl_symbols.cpp`.
+- **Fix:** Ensure `-skip qtopcua` is passed to Qt 6 `configure` (already set in `scripts/build/23-build-kde.sh`), remove `/var/lib/lfs-build/kde-stamps/08-qt6` if `/opt/qt6/lib/cmake/Qt6/Qt6Config.cmake` is absent, and re-run `23-build-kde.sh`.
+
+### `inator-ai` Kill Switch & Audit Chain Recovery
+- **Kill Switch active (`kill switch is active`):** Inspect why it was triggered, then clear it with `inator-ai unkill`.
+- **Verify SHA-256 audit log integrity:** Run `inator-ai audit verify` (any tampered line reports `entry_hash tampered` or `prev_hash mismatch`).
