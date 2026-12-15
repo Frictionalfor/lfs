@@ -277,6 +277,16 @@ ToolOutput ToolExecutor::execute(const std::string& tool, const std::unordered_m
         return ToolOutput{r.ok, "{\"ok\":" + std::string(r.ok ? "true" : "false") + "}", r.ok ? "ok" : r.stderr_text};
     }
 
+    if (tool == "desktop_screenshot") {
+        auto out_path = resolve_user_path(get_arg("path", "~/assistant-workspace/screenshot.png"));
+        if (out_path.has_parent_path()) std::filesystem::create_directories(out_path.parent_path());
+        if (dry_run_) {
+            return ToolOutput{true, "{\"ok\":true,\"dry_run\":true,\"path\":\"" + json_escape(out_path.string()) + "\"}", "ok"};
+        }
+        auto r = run_argv({"spectacle", "-b", "-n", "-o", out_path.string()});
+        return ToolOutput{r.ok, "{\"ok\":" + std::string(r.ok ? "true" : "false") + ",\"path\":\"" + json_escape(out_path.string()) + "\"}", r.ok ? "ok" : r.stderr_text};
+    }
+
     if (tool == "inv_install") {
         std::string pkg = get_arg("package");
         if (dry_run_) return ToolOutput{true, "{\"ok\":true,\"dry_run\":true,\"package\":\"" + json_escape(pkg) + "\"}", "ok"};
