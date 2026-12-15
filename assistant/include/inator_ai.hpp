@@ -39,6 +39,7 @@ public:
         const std::string& result_summary);
 
     std::vector<AuditRecord> read_all() const;
+    size_t count() const;
     std::pair<bool, std::string> verify_chain() const;
     const std::filesystem::path& path() const { return log_path_; }
 
