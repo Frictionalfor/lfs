@@ -19,7 +19,8 @@ configuration, manage packages and services, and act on files, in response to na
 
 The assistant is designed as an operating-system component, not as a chat window with a root shell.
 Its access is broad, but every action goes through a typed tool interface, is checked against a
-permission policy, is logged, and can be stopped. Details are in [AI-ASSISTANT.md](AI-ASSISTANT.md).
+permission policy, is logged, and can be stopped. Details are in [AI-ASSISTANT.md](AI-ASSISTANT.md)
+and the native C++20 implementation in [AI-ARCHITECTURE.md](AI-ARCHITECTURE.md).
 
 It is built after the base system works (after M5), because it depends on services, IPC, and a
 stable system to operate on.
