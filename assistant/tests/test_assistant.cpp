@@ -85,7 +85,7 @@ int main() {
         brk.call("r1", "c1", "system_info", {});
         brk.call("r2", "c2", "list_files", {{"path", home.string()}});
         auto [ok, msg] = aud.verify_chain();
-        assert(ok && aud.read_all().size() == 2);
+        assert(ok && aud.read_all().size() == 2 && aud.count() == 2);
 
         auto bad = brk.call("tamper", "write audit", "write_workspace_file",
                             {{"path", (state / "t4" / "audit.jsonl").string()}, {"content", "fake"}});
