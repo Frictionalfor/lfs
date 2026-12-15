@@ -262,6 +262,10 @@ std::vector<AuditRecord> AuditLog::read_all() const {
     return out;
 }
 
+size_t AuditLog::count() const {
+    return read_all().size();
+}
+
 std::pair<bool, std::string> AuditLog::verify_chain() const {
     if (!std::filesystem::exists(log_path_)) return {true, "empty audit log"};
     std::ifstream ifs(log_path_);

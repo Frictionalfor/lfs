@@ -50,6 +50,10 @@ Default black desktop wallpaper featuring the Inator penguin mascot centered-lef
 | [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md) | `inator-ai` and `inv` CLI command reference |
 | [docs/SHORTCUTS.md](docs/SHORTCUTS.md) | KDE Plasma 6, `Meta+A` Agentic Mode, and QEMU shortcuts |
 | [docs/PRIVACY-AND-SECURITY.md](docs/PRIVACY-AND-SECURITY.md) | Secret isolation (`0600`), `realpath` gates, and Ed25519 trust |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Post-M10 KDE Plasma 6 and Agentic Desktop roadmap |
+| [docs/FAQ.md](docs/FAQ.md) | Frequently asked questions |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branch, PR, commit trailer, and CI workflow |
+| [SECURITY.md](SECURITY.md) | Security boundaries and vulnerability reporting |
 
 ## References & Upstream Documentation Used
 

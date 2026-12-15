@@ -28,6 +28,8 @@ def main() -> int:
 
     md_files = [
         ROOT / "README.md",
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "SECURITY.md",
         ROOT / "assistant" / "README.md",
         ROOT / "assistant" / "policy" / "README.md",
         *sorted((ROOT / "docs").glob("*.md")),
