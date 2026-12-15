@@ -43,6 +43,10 @@ def main() -> int:
         "kwinrc": "Sweet-Dark-transparent-Custom",
         "kscreenlockerrc": "Inator/contents/images/2720x1530.png",
         "plasma-org.kde.plasma.desktop-appletsrc": "Inator/contents/images/2720x1530.png",
+        "konsolerc": "Inator.profile",
+        "Inator.profile": "ColorScheme=Inator",
+        "Inator.colorscheme": "Blur=true",
+        "kglobalshortcutsrc": "Meta+A",
     }
     for fname, marker in required_defaults.items():
         fpath = ROOT / "config" / "kde" / "defaults" / fname
