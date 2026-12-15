@@ -68,9 +68,13 @@ int main(int argc, char** argv) {
     }
     if (cmd == "status") {
         auto [ok, msg] = audit.verify_chain();
+        inator::SettingsStore store;
+        auto cfg = store.load();
         std::cout << "{\"killed\":" << (policy.is_killed() ? "true" : "false")
                   << ",\"audit_valid\":" << (ok ? "true" : "false")
-                  << ",\"audit_info\":\"" << inator::json_escape(msg) << "\"}\n";
+                  << ",\"audit_info\":\"" << inator::json_escape(msg) << "\""
+                  << ",\"backend\":\"" << inator::json_escape(cfg.backend) << "\""
+                  << ",\"model\":\"" << inator::json_escape(cfg.model) << "\"}\n";
         return ok ? 0 : 1;
     }
     if (cmd == "audit") {
@@ -122,8 +126,10 @@ int main(int argc, char** argv) {
     }
     if (cmd == "chat" || cmd == "voice") {
         const bool voice_mode = (cmd == "voice");
+        inator::SettingsStore store;
+        const std::string wake_word = store.load().wake_word;
         inator::AgenticSession session(broker);
-        std::cout << (voice_mode ? "Inator Voice Listener (wake word: 'hey inator')\n"
+        std::cout << (voice_mode ? ("Inator Voice Listener (wake word: '" + wake_word + "')\n")
                                  : "Inator AI Assistant C++20 (commands: /status, /mode, /kill, /unkill, /exit)\n");
         std::string line;
         while (true) {
@@ -152,7 +158,7 @@ int main(int argc, char** argv) {
             }
             std::string req = line;
             if (voice_mode) {
-                auto stripped = inator::strip_wake_word(line);
+                auto stripped = inator::strip_wake_word(line, wake_word);
                 if (!stripped) continue;
                 req = *stripped;
             }
