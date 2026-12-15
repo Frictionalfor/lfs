@@ -91,6 +91,7 @@ int main(int argc, char** argv) {
         auto cfg = store.load();
         std::cout << "{\"killed\":" << (policy.is_killed() ? "true" : "false")
                   << ",\"audit_valid\":" << (ok ? "true" : "false")
+                  << ",\"audit_count\":" << audit.count()
                   << ",\"audit_info\":\"" << inator::json_escape(msg) << "\""
                   << ",\"backend\":\"" << inator::json_escape(cfg.backend) << "\""
                   << ",\"model\":\"" << inator::json_escape(cfg.model) << "\"}\n";
