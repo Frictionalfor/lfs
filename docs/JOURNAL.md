@@ -205,3 +205,11 @@ Entry template:
 - Ran: `bash scripts/build/22-fetch-kde.sh` -> started `VM_CPUS=6 SOURCES_IMG=~/lfs-work/vm/kde-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/23-build-kde.sh"`
 - Result: `[PASS] 22-fetch-kde.sh complete.` (`~/lfs-work/vm/kde-sources.img`, `1.8G`, MD5-verified); `23-build-kde.sh` built `duktape`, `polkit`, `double-conversion`, `boost`, `vulkan-headers`, `vulkan-loader`, and `xcb-util-*`, and is currently compiling `qt-everywhere-src-6.11.2`.
 - Next: complete `23-build-kde.sh` (`Qt 6`, `KF6`, `Plasma 6`, `SDDM`, `Konsole`, `Dolphin`), verify SDDM/KDE GUI boot in QEMU, reclaim `kde-sources.img`, and update `JOURNAL.md` with final verification output.
+
+## 2026-12-15
+Agent: Foder [foder.vercel.app]
+
+- **Qt 6.11.2 `qtopcua` OpenSSL 4.x fix (`PR #30`, `4fd05c2`):** `08-qt6` failed in `qtopcua/src/opcua/x509/openssl_symbols.cpp` (`ASN1_TIME` incomplete type under OpenSSL 4.x) and stamped prematurely because subshells lacked `-euo pipefail`. Updated `scripts/build/23-build-kde.sh` to enforce `bash -euo pipefail -c`, verify `/opt/qt6/lib/cmake/Qt6/Qt6Config.cmake`, and pass `-skip qtopcua -skip qtquick3dphysics -skip qtdatavis3d -skip qtcharts -skip qtgraphs`.
+- **Native C++20 Inator AI Assistant & Qt 6 GUI (`PR #28`–`#32`):** Rewrote `assistant/` in native C++20 linked with OpenSSL `libcrypto` (`EVP_sha256` hash-chained `audit.jsonl`), declarative TOML policy engine (`policy.toml` + `privileged.toml`), kill switch (`kill.freeze`), `SettingsStore` (`settings.conf` + `0600` `secrets.env` blocked from `read_file`), `inator-aid.service`, and `assistant/gui_qt/main_qt.cpp` (Veda-inspired Desktop/Agentic Mode `Ctrl+Shift+A` + animated `InatorRingWidget` + Stage App Shelf + Settings tab). `make -C assistant test` passed 8/8 suites.
+- **KDE Konsole/KWin Ricing (`PR #33`, `c23b931`):** Added `Inator.colorscheme`, `Inator.profile`, `konsolerc`, `kglobalshortcutsrc` (`Meta+A` -> `inator-ai.desktop`), and KWin blur/translucency/glide/wobbly settings in `config/kde/defaults/`.
+- **Resumed KDE Plasma 6 build:** Relaunched `VM_CPUS=6 SOURCES_IMG=~/lfs-work/vm/kde-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/23-build-kde.sh"` (`01`–`07` skipped from stamps; compiling `08-qt6`).
