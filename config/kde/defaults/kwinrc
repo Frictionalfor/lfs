@@ -4,6 +4,13 @@ Rows=1
 
 [Plugins]
 blurEnabled=true
+kwin4_effect_translucencyEnabled=true
+kwin4_effect_glideEnabled=true
+wobblywindowsEnabled=true
+
+[Effect-blur]
+BlurStrength=12
+NoiseStrength=4
 
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
