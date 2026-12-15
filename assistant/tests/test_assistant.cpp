@@ -196,6 +196,11 @@ int main() {
         inator::ToolBroker brk(pol, aud, exe);
         auto sec_read = brk.call("read key", "leak", "read_file", {{"path", store.secrets_path().string()}});
         assert(!sec_read.ok && sec_read.decision == "deny");
+
+        // Fresh SettingsStore defaults before any save
+        inator::SettingsStore fresh_store(home / ".config" / "inator-fresh");
+        auto def = fresh_store.load();
+        assert(def.backend == "offline" && def.wake_word == "hey inator");
     }
 
     fs::remove_all(tmp);
