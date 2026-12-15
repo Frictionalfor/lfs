@@ -26,7 +26,12 @@ def check_target(md_file: pathlib.Path, raw_target: str, errors: list[str]) -> N
 def main() -> int:
     errors: list[str] = []
 
-    md_files = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+    md_files = [
+        ROOT / "README.md",
+        ROOT / "assistant" / "README.md",
+        ROOT / "assistant" / "policy" / "README.md",
+        *sorted((ROOT / "docs").glob("*.md")),
+    ]
     for md in md_files:
         text = md.read_text(encoding="utf-8")
         # Strip fenced code blocks before scanning links

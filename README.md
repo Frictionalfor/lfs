@@ -46,6 +46,10 @@ Default black desktop wallpaper featuring the Inator penguin mascot centered-lef
 | [docs/DEV-ENVIRONMENT.md](docs/DEV-ENVIRONMENT.md) | Host and VM setup (`VM_CPUS`, `~/lfs-work`) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architectural decisions (`D-01`–`D-13`) |
 | [docs/JOURNAL.md](docs/JOURNAL.md) | Dated build, test, and verification log |
+| [docs/AI-ARCHITECTURE.md](docs/AI-ARCHITECTURE.md) | Native C++20 `inator-ai` broker, policy, and Qt 6 GUI design |
+| [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md) | `inator-ai` and `inv` CLI command reference |
+| [docs/SHORTCUTS.md](docs/SHORTCUTS.md) | KDE Plasma 6, `Meta+A` Agentic Mode, and QEMU shortcuts |
+| [docs/PRIVACY-AND-SECURITY.md](docs/PRIVACY-AND-SECURITY.md) | Secret isolation (`0600`), `realpath` gates, and Ed25519 trust |
 
 ## References & Upstream Documentation Used
 
