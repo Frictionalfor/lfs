@@ -1,0 +1,11 @@
+[Unit]
+Description=Inator AI Assistant User Session Service
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/inator-ai status
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target
