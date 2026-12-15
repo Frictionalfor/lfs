@@ -47,6 +47,7 @@ tier1_tools = [
   "desktop_open_url",
   "desktop_set_wallpaper",
   "desktop_notify",
+  "desktop_screenshot",
 ]
 
 # Tier 2: Privileged or wide-impact (confirm every single call with exact command)

@@ -35,15 +35,27 @@ bool terminal_confirm(const std::string& tool, const std::unordered_map<std::str
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: inator-ai [--dry-run] <ask|chat|gui|settings|run|status|kill|unkill|audit|voice> ...\n";
+        std::cerr << "Usage: inator-ai [--dry-run] [--version|--help] <ask|chat|gui|settings|tools|run|status|kill|unkill|audit|voice> ...\n";
         return 2;
     }
 
     bool dry_run = false;
     int argi = 1;
-    while (argi < argc && std::string(argv[argi]) == "--dry-run") {
-        dry_run = true;
-        ++argi;
+    while (argi < argc) {
+        std::string a = argv[argi];
+        if (a == "--dry-run") {
+            dry_run = true;
+            ++argi;
+        } else if (a == "--version" || a == "-V") {
+            std::cout << "inator-ai 0.2.0 (C++20, OpenSSL SHA-256 audit)\n";
+            return 0;
+        } else if (a == "--help" || a == "-h") {
+            std::cout << "inator-ai — Inator Policy-Gated AI Assistant\n"
+                      << "Commands: ask, chat, gui, settings, tools, run, status, kill, unkill, audit, voice\n";
+            return 0;
+        } else {
+            break;
+        }
     }
     if (argi >= argc) return 2;
 
@@ -64,6 +76,13 @@ int main(int argc, char** argv) {
     if (cmd == "unkill") {
         policy.clear_kill_switch();
         std::cout << "Kill switch cleared.\n";
+        return 0;
+    }
+    if (cmd == "tools") {
+        std::cout << "{\"tier0\":[\"list_files\",\"read_file\",\"system_info\",\"service_status\",\"journal_tail\",\"inv_list\",\"inv_search\",\"inv_doctor\",\"desktop_window_list\"],"
+                  << "\"tier1\":[\"write_workspace_file\",\"mkdir_workspace\",\"undo_last_edit\",\"desktop_open_app\",\"desktop_open_url\",\"desktop_set_wallpaper\",\"desktop_notify\",\"desktop_screenshot\"],"
+                  << "\"tier2\":[\"inv_install\",\"service_restart\"],"
+                  << "\"tier3\":[\"delete_system_path\",\"modify_policy\",\"modify_audit\"]}\n";
         return 0;
     }
     if (cmd == "status") {

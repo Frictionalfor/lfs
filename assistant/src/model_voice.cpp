@@ -54,6 +54,9 @@ std::optional<ProposedAction> offline_route(const std::string& prompt) {
     if (low.find("windows") != std::string::npos || low.find("open apps") != std::string::npos) {
         return ProposedAction{"desktop_window_list", {}, "list open desktop windows"};
     }
+    if (low.find("screenshot") != std::string::npos) {
+        return ProposedAction{"desktop_screenshot", {{"path", "~/assistant-workspace/screenshot.png"}}, "capture desktop screenshot"};
+    }
     if (low.find("journal") != std::string::npos || low.find("logs") != std::string::npos) {
         return ProposedAction{"journal_tail", {{"lines", "30"}}, "inspect recent systemd journal entries"};
     }

@@ -291,7 +291,7 @@ PolicyDecision PolicyEngine::evaluate(const std::string& tool, const std::unorde
         return PolicyDecision{"allow", 1, "tier-1 desktop wallpaper update", ""};
     }
 
-    if (tool == "desktop_open_app" || tool == "desktop_open_url" || tool == "desktop_notify") {
+    if (tool == "desktop_open_app" || tool == "desktop_open_url" || tool == "desktop_notify" || tool == "desktop_screenshot") {
         return PolicyDecision{"allow", 1, "tier-1 typed desktop action '" + tool + "'", ""};
     }
 
