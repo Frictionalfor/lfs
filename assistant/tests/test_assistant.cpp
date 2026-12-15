@@ -203,7 +203,32 @@ int main() {
         assert(def.backend == "offline" && def.wake_word == "hey inator");
     }
 
+    // 9. Screenshot action, inv_doctor route, service_restart allowlist, and Tier-2 burst limit
+    {
+        inator::PolicyEngine pol(pol_path, priv_path, state / "t9", home, root);
+        inator::AuditLog aud(state / "t9" / "audit.jsonl");
+        inator::ToolExecutor exe(state / "t9", home, true);
+        inator::ToolBroker brk(pol, aud, exe, [](const std::string&, const auto&, const std::string&) { return true; });
+
+        auto shot_act = inator::offline_route("take a screenshot");
+        assert(shot_act.has_value() && shot_act->tool == "desktop_screenshot");
+        auto shot_res = brk.call("shot", "capture", "desktop_screenshot", shot_act->args);
+        assert(shot_res.ok);
+
+        auto doc_act = inator::offline_route("run system health doctor");
+        assert(doc_act.has_value() && doc_act->tool == "inv_doctor");
+
+        auto bad_svc = brk.call("svc", "restart", "service_restart", {{"unit", "unknown.service"}});
+        assert(!bad_svc.ok && bad_svc.decision == "deny");
+
+        assert(brk.call("s1", "r", "service_restart", {{"unit", "sddm.service"}}).ok);
+        assert(brk.call("s2", "r", "service_restart", {{"unit", "sddm.service"}}).ok);
+        assert(brk.call("s3", "r", "service_restart", {{"unit", "sddm.service"}}).ok);
+        auto burst = brk.call("s4", "r", "service_restart", {{"unit", "sddm.service"}});
+        assert(!burst.ok && burst.decision == "deny");
+    }
+
     fs::remove_all(tmp);
-    std::cout << "PASS: all 8 C++20 Inator AI Assistant acceptance test suites passed\n";
+    std::cout << "PASS: all 9 C++20 Inator AI Assistant acceptance test suites passed\n";
     return 0;
 }
