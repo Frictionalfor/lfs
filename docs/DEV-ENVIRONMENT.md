@@ -5,6 +5,8 @@
 - Arch Linux (current machine).
 - Packages: `qemu-full`, `edk2-ovmf`, `libvirt` (optional), `git`, `wget`, `rsync`, `bison`, `gawk`,
   `texinfo`, `m4`, `make`, `python`, `parted`, `xorriso`, `dosfstools`, `e2fsprogs`.
+- For building and testing the native C++20 `inator-ai` assistant (`assistant/`): `g++` (C++20),
+  `openssl` (`libcrypto` dev headers), and `Qt6Widgets` + `cmake` (for `inator-ai-gui`).
 - The exact list is kept in `scripts/host/packages.txt` and checked by `scripts/host/check.sh`
   (added in M1).
 
