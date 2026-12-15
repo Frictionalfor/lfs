@@ -49,6 +49,9 @@ jobs:
       - name: Validate KDE Plasma 6 manifests, themes, and defaults
         run: python3 tests/ci/test_kde_configs.py
 
+      - name: Validate shell script shebangs and strict mode
+        run: python3 tests/ci/test_shell_headers.py
+
       - name: Compile-check Python packages (pkg and installer)
         run: python3 -m compileall -q pkg installer
 
