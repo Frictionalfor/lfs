@@ -157,6 +157,7 @@ The full build pipeline is split into milestone scripts under `scripts/build/`:
 | Apps B1 | `18-fetch-apps-b1.sh` / `19-build-apps-b1.sh` | Xorg libs, GTK3, Poppler, Evince, ePDFView, Xarchiver, imv |
 | Apps B2 | `20-fetch-apps-b2.sh` / `21-build-apps-b2.sh` | LLVM, Rust, Node.js, librsvg, Firefox, Gnumeric, `inv` |
 | KDE Plasma 6 | `22-fetch-kde.sh` / `23-build-kde.sh` | Qt 6.11.2, polkit, boost, vulkan, KF6 6.29.0, Plasma 6.7.4, SDDM, Konsole, Dolphin |
+| AI Assistant | `24-install-assistant.sh` | Native C++20 `inator-ai`, Qt 6 `inator-ai-gui`, `Meta+A` shortcut, KWin ricing |
 
 Inside the builder VM, commands can be run safely with:
 
@@ -166,7 +167,16 @@ Inside the builder VM, commands can be run safely with:
 
 ---
 
-## 7. Related Documentation
+## 7. Inator AI Assistant (`inator-ai`)
+
+Inator ships a native **C++20** policy-gated, SHA-256 hash-audited AI assistant inspired by Veda's Desktop/Agentic Mode:
+
+- **Launch GUI (`Meta+A` / `Super+A`):** `inator-ai gui` opens the Qt 6 Desktop/Agentic Mode window (`Ctrl+Shift+A` toggles full-screen Agentic Mode) with a **Settings** tab for API key (`0600` in `~/.config/inator-assistant/secrets.env`), backend (`offline`/`ollama`/`openai`/`anthropic`), model, endpoint URL, and wake word.
+- **CLI Commands:** `inator-ai ask "..."`, `inator-ai chat`, `inator-ai settings --show`, `inator-ai audit verify`, `inator-ai kill` / `unkill`.
+
+---
+
+## 8. Related Documentation
 - [Troubleshooting & Recovery Guide](TROUBLESHOOTING.md) — what can fail and how to fix it
 - [Development Environment](DEV-ENVIRONMENT.md) — host setup and `~/lfs-work` layout
 - [Milestones](MILESTONES.md) — acceptance gates M0–M9
