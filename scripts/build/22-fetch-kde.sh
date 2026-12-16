@@ -15,6 +15,7 @@ IMG_PATH="${VM_DIR}/kde-sources.img"
 source "${REPO_ROOT}/config/kde-versions.env"
 
 mkdir -p "${SRC_DIR}/kf6" "${SRC_DIR}/plasma" "${VM_DIR}"
+trap 'rm -f "${SRC_DIR}"/*.part "${SRC_DIR}"/*/*.part' EXIT
 
 fetch_and_check() {
     local url="$1"
@@ -32,7 +33,7 @@ fetch_and_check() {
     fi
 
     echo "Downloading ${file}..."
-    curl -fSL --retry 3 -o "${dest}.part" "${url}"
+    curl -fSL --connect-timeout 30 --retry 3 -o "${dest}.part" "${url}"
     mv "${dest}.part" "${dest}"
     local got
     got="$(md5sum "${dest}" | awk '{print $1}')"

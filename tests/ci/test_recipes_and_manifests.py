@@ -63,8 +63,11 @@ def main() -> int:
             if k.endswith("_SHA256") and v and v not in {"SKIP", "SKIP_OR_VERIFY"}:
                 if not re.fullmatch(r"[0-9a-fA-F]{64}", v):
                     errors.append(f"{rel}: invalid SHA256 for {k}={v!r}")
-            if k.endswith("_URL") and v and not v.startswith(("https://", "http://")):
-                errors.append(f"{rel}: invalid URL scheme for {k}={v!r}")
+            if k.endswith("_URL") and v:
+                if not v.startswith(("https://", "http://")):
+                    errors.append(f"{rel}: invalid URL scheme for {k}={v!r}")
+                elif v.startswith("http://") and not v.startswith(("http://127.0.0.1", "http://localhost")):
+                    errors.append(f"{rel}: insecure non-localhost http:// URL for {k}={v!r}")
 
     # 2. Validate recipes against matching stage manifests and required functions
     recipe_count = 0

@@ -126,6 +126,10 @@ fi
 
 NETDEV_OPT="user,id=net0"
 if [[ -n "${SSH_PORT}" ]]; then
+    if [[ ! "${SSH_PORT}" =~ ^[0-9]+$ ]] || (( SSH_PORT < 1 || SSH_PORT > 65535 )); then
+        echo "ERROR: --ssh-port must be an integer between 1 and 65535 (got '${SSH_PORT}')" >&2
+        exit 1
+    fi
     NETDEV_OPT="${NETDEV_OPT},hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22"
 fi
 

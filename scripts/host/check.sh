@@ -39,7 +39,7 @@ while IFS= read -r raw_line || [[ -n "${raw_line}" ]]; do
 done < "${PKG_FILE}"
 
 echo "Checking virtualization prerequisites..."
-for bin in qemu-system-x86_64 qemu-img; do
+for bin in qemu-system-x86_64 qemu-img g++; do
     if command -v "${bin}" >/dev/null 2>&1; then
         echo "  [OK] ${bin}: $(command -v "${bin}")"
     else
@@ -47,6 +47,13 @@ for bin in qemu-system-x86_64 qemu-img; do
         missing_required=$((missing_required + 1))
     fi
 done
+
+if [[ -r /usr/include/openssl/evp.h ]]; then
+    echo "  [OK] OpenSSL headers (/usr/include/openssl/evp.h)"
+else
+    echo "  [MISSING] OpenSSL development headers (/usr/include/openssl/evp.h)" >&2
+    missing_required=$((missing_required + 1))
+fi
 
 if [[ -r /dev/kvm && -w /dev/kvm ]]; then
     echo "  [OK] /dev/kvm is readable and writable"

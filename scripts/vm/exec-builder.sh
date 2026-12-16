@@ -44,6 +44,7 @@ import os
 import pty
 import re
 import select
+import signal
 import subprocess
 import sys
 import time
@@ -60,6 +61,20 @@ proc = subprocess.Popen(
     close_fds=True,
 )
 os.close(slave)
+
+def _cleanup_signal(signum, _frame):
+    try:
+        proc.terminate()
+        proc.wait(timeout=5)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+    sys.exit(128 + signum)
+
+signal.signal(signal.SIGTERM, _cleanup_signal)
+signal.signal(signal.SIGINT, _cleanup_signal)
 
 buf = bytearray()
 
