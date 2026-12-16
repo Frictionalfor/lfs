@@ -15,6 +15,7 @@ if [[ "$(id -u)" -ne 0 ]]; then
 fi
 
 bash "${REPO_ROOT}/scripts/build/mount-lfs.sh" --chroot
+trap 'bash "${REPO_ROOT}/scripts/build/mount-lfs.sh" --umount' EXIT
 
 echo "=== Installing config/system files into ${LFS}/etc ==="
 install -vDm644 "${REPO_ROOT}/config/system/10-eth-dhcp.network" \

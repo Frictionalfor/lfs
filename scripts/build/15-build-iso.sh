@@ -14,6 +14,10 @@ LFS_WORK_DIR="${LFS_WORK_DIR:-${HOME}/lfs-work}"
 ISO_DIR="${LFS_WORK_DIR}/iso"
 OUT_ISO="${1:-${ISO_DIR}/lfs-distro-m9.iso}"
 
+for tool in debugfs sqfstar grub-mkrescue mke2fs sha256sum; do
+    command -v "${tool}" >/dev/null 2>&1 || { echo "ERROR: Missing required host tool '${tool}'" >&2; exit 1; }
+done
+
 mkdir -p "${ISO_DIR}"
 EXPORT_IMG="${ISO_DIR}/export.img"
 STAGE_DIR="$(mktemp -d "${ISO_DIR}/iso-stage.XXXXXX")"

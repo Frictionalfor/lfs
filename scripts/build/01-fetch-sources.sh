@@ -13,6 +13,7 @@ JOBS="${FETCH_JOBS:-6}"
 source "${REPO_ROOT}/config/versions.env"
 
 mkdir -p "${SRC_DIR}" "${VM_DIR}"
+trap 'rm -f "${SRC_DIR}"/*.part' EXIT
 
 echo "Fetching and verifying ${#LFS_SOURCES_LIST[@]} LFS ${LFS_VERSION} (${LFS_VARIANT}) source files (jobs=${JOBS})..."
 
@@ -33,12 +34,13 @@ fetch_one() {
 
     echo "Downloading ${filename}..."
     mirror_url="https://ftp.osuosl.org/pub/lfs/lfs-packages/${LFS_VERSION}/${filename}"
-    if ! wget -q --tries=2 --timeout=30 -O "${target}" "${mirror_url}" \
-       && ! wget -q --tries=2 --timeout=30 -O "${target}" "${url}"; then
+    if ! wget -q --tries=2 --timeout=30 -O "${target}.part" "${mirror_url}" \
+       && ! wget -q --tries=2 --timeout=30 -O "${target}.part" "${url}"; then
         echo "ERROR: Failed to download ${filename} from ${mirror_url} or ${url}" >&2
-        rm -f "${target}"
+        rm -f "${target}.part"
         return 1
     fi
+    mv -f "${target}.part" "${target}"
 
     actual_md5="$(md5sum "${target}" | awk '{print $1}')"
     if [[ "${actual_md5}" != "${expected_md5}" ]]; then
