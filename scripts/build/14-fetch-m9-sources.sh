@@ -14,12 +14,14 @@ SOURCES_IMG="${LFS_WORK_DIR}/vm/sources.img"
 source "${REPO_ROOT}/config/m9-versions.env"
 
 mkdir -p "${SRC_DIR}"
+trap 'rm -f "${SRC_DIR}"/*.part' EXIT
 
 for entry in "${M9_SOURCES_LIST[@]}"; do
     IFS='|' read -r expected_md5 filename url <<< "${entry}"
     dst="${SRC_DIR}/${filename}"
     if [[ ! -f "${dst}" ]] || [[ "$(md5sum "${dst}" | awk '{print $1}')" != "${expected_md5}" ]]; then
-        curl -fsSL -o "${dst}" "${url}"
+        curl -fsSL --connect-timeout 30 --retry 3 -o "${dst}.part" "${url}"
+        mv -f "${dst}.part" "${dst}"
     fi
     actual_md5="$(md5sum "${dst}" | awk '{print $1}')"
     if [[ "${actual_md5}" != "${expected_md5}" ]]; then
