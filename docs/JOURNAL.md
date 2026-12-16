@@ -214,3 +214,8 @@ Agent: Foder [foder.vercel.app]
 - **KDE Konsole/KWin Ricing (`PR #33`, `c23b931`):** Added `Inator.colorscheme`, `Inator.profile`, `konsolerc`, `kglobalshortcutsrc` (`Meta+A` -> `inator-ai.desktop`), and KWin blur/translucency/glide/wobbly settings in `config/kde/defaults/`.
 - **Resumed KDE Plasma 6 build:** Relaunched `VM_CPUS=6 SOURCES_IMG=~/lfs-work/vm/kde-sources.img ./scripts/vm/exec-builder.sh "bash /mnt/repo/scripts/build/23-build-kde.sh"` (`01`–`07` skipped from stamps; compiling `08-qt6`).
 - **Assistant, CI, and Repo Documentation (`PR #35`–`#38`):** Added `desktop_screenshot`, `inator-ai tools`, `--version`/`--help`, `AuditLog::count()`, Qt 6 live Audit badge & Clear button, `test_shell_headers.py` (42 scripts validated), component READMEs, `FAQ.md`, `ROADMAP.md`, `CONTRIBUTING.md`, and `SECURITY.md`. `make -C assistant test` passed 9/9 suites.
+
+## 2026-12-16
+Agent: Foder [foder.vercel.app]
+
+- **GitHub Issue Sweep (`#39`–`#49`, `PR #50` & `PR #51`):** Filed and fixed 11 issues across `config/`, `scripts/`, `assistant/`, and `tests/ci/` (HTTPS `INTLTOOL_URL`, manifest `http://` CI guard, `run.sh` `--ssh-port` range check, `exec-builder.sh` `SIGTERM`/`SIGINT` QEMU cleanup, `check.sh` `g++`/OpenSSL checks, `mount-lfs.sh` block-device checks + `--umount`, `22-fetch-kde.sh` curl timeout + `.part` cleanup, `journal_tail` line clamping, `service_status` unit validation, `SettingsStore` backend/newline validation, and `desktop_open_url` scheme/whitespace policy check). `make -C assistant test` passed 10/10 suites.
