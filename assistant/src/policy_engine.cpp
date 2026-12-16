@@ -291,7 +291,20 @@ PolicyDecision PolicyEngine::evaluate(const std::string& tool, const std::unorde
         return PolicyDecision{"allow", 1, "tier-1 desktop wallpaper update", ""};
     }
 
-    if (tool == "desktop_open_app" || tool == "desktop_open_url" || tool == "desktop_notify" || tool == "desktop_screenshot") {
+    if (tool == "desktop_open_url") {
+        auto it = args.find("url");
+        std::string url = it != args.end() ? it->second : "";
+        bool valid_scheme = (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0);
+        bool has_bad_char = std::any_of(url.begin(), url.end(), [](unsigned char c) {
+            return std::isspace(c) || c < 0x20;
+        });
+        if (!valid_scheme || has_bad_char || url.size() > 2048) {
+            return PolicyDecision{"deny", 1, "desktop_open_url requires a valid http:// or https:// URL without whitespace", ""};
+        }
+        return PolicyDecision{"allow", 1, "tier-1 typed desktop action 'desktop_open_url'", ""};
+    }
+
+    if (tool == "desktop_open_app" || tool == "desktop_notify" || tool == "desktop_screenshot") {
         return PolicyDecision{"allow", 1, "tier-1 typed desktop action '" + tool + "'", ""};
     }
 
