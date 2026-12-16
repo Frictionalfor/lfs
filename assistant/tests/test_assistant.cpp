@@ -226,9 +226,26 @@ int main() {
         assert(brk.call("s3", "r", "service_restart", {{"unit", "sddm.service"}}).ok);
         auto burst = brk.call("s4", "r", "service_restart", {{"unit", "sddm.service"}});
         assert(!burst.ok && burst.decision == "deny");
+
+        // 10. Validate service_status unit, desktop_open_url policy, and SettingsStore rejection
+        auto bad_stat = brk.call("st", "bad", "service_status", {{"unit", "sddm;rm"}});
+        assert(!bad_stat.ok);
+
+        auto bad_url = brk.call("url", "bad", "desktop_open_url", {{"url", "file:///etc/passwd"}});
+        assert(!bad_url.ok && bad_url.decision == "deny");
+        auto space_url = brk.call("url2", "bad", "desktop_open_url", {{"url", "https://example.com foo"}});
+        assert(!space_url.ok && space_url.decision == "deny");
+
+        inator::SettingsStore s_val(home / ".config" / "inator-val");
+        inator::AssistantSettings bad_cfg;
+        bad_cfg.backend = "invalid_backend";
+        assert(!s_val.save(bad_cfg));
+        bad_cfg.backend = "openai";
+        bad_cfg.api_key = "sk-abc\nEVIL=1";
+        assert(!s_val.save(bad_cfg));
     }
 
     fs::remove_all(tmp);
-    std::cout << "PASS: all 9 C++20 Inator AI Assistant acceptance test suites passed\n";
+    std::cout << "PASS: all 10 C++20 Inator AI Assistant acceptance test suites passed\n";
     return 0;
 }

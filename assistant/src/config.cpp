@@ -62,6 +62,15 @@ AssistantSettings SettingsStore::load() const {
 }
 
 bool SettingsStore::save(const AssistantSettings& s) const {
+    if (s.backend != "offline" && s.backend != "ollama" && s.backend != "openai" && s.backend != "anthropic") {
+        return false;
+    }
+    auto has_newline = [](const std::string& v) {
+        return v.find('\n') != std::string::npos || v.find('\r') != std::string::npos;
+    };
+    if (has_newline(s.model) || has_newline(s.endpoint_url) || has_newline(s.wake_word) || has_newline(s.api_key)) {
+        return false;
+    }
     std::filesystem::create_directories(config_dir_);
     {
         std::ofstream ofs(config_path_, std::ios::trunc);

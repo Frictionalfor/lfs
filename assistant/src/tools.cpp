@@ -156,12 +156,27 @@ ToolOutput ToolExecutor::execute(const std::string& tool, const std::unordered_m
     }
 
     if (tool == "service_status") {
-        auto r = run_argv({"systemctl", "status", "--no-pager", "--lines=15", get_arg("unit", "sddm.service")});
+        std::string unit = get_arg("unit", "sddm.service");
+        bool valid_unit = !unit.empty() && unit.size() <= 64 &&
+                          std::all_of(unit.begin(), unit.end(), [](unsigned char c) {
+                              return std::isalnum(c) || c == '@' || c == '.' || c == '_' || c == '-';
+                          });
+        if (!valid_unit) {
+            return ToolOutput{false, "{\"ok\":false,\"error\":\"invalid systemd unit name\"}", "invalid unit"};
+        }
+        auto r = run_argv({"systemctl", "status", "--no-pager", "--lines=15", unit});
         return ToolOutput{r.ok, "{\"ok\":" + std::string(r.ok ? "true" : "false") + ",\"stdout\":\"" + json_escape(r.stdout_text) + "\"}", r.ok ? "ok" : r.stderr_text};
     }
 
     if (tool == "journal_tail") {
-        auto r = run_argv({"journalctl", "-n", get_arg("lines", "30"), "--no-pager"});
+        int n = 30;
+        try {
+            n = std::stoi(get_arg("lines", "30"));
+        } catch (...) {
+            n = 30;
+        }
+        n = std::clamp(n, 1, 200);
+        auto r = run_argv({"journalctl", "-n", std::to_string(n), "--no-pager"});
         return ToolOutput{r.ok, "{\"ok\":" + std::string(r.ok ? "true" : "false") + ",\"stdout\":\"" + json_escape(r.stdout_text) + "\"}", r.ok ? "ok" : r.stderr_text};
     }
 
