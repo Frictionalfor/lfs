@@ -18,6 +18,7 @@ fi
 source "${REPO_ROOT}/config/versions.env"
 
 bash "${REPO_ROOT}/scripts/build/mount-lfs.sh" --chroot
+trap 'bash "${REPO_ROOT}/scripts/build/mount-lfs.sh" --umount' EXIT
 
 root_partuuid="$(blkid -s PARTUUID -o value "${TARGET_DEV}3")"
 [[ -n "${root_partuuid}" ]] || { echo "ERROR: Could not resolve PARTUUID for ${TARGET_DEV}3" >&2; exit 1; }
