@@ -21,6 +21,11 @@ if [[ ! -b "${TARGET_DEV}" ]]; then
     exit 1
 fi
 
+if [[ ! -b "${SOURCES_DEV}" ]]; then
+    echo "ERROR: Sources block device ${SOURCES_DEV} not found." >&2
+    exit 1
+fi
+
 if findmnt -n "${TARGET_DEV}" >/dev/null 2>&1 || lsblk -no MOUNTPOINT "${TARGET_DEV}" | grep -q '^/$'; then
     echo "ERROR: Refusing to partition ${TARGET_DEV} because it contains active root mount." >&2
     exit 1
