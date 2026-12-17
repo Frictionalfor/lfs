@@ -283,7 +283,12 @@ CHROOT_INITRD
 
 echo "=== [5/5] Exporting vmlinuz, initrd.img, and rootfs.tar to /mnt/export ==="
 rm -f /mnt/export/vmlinuz /mnt/export/initrd.img /mnt/export/rootfs.tar
-cp -v "${LFS}/boot/vmlinuz-${LINUX_VERSION}-lfs-${LFS_VERSION}-${LFS_VARIANT}" /mnt/export/vmlinuz
+
+# Find vmlinuz using glob pattern (avoids hardcoded version)
+vmlinuz_path=$(ls -1 "${LFS}/boot/vmlinuz-"* 2>/dev/null | head -n1)
+[[ -n "${vmlinuz_path}" && -f "${vmlinuz_path}" ]] || { echo "ERROR: No vmlinuz found in ${LFS}/boot/" >&2; exit 1; }
+cp -v "${vmlinuz_path}" /mnt/export/vmlinuz
+
 mv -v "${LFS}/tmp/initrd.img" /mnt/export/initrd.img
 rm -rf "${LFS}/tmp/initrd-root"
 
