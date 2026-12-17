@@ -38,9 +38,15 @@ RW_DISK="${EXPORT_IMG}" "${REPO_ROOT}/scripts/vm/exec-builder.sh" \
     "bash /mnt/repo/scripts/build/14-prepare-live-rootfs.sh"
 
 echo "=== Extracting vmlinuz, initrd.img, and rootfs.tar from export.img ==="
-debugfs -R "dump /vmlinuz ${STAGE_DIR}/iso/boot/vmlinuz" "${EXPORT_IMG}"
-debugfs -R "dump /initrd.img ${STAGE_DIR}/iso/boot/initrd.img" "${EXPORT_IMG}"
-debugfs -R "dump /rootfs.tar ${ROOTFS_TAR}" "${EXPORT_IMG}"
+debugfs -R "dump /vmlinuz ${STAGE_DIR}/iso/boot/vmlinuz" "${EXPORT_IMG}" || { echo "ERROR: debugfs failed to extract vmlinuz" >&2; exit 1; }
+debugfs -R "dump /initrd.img ${STAGE_DIR}/iso/boot/initrd.img" "${EXPORT_IMG}" || { echo "ERROR: debugfs failed to extract initrd.img" >&2; exit 1; }
+debugfs -R "dump /rootfs.tar ${ROOTFS_TAR}" "${EXPORT_IMG}" || { echo "ERROR: debugfs failed to extract rootfs.tar" >&2; exit 1; }
+
+# Verify extraction succeeded
+for f in "${STAGE_DIR}/iso/boot/vmlinuz" "${STAGE_DIR}/iso/boot/initrd.img" "${ROOTFS_TAR}"; do
+    [[ -f "${f}" && -s "${f}" ]] || { echo "ERROR: Extraction failed or file is empty: ${f}" >&2; exit 1; }
+done
+
 rm -f "${EXPORT_IMG}"
 
 echo "=== Building SquashFS live image with sqfstar ==="
