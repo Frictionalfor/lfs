@@ -57,6 +57,13 @@ validate_config_vars() {
             missing=1
         fi
     done
+
+    # Validate LFS_SOURCES_LIST array exists and is non-empty
+    if [[ -z "${LFS_SOURCES_LIST:-}" ]] || [[ ${#LFS_SOURCES_LIST[@]} -eq 0 ]]; then
+        echo "ERROR: LFS_SOURCES_LIST array is empty or not defined" >&2
+        missing=1
+    fi
+
     if [[ "${missing}" -ne 0 ]]; then
         echo "ERROR: One or more required config variables missing. Check config/*.env files." >&2
         exit 1
