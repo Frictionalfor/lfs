@@ -31,15 +31,20 @@ EXCLUDED_TOP_DIRS = (
 
 def detect_source_root(explicit: str | None = None) -> Path:
     """Select clean source rootfs directory (preferring live SquashFS mount)."""
+    import time
     if explicit:
         p = Path(explicit)
         if not p.is_dir():
             raise InstallerError(f"Source root does not exist: {explicit}")
         return p
-    for candidate in ("/.live/rootfs", "/run/live/rootfs"):
-        live_ro = Path(candidate)
-        if live_ro.is_dir() and (live_ro / "usr/bin").is_dir():
-            return live_ro
+    # Retry loop for potential mount --move race condition
+    # (initrd moves /run/live/rootfs -> /.live/rootfs via mount --move)
+    for _ in range(10):
+        for candidate in ("/.live/rootfs", "/run/live/rootfs"):
+            live_ro = Path(candidate)
+            if live_ro.is_dir() and (live_ro / "usr/bin").is_dir():
+                return live_ro
+        time.sleep(0.2)
     return Path("/")
 
 
