@@ -18,3 +18,4 @@ parted
 xorriso
 dosfstools
 e2fsprogs
+openssl

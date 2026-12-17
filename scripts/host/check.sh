@@ -55,6 +55,14 @@ else
     missing_required=$((missing_required + 1))
 fi
 
+# Verify pkg-config can find openssl (needed for assistant C++20 build)
+if pkg-config --exists openssl 2>/dev/null; then
+    echo "  [OK] pkg-config finds openssl: $(pkg-config --modversion openssl)"
+else
+    echo "  [MISSING] pkg-config cannot find openssl (needed for assistant build)" >&2
+    missing_required=$((missing_required + 1))
+fi
+
 if [[ -r /dev/kvm && -w /dev/kvm ]]; then
     echo "  [OK] /dev/kvm is readable and writable"
 else
