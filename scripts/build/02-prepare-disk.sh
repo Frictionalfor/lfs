@@ -121,6 +121,13 @@ echo "=== Copying and verifying LFS sources ==="
 mkdir -pv "${LFS}/sources"
 
 if [[ -b "${SOURCES_DEV}" ]]; then
+    # Verify sources.img filesystem integrity before mounting
+    fsck.ext4 -n "${SOURCES_DEV}" >/dev/null 2>&1 || { echo "ERROR: sources.img filesystem check failed" >&2; exit 1; }
+    
+    # Verify sources.img has expected label
+    sources_label=$(blkid -o value -s LABEL "${SOURCES_DEV}" 2>/dev/null || true)
+    [[ "${sources_label}" == "LFS-SOURCES" ]] || { echo "ERROR: sources.img has unexpected label: ${sources_label} (expected LFS-SOURCES)" >&2; exit 1; }
+
     mkdir -pv /mnt/sources
     mountpoint -q /mnt/sources || mount -o ro "${SOURCES_DEV}" /mnt/sources
     cp -a /mnt/sources/. "${LFS}/sources/"
