@@ -145,7 +145,7 @@ fi
 if [[ "${FROM_STEP}" == "glibc-check" ]]; then
     echo "=== 5.5 Glibc toolchain sanity check (standalone) ==="
     rm -rf "${LFS}/sources/glibc-${GLIBC_VERSION}"
-    workdir="$(mktemp -d)"
+    workdir="$(mktemp -d -t glibc-check.XXXXXX)"
     pushd "${workdir}" >/dev/null
     echo "int main(){}" | "${LFS_TGT}-gcc" -x c - -v -Wl,--verbose &> dummy.log
     "${LFS_TGT}-readelf" -l a.out | grep ": /lib" | tee interp.log
