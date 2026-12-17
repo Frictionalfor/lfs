@@ -41,6 +41,29 @@ if [[ -f "${REPO_ROOT}/config/apps-b2-versions.env" ]]; then
 fi
 set +a
 
+# Validate critical config variables are defined after sourcing
+validate_config_vars() {
+    local required_vars=(
+        "LFS_VERSION" "LFS_VARIANT" "LFS_TARGET"
+        "LINUX_VERSION" "LINUX_TARBALL" "LINUX_MD5" "LINUX_URL"
+        "GCC_VERSION" "GCC_TARBALL" "GCC_MD5" "GCC_URL"
+        "GLIBC_VERSION" "GLIBC_TARBALL" "GLIBC_MD5" "GLIBC_URL"
+        "BINUTILS_VERSION" "BINUTILS_TARBALL" "BINUTILS_MD5" "BINUTILS_URL"
+    )
+    local missing=0
+    for var in "${required_vars[@]}"; do
+        if [[ -z "${!var:-}" ]]; then
+            echo "ERROR: Required config variable ${var} is not set" >&2
+            missing=1
+        fi
+    done
+    if [[ "${missing}" -ne 0 ]]; then
+        echo "ERROR: One or more required config variables missing. Check config/*.env files." >&2
+        exit 1
+    fi
+}
+validate_config_vars
+
 RUN_TESTS="${RUN_TESTS:-standard}"   # none | critical | standard | all
 FORCE_REBUILD="${FORCE_REBUILD:-0}"
 STAMP_DIR="${STAMP_DIR:-/var/lib/lfs-build/stamps}"
