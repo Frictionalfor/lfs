@@ -19,7 +19,7 @@ from lfs_installer.disk import (
     render_fstab,
     render_grub_cfg,
 )
-from lfs_installer.install import detect_kernel_image, install_bootloader_in_mount
+from lfs_installer.install import detect_kernel_image, install_bootloader_in_mount, detect_source_root
 from lfs_installer.recover import repair_bootloader, resolve_recovery_target
 
 
@@ -67,6 +67,20 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(tgt.efi_part, "/dev/nvme0n1p1")
         self.assertEqual(tgt.swap_part, "/dev/nvme0n1p2")
         self.assertEqual(tgt.root_part, "/dev/nvme0n1p3")
+
+    def test_detect_source_root_explicit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            explicit = Path(tmp) / "source"
+            explicit.mkdir()
+            (explicit / "usr/bin").mkdir(parents=True)
+            result = detect_source_root(str(explicit))
+            self.assertEqual(result, explicit)
+
+    def test_detect_source_root_fallback(self) -> None:
+        # When no live rootfs dirs exist, should fall back to /
+        with mock.patch("pathlib.Path.is_dir", return_value=False):
+            result = detect_source_root()
+            self.assertEqual(result, Path("/"))
 
     def test_install_bootloader_writes_grub_cfg_with_mock_chroot(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
