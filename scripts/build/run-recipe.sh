@@ -114,7 +114,7 @@ else
 fi
 
 if [[ -n "${PKG_OUT_DIR}" ]]; then
-    STAGE_DIR="$(mktemp -d /tmp/lfspkg-stage.XXXXXX)"
+    STAGE_DIR="$(mktemp -d -t lfspkg-stage.XXXXXX)"
     export DESTDIR="${STAGE_DIR}"
     pkg_install
     unset DESTDIR

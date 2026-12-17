@@ -20,7 +20,7 @@ done
 
 mkdir -p "${ISO_DIR}"
 EXPORT_IMG="${ISO_DIR}/export.img"
-STAGE_DIR="$(mktemp -d "${ISO_DIR}/iso-stage.XXXXXX")"
+STAGE_DIR="$(mktemp -d -t iso-stage.XXXXXX)"
 ROOTFS_TAR="${STAGE_DIR}/rootfs.tar"
 
 cleanup() {
