@@ -57,7 +57,7 @@ for entry in "${RUSTC_STAGE0_ARCHIVES[@]}"; do
 done
 
 # Unpack host stage0 cargo temporarily to pre-vendor offline crate tarballs
-WORK_TMP="$(mktemp -d)"
+WORK_TMP="$(mktemp -d -t apps-b2-vendor.XXXXXX)"
 cleanup_tmp() { rm -rf "${WORK_TMP}"; }
 trap cleanup_tmp EXIT
 
